@@ -95,8 +95,107 @@
     }
    ],
    "v": 3,
-   "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
+   "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua",
+   "specials": [
+    {
+     "event": "Carolina Hurricanes – New York Rangers",
+     "home": "Carolina Hurricanes",
+     "away": "New York Rangers",
+     "start": "2026-12-09T00:00:00Z",
+     "league": "NHL",
+     "key": "hcap|ot|-2.5",
+     "sel": "home",
+     "market": "Tasoitus (sis. jatkoajan)",
+     "pick": "Carolina Hurricanes -2.5",
+     "odds": 2.48,
+     "book": "LeoVegas",
+     "p": 0.4421,
+     "ev": 0.0964,
+     "ref": "Veikkaus",
+     "kind": "special",
+     "est": false,
+     "result": null
+    },
+    {
+     "event": "Pittsburgh Penguins – Chicago Blackhawks",
+     "home": "Pittsburgh Penguins",
+     "away": "Chicago Blackhawks",
+     "start": "2026-12-09T00:30:00Z",
+     "league": "NHL",
+     "key": "hcap|ot|-2.5",
+     "sel": "home",
+     "market": "Tasoitus (sis. jatkoajan)",
+     "pick": "Pittsburgh Penguins -2.5",
+     "odds": 3.2,
+     "book": "LeoVegas",
+     "p": 0.3333,
+     "ev": 0.0667,
+     "ref": "Veikkaus",
+     "kind": "special",
+     "est": false,
+     "result": null
+    }
+   ],
+   "players": [
+    {
+     "event": "Pittsburgh Penguins – Chicago Blackhawks",
+     "home": "Pittsburgh Penguins",
+     "away": "Chicago Blackhawks",
+     "start": "2026-12-09T00:30:00Z",
+     "league": "NHL",
+     "key": "ast|1|ot|novak t",
+     "sel": "yes",
+     "market": "Pelaajan syöttöpisteet 1+ (sis. jatkoajan)",
+     "pick": "Thomas Novak 1+ syöttöpistettä",
+     "odds": 3.2,
+     "book": "Veikkaus",
+     "p": 0.3516,
+     "ev": 0.1252,
+     "ref": "LeoVegas + Unibet",
+     "kind": "player",
+     "est": false,
+     "result": null
+    },
+    {
+     "event": "Pittsburgh Penguins – Chicago Blackhawks",
+     "home": "Pittsburgh Penguins",
+     "away": "Chicago Blackhawks",
+     "start": "2026-12-09T00:30:00Z",
+     "league": "NHL",
+     "key": "pts|2|ot|rinzel s",
+     "sel": "yes",
+     "market": "Pelaajan tehopisteet 2+ (sis. jatkoajan)",
+     "pick": "Sam Rinzel 2+ tehopistettä",
+     "odds": 5.85,
+     "book": "Veikkaus",
+     "p": 0.1887,
+     "ev": 0.1041,
+     "ref": "LeoVegas + Unibet",
+     "kind": "player",
+     "est": false,
+     "result": null
+    },
+    {
+     "event": "San José Sharks – Seattle Kraken",
+     "home": "San José Sharks",
+     "away": "Seattle Kraken",
+     "start": "2026-12-09T03:00:00Z",
+     "league": "NHL",
+     "key": "pts|3|ot|celebrini m",
+     "sel": "yes",
+     "market": "Pelaajan tehopisteet 3+ (sis. jatkoajan)",
+     "pick": "Macklin Celebrini 3+ tehopistettä",
+     "odds": 4.85,
+     "book": "Veikkaus",
+     "p": 0.225,
+     "ev": 0.091,
+     "ref": "Unibet + LeoVegas",
+     "kind": "player",
+     "est": false,
+     "result": null
+    }
+   ]
   }
  },
- "updated": 1796746993
+ "updated": 1796748028
 }
