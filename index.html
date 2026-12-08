@@ -387,7 +387,7 @@ details.flt[open] summary::after{content:"–"}
   <div id="chatLog" class="chatlog"></div>
   <div class="chips row" id="chatEx"></div>
   <form id="chatF" class="chatf"><input id="chatQ" autocomplete="off" placeholder="Kysy mitä tahansa päivän vedoista…" aria-label="Kysymys"><button class="send" aria-label="Lähetä"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
-  <p class="note">Tekoäly (Groq, ilmainen taso) selittää sovelluksen dataa. Se voi erehtyä – kertoimet ja EV tulevat aina suoraan datasta. Ei sijoitusneuvo.</p>
+  <p class="note">Tekoäly (ilmainen taso) selittää sovelluksen dataa. Se voi erehtyä – kertoimet ja EV tulevat aina suoraan datasta. Ei sijoitusneuvo.</p>
 </section>
 <section id="v-seuranta" data-title="Seuranta" hidden>
   <p class="hint" id="wMeta" style="margin:0 4px 10px"></p>
@@ -2893,7 +2893,7 @@ function openMatch(ev){
     est = `<div class="panel"><div class="ph"><span>Arvio</span><em>markkina + malli</em></div>
       <div class="ptiles" style="--n:${order.length}">${order.map(n => `<div class="${n === top ? "hi" : ""}"><span>${lab(n)}</span><b>${(P[n] * 100).toFixed(0)} %</b></div>`).join("")}</div>
       ${bv ? `<div class="mvrow"><span>Paras kerroin: <b style="font-size:17px">${bv.o.raw.toFixed(2)}</b> <span class="hint">${esc(ocLabel(bv.n))} · ${esc(bv.t.split(", ")[0])}</span></span><span class="evb ${bv.e > 0 ? "g" : ""}">${bv.e > 0 ? "↑ EV +" : "EV "}${(bv.e * 100).toFixed(1)} %</span></div>` : ""}</div>
-      <div class="panel" id="aiSum"><div class="ph"><span>✦ Tekoälyn yhteenveto</span><em>Groq</em></div><p class="aiw hint">Kirjoitetaan…</p></div>
+      <div class="panel" id="aiSum"><div class="ph"><span>✦ Tekoälyn yhteenveto</span><em>datasta</em></div><p class="aiw hint">Kirjoitetaan…</p></div>
       <div class="panel"><div class="ph"><span>Yhteenveto</span><em>datasta</em></div><ul class="chk">${L.map(x => `<li>${x}</li>`).join("")}${W.map(x => `<li class="w">${x}</li>`).join("")}</ul></div>`;
   }
   const badge = n => { let h = 7; for (const c of String(n)) h = (h * 131 + c.charCodeAt(0) * 17) % 360; const ini = String(n).split(/\s+/).filter(w => w.length > 1).slice(0, 2).map(w => w[0]).join("").toUpperCase(); return `<div class="bd" style="background:linear-gradient(135deg,hsl(${h} 55% 45%),hsl(${(h + 40) % 360} 60% 30%))">${esc(ini || "?")}</div>`; };

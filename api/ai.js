@@ -5,8 +5,11 @@
 
 const SB_URL = 'https://accutsjtymtgmwmlaqii.supabase.co';
 const SB_KEY = 'sb_publishable_lj_L9CcqwB5My5bKuEcVVw_y2DW2g1R';
-const GROQ = 'https://api.groq.com/openai/v1';
-const PREFER = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+// Palveluntarjoaja: Groq (GROQ_API_KEY) tai Google Gemini (GEMINI_API_KEY) – molemmissa ilmainen taso, OpenAI-yhteensopiva rajapinta
+const PROV = process.env.GROQ_API_KEY
+  ? { name: 'Groq', base: 'https://api.groq.com/openai/v1', key: process.env.GROQ_API_KEY, prefer: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'], ok: id => /llama|gpt-oss|qwen|mistral/i.test(id) && !/guard|whisper|tts|vision/i.test(id) }
+  : { name: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', key: process.env.GEMINI_API_KEY, prefer: ['gemini-2.5-flash', 'gemini-2.0-flash'], ok: id => /flash/i.test(id) && !/image|tts|live|audio|embedding|thinking|exp/i.test(id) };
+const GROQ = PROV.base;
 const okTokens = new Map(), hits = new Map();
 let model = process.env.GROQ_MODEL || null, modelT = 0;
 
@@ -22,8 +25,10 @@ async function pickModel(key, force) {
   if (model && !force) return model;
   if (!force && Date.now() - modelT < 600e3 && model) return model;
   const r = await fetch(`${GROQ}/models`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
-  const ids = r.ok ? ((await r.json()).data || []).map(m => m.id) : [];
-  model = PREFER.find(m => ids.includes(m)) || ids.find(id => /llama|gpt-oss|qwen|mistral/i.test(id) && !/guard|whisper|tts|vision/i.test(id)) || PREFER[0];
+  const ids = r.ok ? ((await r.json()).data || []).map(m => String(m.id).replace(/^models\//, '')) : [];
+  // uusin sopiva malli ensin (Geminillä numerojärjestys), muuten suosikkilista
+  const fit = ids.filter(PROV.ok).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+  model = (PROV.name === 'Gemini' ? null : PROV.prefer.find(m => ids.includes(m))) || (PROV.name === 'Gemini' ? fit.find(id => !/lite|preview/i.test(id)) || fit[0] : fit[0]) || PROV.prefer[0];
   modelT = Date.now();
   return model;
 }
@@ -38,7 +43,7 @@ Säännöt:
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST' });
-  const key = process.env.GROQ_API_KEY;
+  const key = PROV.key;
   if (!key) return res.status(200).json({ error: 'nokey' });
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   const token = req.headers['x-arbit-token'];
@@ -67,6 +72,6 @@ module.exports = async (req, res) => {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return res.status(200).json({ error: r.status === 429 ? 'Ilmainen kiintiö täynnä hetkeksi – yritä myöhemmin.' : (d.error && d.error.message) || `HTTP ${r.status}` });
     const text = (((d.choices || [])[0] || {}).message || {}).content || '';
-    res.status(200).json({ text: text.replace(/<think>[\s\S]*?<\/think>/g, '').trim(), model: m });
+    res.status(200).json({ text: text.replace(/<think>[\s\S]*?<\/think>/g, '').trim(), model: m, provider: PROV.name });
   } catch (e) { res.status(200).json({ error: e.message }); }
 };
