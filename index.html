@@ -166,6 +166,7 @@ input[type=text],input[type=password],input[type=number],textarea{border:1px sol
 </style>
 <section id="v-koti" data-title="Vetouutiset">
   <div class="err" id="homeErr" role="alert"></div>
+  <div class="chips row dayf" role="radiogroup" aria-label="Päivä"></div>
   <h3 style="margin-top:6px">Päivän vinkit</h3>
   <div class="hl" id="hTop"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
   <h3>Uutiset otteluista</h3>
@@ -194,6 +195,7 @@ input[type=text],input[type=password],input[type=number],textarea{border:1px sol
 .arb .sum b{color:var(--ink)}
 </style>
 <section id="v-vedot" data-title="Arbitraasit" hidden>
+  <div class="chips row dayf" role="radiogroup" aria-label="Päivä"></div>
   <div class="board">
     <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Arbitraaseja nyt</span><span class="live" id="arbLive"><i></i><span>Automaattihaku pois</span></span></div>
     <div class="big num" id="arbCount">–</div>
@@ -242,6 +244,7 @@ input[type=text],input[type=password],input[type=number],textarea{border:1px sol
     </div>
   </div>
   <div class="err" id="valErr" role="alert"></div>
+  <div class="chips row dayf" role="radiogroup" aria-label="Päivä"></div>
   <div class="chips row" id="tipLg"></div>
   <div class="seg" id="tipSeg"><button data-t="arvo" class="on">Arvo<b id="nTArvo"></b></button><button data-t="liike">Liike<b id="nTLiike"></b></button><button data-t="buustit">Buustit<b id="nTBst"></b></button><button data-t="uutiset" hidden>Uutiset<b id="nTUut"></b></button><button data-t="ottelut">Ottelut<b id="nTOtt"></b></button></div>
   <div id="tArvo">
@@ -679,7 +682,7 @@ const LS = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const API = "https://api.the-odds-api.com/v4";
-const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf", "leo"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, predMarkets: true, smarkets: true, veikkaus: true, tipLeagues: ["liiga","nhl","epl","laliga","bundesliga","seriea","ligue1","ucl","uel","shl","nba"], valMaxOdds: 10, valNotifyEv: 5 };
+const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf", "leo"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, predMarkets: true, smarkets: true, veikkaus: true, tipLeagues: ["liiga","nhl","epl","laliga","bundesliga","seriea","ligue1","ucl","uel","shl","nba"], valMaxOdds: 10, valNotifyEv: 5, day: "all" };
 const KAMBI_OPS = [["ub","Unibet"],["paf","Paf"],["leo","LeoVegas"],["svenskaspel","Svenska Spel"]];
 const KAMBI_SPORTS = [["football","Jalkapallo"],["ice_hockey","Jääkiekko"],["basketball","Koripallo"],["tennis","Tennis"],["handball","Käsipallo"],["volleyball","Lentopallo"],["american_football","Amerikkalainen jalkapallo"],["baseball","Baseball"]];
 const SHARP_KEYS = ["pinnacle", "betfair_ex_eu", "matchbook", "smarkets"];
@@ -701,6 +704,20 @@ let lastEvents = [], valUpdated = 0, valSeen = LS.get("val_seen", {}), wideArmed
 let memeTimer = null, memeData = null, memeFilter = "pass", memeBusy = false;
 
 const save = () => LS.set("arb_cfg", cfg);
+// Päiväsuodatin: kaikki / tänään / huomenna / ylihuomenna / viikonloppu (paikallista aikaa)
+const DAYS = [["all","Kaikki"],["0","Tänään"],["1","Huomenna"],["2","Ylihuomenna"],["we","Viikonloppu"]];
+const dayStart = d => { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() + d); return x.getTime(); };
+function inDay(t){
+  const d = cfg.day || "all"; if (d === "all") return true;
+  t = typeof t === "number" ? t : Date.parse(t); if (!t) return false;
+  if (d === "we"){ const w = new Date(t).getDay(); return (w === 6 || w === 0 || (w === 5 && new Date(t).getHours() >= 17)) && t - Date.now() < 7 * 864e5; }
+  return t >= dayStart(+d) && t < dayStart(+d + 1);
+}
+const dayLabel = () => (DAYS.find(x => x[0] === (cfg.day || "all")) || DAYS[0])[1].toLowerCase();
+function renderDayChips(){ $$(".dayf").forEach(el => { el.innerHTML = DAYS.map(([k, t]) => `<label class="chip"><input type="radio" name="day_${el.closest("section").id}" data-day="${k}" ${(cfg.day || "all") === k ? "checked" : ""}>${t}</label>`).join(""); }); }
+document.addEventListener("change", e => { const d = e.target.dataset && e.target.dataset.day; if (!d) return;
+  cfg.day = d; save(); renderDayChips();
+  renderValues(); renderTips(); renderHome(); if (lastArbs) renderArbs(lastArbs.arbs, lastArbs.fresh, lastArbs.demo); });
 const parseComm = s => { const o = {}; s.split(/[,;\n]/).forEach(p => { const m = p.split("="); if (m.length === 2 && !isNaN(parseFloat(m[1]))) o[m[0].trim()] = parseFloat(m[1]) / 100; }); return o; };
 const hhmm = t => new Date(t).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
 const fmtTime = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleString("fi-FI", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }); };
@@ -889,7 +906,7 @@ async function run(demo, wide, opts){
     toastErr("#err", txt); toastErr("#valErr", txt);
   }
   lastArb = now;
-  $("#arbCount").innerHTML = `${arbs.length}${demo ? "<small>demo</small>" : ""}`;
+  $("#arbCount").innerHTML = `${arbs.filter(a => inDay(a.start)).length}${demo ? "<small>demo</small>" : ""}`;
   $("#arbMeta").innerHTML = `${events.length} ottelua tarkistettu${srcInfo}${timer ? ` · seuraava ${hhmm(nextAt)}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
   ["#run", "#valRun", "#valWide"].forEach(x => $(x).disabled = false);
   setSub();
@@ -928,7 +945,7 @@ function computeValues(notify){
   renderValues();
 }
 function renderValues(){
-  const list = valList.filter(v => v.ev * 100 >= cfg.valEv && inTipLeagues(v.lg));
+  const list = valList.filter(v => v.ev * 100 >= cfg.valEv && inTipLeagues(v.lg) && inDay(v.start));
   $("#valCount").innerHTML = valUpdated ? `${list.length}${valDemo ? "<small>demo</small>" : ""}` : "–";
   $$("#valSeg button").forEach(b => b.classList.toggle("on", +b.dataset.ev === cfg.valEv));
   $("#valMine").checked = !!cfg.valMine;
@@ -1011,7 +1028,7 @@ function recordHistory(events, now){
 function movements(){
   const out = [];
   Object.entries(oddsHist).forEach(([k, h]) => {
-    if (h.pts.length < 2 || !inTipLeagues(h.l)) return;
+    if (h.pts.length < 2 || !inTipLeagues(h.l) || !inDay(h.s)) return;
     const a = h.pts[0], z = h.pts[h.pts.length - 1];
     const names = Object.keys(z.f).filter(n => a.f[n] != null);
     let best = 0; const rows = [];
@@ -1070,7 +1087,7 @@ function oddsCells(ev, A, now){
 function renderTips(){
   const now = Date.now();
   // Ottelut
-  const evs = lastEvents.filter(ev => { const t = Date.parse(ev.commence_time); return t > now && inTipLeagues(leagueOf(ev)) && leagueOf(ev) !== "muut"; })
+  const evs = lastEvents.filter(ev => { const t = Date.parse(ev.commence_time); return t > now && inDay(t) && inTipLeagues(leagueOf(ev)) && leagueOf(ev) !== "muut"; })
     .sort((a, b) => Date.parse(a.commence_time) - Date.parse(b.commence_time)).slice(0, 120);
   tipEvents = evs;
   $("#nTOtt").textContent = evs.length || "";
@@ -1113,14 +1130,14 @@ function boostEval(b){
 function renderBoosts(){
   const el = $("#bsList"); if (!el) return [];
   if (!boostData){ el.innerHTML = `<div class="empty"><b>Haetaan buusteja…</b></div>`; return []; }
-  const list = (boostData.boosts || []).map(b => ({ ...b, e: boostEval(b) }))
+  const list = (boostData.boosts || []).filter(b => inDay(b.start)).map(b => ({ ...b, e: boostEval(b) }))
     .sort((x, y) => ((y.e ? y.e.ev : -1) - (x.e ? x.e.ev : -1)) || (y.boostPct - x.boostPct));
   $("#nTBst").textContent = list.length || "";
   el.innerHTML = list.length ? list.slice(0, 60).map(b => `<article class="mt" style="cursor:default"><div class="hd"><span>${esc(b.league)} · ${esc(fmtTime(b.start))}</span><span class="tag ${b.e ? (b.e.ev > 0 ? "ok" : "no") : "y"}">${b.e ? (b.e.ev > 0 ? "+" : "") + (b.e.ev * 100).toFixed(1) + " % EV" : "+" + b.boostPct + " % buusti"}</span></div>
       <h4>${esc(b.outcome)}</h4>
       <div class="mvrow"><span>${esc(b.event)} · ${esc(b.market)}</span><span class="num" style="white-space:nowrap"><s style="color:var(--mut)">${b.base.toFixed(2)}</s> → <b style="color:var(--brick);font-size:17px">${b.boosted.toFixed(2)}</b></span></div>
       ${b.e ? `<p class="hint" style="margin:4px 0 0">Oikea kerroin ${b.e.fair.toFixed(2)} (${(b.e.p * 100).toFixed(0)} %, ${esc(b.e.ref)})</p>` : `<p class="hint" style="margin:4px 0 0">Yhdistelmälle ei ole oikeaa hintaa. Veikkauksen yhdistelmissä kate on yleensä suuri, joten pieni buusti ei välttämättä riitä plussalle.</p>`}</article>`).join("")
-    : `<div class="empty"><b>Ei buusteja seuraavan 3 vrk otteluissa</b></div>`;
+    : `<div class="empty"><b>Ei buusteja${cfg.day && cfg.day !== "all" ? " (" + dayLabel() + ")" : ""}</b>Buustit haetaan kaikista lajeista ja sarjoista seuraavan 3 vrk ajalta.</div>`;
   return list;
 }
 
@@ -1131,15 +1148,15 @@ function renderHome(){
   const now = Date.now();
   if (!valUpdated){ return; }
   // Päivän vinkit: parhaat arvovedot + liikkeet, joissa vedonvälittäjä ei ole seurannut
-  const vals = valList.filter(v => v.ev >= 0.03 && !v.susp && inTipLeagues(v.lg)).slice(0, 3);
+  const vals = valList.filter(v => v.ev >= 0.03 && !v.susp && inTipLeagues(v.lg) && inDay(v.start)).slice(0, 3);
   const mvs = movements().filter(m => m.lag).slice(0, 2);
-  const bst = boostData ? (boostData.boosts || []).map(b => ({ ...b, e: boostEval(b) })).filter(b => b.e && b.e.ev > 0).sort((x, y) => y.e.ev - x.e.ev).slice(0, 2) : [];
+  const bst = boostData ? (boostData.boosts || []).filter(b => inDay(b.start)).map(b => ({ ...b, e: boostEval(b) })).filter(b => b.e && b.e.ev > 0).sort((x, y) => y.e.ev - x.e.ev).slice(0, 2) : [];
   const items = vals.map((v, i) => `<div class="hlc" data-v="${valList.indexOf(v)}"><div><b>${esc(v.event)}</b><span>Arvoveto: <b style="display:inline;font-size:inherit;color:var(--ink)">${esc(v.outcome)}</b> · ${esc(v.title)} · ${esc(fmtTime(v.start))}</span></div><div class="r num">${v.raw.toFixed(2)}<small>+${(v.ev * 100).toFixed(1)} %</small></div></div>`)
     .concat(bst.map(b => `<div class="hlc" data-b="1"><div><b>${esc(b.event)}</b><span>Buusti: <b style="display:inline;font-size:inherit;color:var(--ink)">${esc(b.outcome)}</b> · ${b.base.toFixed(2)} → ${b.boosted.toFixed(2)} · Veikkaus</span></div><div class="r num">${b.boosted.toFixed(2)}<small>+${(b.e.ev * 100).toFixed(1)} %</small></div></div>`))
     .concat(mvs.map(m => { const r = m.rows.find(x => x.lag.length); const l = r.lag[0]; return `<div class="hlc" data-k="${esc(m.k)}"><div><b>${esc(m.h.n)}</b><span>Liike: <b style="display:inline;font-size:inherit;color:var(--ink)">${esc(ocLabel(r.n))}</b> ${(r.p0 * 100).toFixed(0)} → ${(r.p1 * 100).toFixed(0)} % · ${esc(l.title)} ei vielä seurannut</span></div><div class="r num">${l.raw.toFixed(2)}${l.ev > 0 ? `<small>+${(l.ev * 100).toFixed(1)} %</small>` : ""}</div></div>`; }));
   $("#hTop").innerHTML = items.length ? items.join("") : `<div class="empty" style="padding:18px"><b>Ei vahvoja vinkkejä juuri nyt</b>Vinkit päivittyvät, kun kertoimet liikkuvat.</div>`;
   // Uutisvirta
-  const evs = upcoming(72);
+  const evs = upcoming(cfg.day && cfg.day !== "all" ? 24 * 8 : 72).filter(ev => inDay(ev.commence_time));
   homeEvents = evs;
   const feed = [];
   evs.forEach((ev, i) => { const n = tipNews[evKey(ev)]; if (n) n.items.forEach(it => feed.push({ it, ev, i })); });
@@ -1275,8 +1292,12 @@ $("#valWide").addEventListener("click", async e => {
   show("arvo"); run(false, keys);
 });
 
+let lastArbs = null;
 function renderArbs(arbs, fresh, demo){
-  if (!arbs.length){ $("#results").innerHTML = `<div class="empty"><b>Ei arbitraaseja juuri nyt</b>Tämä on tavallista. Lisää sarjoja, markkinoita tai vedonvälittäjiä asetuksista.</div>`; return; }
+  lastArbs = { arbs, fresh, demo };
+  const all = arbs.length; arbs = arbs.filter(a => inDay(a.start));
+  $("#arbCount").textContent = arbs.length;
+  if (!arbs.length){ $("#results").innerHTML = `<div class="empty"><b>Ei arbitraaseja ${all ? "(" + dayLabel() + ")" : "juuri nyt"}</b>${all ? `Muina päivinä ${all} kpl – valitse Kaikki.</div>` : ""}Tämä on tavallista. Lisää sarjoja, markkinoita tai vedonvälittäjiä asetuksista.</div>`; return; }
   $("#results").innerHTML = arbs.map(a => `
     <article class="arb${a.susp ? " susp" : ""}">
       <div class="top"><span class="pct num">+${a.pct.toFixed(2)} %</span><span>${fresh.has(a.key) && !demo ? '<span class="tag y">Uusi</span> ' : ""}${a.susp ? '<span class="tag no">Tarkista</span> ' : ""}<span class="tag">${esc(a.market)}</span></span></div>
@@ -1490,7 +1511,7 @@ const DEMO = [
 ];
 
 /* ================= käynnistys ================= */
-renderSettings(); renderMemeFilters(); renderTipLeagues();
+renderSettings(); renderMemeFilters(); renderTipLeagues(); renderDayChips();
 if (pushHint() && "serviceWorker" in navigator) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(s => s && showSub(s.toJSON())).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 show(location.hash.slice(1) || "koti");

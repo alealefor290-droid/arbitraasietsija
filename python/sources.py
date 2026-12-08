@@ -225,7 +225,7 @@ def fetch_veikkaus(app_url=APP_URL):
 def fetch_boosts(app_url=APP_URL):
     """Veikkauksen buustatut kertoimet (alkuperäinen ja buustattu hinta)."""
     try:
-        d = _get(f"{app_url}/api/veikkaus?boosts=1", timeout=60)
+        d = _get(f"{app_url}/api/veikkaus?boosts=1", timeout=90)
         return d.get("boosts") or [], d.get("errors") or []
     except Exception as e:
         return [], [f"buustit: {e}"]

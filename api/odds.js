@@ -72,27 +72,6 @@ module.exports = async (req, res) => {
   const market = /^[A-Z]{2}$/.test(q.market || '') ? q.market : 'FI';
   const hours = Math.min(336, Math.max(1, +q.hours || 240));
   const now = Date.now(), nowIso = new Date(now).toISOString(), until = now + hours * 3600e3;
-  if (q.probe) {
-    const op = OK.test(q.probe) ? q.probe : 'ub';
-    const P = `lang=en_GB&market=${market}&client_id=2&channel_id=1`;
-    const urls = (q.urls || '').split('|').filter(Boolean).map(u => `${BASE}/${op}/${u}${u.includes('?') ? '&' : '?'}${P}`);
-    const out = await Promise.all(urls.map(async u => {
-      try {
-        const raw = await getJson(u); const txt = JSON.stringify(raw);
-        const T = new Set(), OK2 = new Set(), BT = new Set(), ET = new Set(), TOP = Object.keys(raw || {});
-        const walk = (x) => { if (Array.isArray(x)) return x.forEach(walk); if (x && typeof x === 'object') {
-          if (x.betOfferType) { BT.add(x.betOfferType.englishName || x.betOfferType.name); (x.tags || []).forEach(t => T.add(t)); (x.outcomes || []).forEach(o => Object.keys(o).forEach(k => OK2.add(k))); }
-          if (x.start && x.tags) x.tags.forEach(t => ET.add(t));
-          Object.values(x).forEach(walk); } };
-        walk(raw);
-        if (q.short) return { u: u.split('v2018/')[1].split('?')[0], len: txt.length, top: TOP, offerTags: [...T], eventTags: [...ET], betOfferTypes: [...BT], outcomeKeys: [...OK2] };
-        const hits = []; const re = /boost|enhanc|super|promo/gi; let m;
-        while ((m = re.exec(txt)) && hits.length < 6) hits.push(txt.slice(Math.max(0, m.index - 220), m.index + 220));
-        return { u: u.split('v2018/')[1].split('?')[0], len: txt.length, hits, head: hits.length ? undefined : txt.slice(0, 300) };
-      } catch (e) { return { u: u.split('v2018/')[1].split('?')[0], error: e.message }; }
-    }));
-    return res.status(200).json(out);
-  }
   const jobs = [];
   for (const op of ops) for (const sport of sports) jobs.push({ op, sport });
   const errors = [], events = [];

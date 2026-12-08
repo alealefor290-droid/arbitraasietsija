@@ -100,61 +100,27 @@ module.exports = async (req, res) => {
   let ids;
   try { ids = await leagueIds(); } catch (e) { return res.status(200).json({ events: [], count: 0, errors: ['sarjapuu: ' + e.message] }); }
   if (q.probe) return res.status(200).json({ ids });
-  if (q.probe4) {
-    const id = String(q.probe4).replace(/\D/g, '');
-    const vars0 = 1; const vars = String(q.w || q.vars || '').split('~').filter(Boolean).map(x => x.replace(':', '=')); if (!vars.length) vars.push('', 'marketGroupCodes=BLDR_FAST_TRACK', 'marketGroupCode=BLDR_FAST_TRACK', 'groupCodes=BLDR_FAST_TRACK', 'marketGroupCodesIncluded=BLDR_FAST_TRACK', 'includeMarketGroupCodes=BLDR_FAST_TRACK', 'boostedOnly=true', 'onlyBoosted=true', 'hasBoostedOutcome=true', 'marketTypes=BLDR_FAST_TRACK', 'marketSortsIncluded=BLDR_FAST_TRACK', 'priceTypes=LP_BOOST', 'tags=BOOSTED');
-    const out = await Promise.all(vars.map(async v => { try {
-      const d = await getJson(`${BASE}/event-list?eventIds=${id}&eventSortsIncluded=MTCH&includeChildMarkets=true&${v}&${Q}`, 15000);
-      const ms = ((d.data && d.data.events) || []).flatMap(e => e.markets || []);
-      const bm = ms.filter(m => m.hasBoostedOutcome).map(m => { const c = { ...m }; delete c.outcomes; return c; });
-      const sorts = {}; ms.forEach(m => { sorts[m.sortCode] = (sorts[m.sortCode] || 0) + 1; });
-      return { v, n: ms.length, boosted: bm.length, bytes: JSON.stringify(d).length, bm: v ? undefined : bm, sorts: v ? undefined : sorts };
-    } catch (e) { return { v, error: e.message }; } }));
-    if (q.txt) return res.status(200).send(out.map(o => `${o.v || 'ALL'} => markets ${o.n} boosted ${o.boosted} bytes ${o.bytes}${o.error ? ' ERR ' + o.error : ''}`).join('\n'));
-    return res.status(200).json(out);
-  }
-  if (q.probe3) {
-    const id = String(q.probe3).replace(/\D/g, '');
-    const out = [];
-    const ids = Array.from({ length: 120 }, (_, i) => i + 1);
-    let k = 0;
-    await Promise.all(Array.from({ length: 12 }, async () => { while (k < ids.length) { const c = ids[k++];
-      try { const d = await getJson(`${BASE}/event-list?eventIds=${id}&eventSortsIncluded=MTCH&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=${c}&includeChildMarkets=true&${Q}`, 15000);
-        const ms = ((d.data && d.data.events) || []).flatMap(e => e.markets || []);
-        if (ms.length) out.push({ c, n: ms.length, boosted: ms.filter(m => m.hasBoostedOutcome).length, groups: [...new Set(ms.map(m => m.groupCode))].slice(0, 8), bytes: JSON.stringify(d).length });
-      } catch (e) { } } }));
-    out.sort((a, b) => a.c - b.c);
-    return res.status(200).json(out);
-  }
-  if (q.probe2) {
-    const sp = treeCache.sports;
-    const from = new Date(now).toISOString(), to = new Date(now + 48 * 3600e3).toISOString();
-    const u = `${BASE}/event-list?drilldownTagIds=${sp.map(x => x.tag).join(',')}&eventSortsIncluded=MTCH&maxEventsPerDrilldownTagId=300&orderEventsBy=startTime&excludeExpiredMarkets=true&excludeEventsWithNoMarkets=true&excludeResultedEvents=true&startTimeFrom=${from}&startTimeTo=${to}${q.combi ? '&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=' + q.combi : ''}${q.extra || ''}&${Q}`;
-    try {
-      const d = await getJson(u, 25000); const evs = (d.data && d.data.events) || [];
-      const txt = JSON.stringify(evs); const hits = []; const re = /oost/gi; let m;
-      while ((m = re.exec(txt)) && hits.length < 5) hits.push(txt.slice(Math.max(0, m.index - 150), m.index + 150));
-      const nb = (txt.match(/"hasBoostedOutcome":true/g) || []).length;
-      const mcK = {}; evs.forEach(e => JSON.stringify(e.marketCounts || {}).match(/"[A-Za-z_]+"/g)?.forEach(k => { mcK[k] = (mcK[k] || 0) + 1; }));
-      const withBldr = [10, 20, 30, 50, 80].map(n => [n, evs.filter(e => e.marketCount >= n && !/virtual|esports/i.test((e.category && e.category.name) || '')).length]);
-      return res.status(200).json({ mcSample: evs.slice(0, 2).map(e => ({ n: e.name, marketCount: e.marketCount, marketCounts: e.marketCounts })), mcKeys: mcK, withBldr, sports: sp.length, events: evs.length, keys: evs[0] && Object.keys(evs[0]), boostedTrue: nb, hits, bytes: txt.length });
-    } catch (e) { return res.status(200).json({ error: e.message, sports: sp }); }
-  }
   if (q.boosts) {   // Buustit: kertoimet, joilla on sekä buustattu (LP) että alkuperäinen (LP_BASE) hinta
+    // Kaikki lajit ja sarjat (ei virtuaalilajeja): suosituimmat ottelut markkinamäärän mukaan
     const tags = Object.keys(LEAGUES).filter(x => ids[x]);
     const t2l = {}; tags.forEach(x => { t2l[ids[x].tag] = LEAGUES[x].label; });
+    const sp = ((treeCache && treeCache.sports) || []).filter(x => !/virtual|esports/i.test(x.name));
     const from = new Date(now).toISOString(), to = new Date(now + 72 * 3600e3).toISOString();
     let evs = [];
     try {
-      const d = await getJson(`${BASE}/event-list?drilldownTagIds=${tags.map(x => ids[x].tag).join(',')}&eventSortsIncluded=MTCH&maxEventsPerDrilldownTagId=20&orderEventsBy=startTime&excludeExpiredMarkets=true&excludeEventsWithNoMarkets=true&excludeResultedEvents=true&startTimeFrom=${from}&startTimeTo=${to}&${Q}`);
-      evs = ((d.data && d.data.events) || []).filter(e => !e.started).slice(0, 90);
+      const d = await getJson(`${BASE}/event-list?drilldownTagIds=${sp.map(x => x.tag).join(',')}&eventSortsIncluded=MTCH&maxEventsPerDrilldownTagId=400&orderEventsBy=startTime&excludeExpiredMarkets=true&excludeEventsWithNoMarkets=true&excludeResultedEvents=true&startTimeFrom=${from}&startTimeTo=${to}&${Q}`, 25000);
+      const all = ((d.data && d.data.events) || []).filter(e => !e.started && !/virtual|esports/i.test((e.category && e.category.name) || ''));
+      const top = new Set(tags.map(x => String(ids[x].tag)));
+      all.sort((a, b) => (top.has(String(b.competitionDrilldownTagId)) - top.has(String(a.competitionDrilldownTagId))) || ((b.marketCount || 0) - (a.marketCount || 0)));
+      evs = all.filter(e => (e.marketCount || 0) >= 15).slice(0, Math.min(200, +q.max || 160));
     } catch (e) { errors.push('ottelut: ' + e.message); }
     const boosts = [], chunks = [];
-    for (let i = 0; i < evs.length; i += 8) chunks.push(evs.slice(i, i + 8).map(e => e.id));
+    for (let i = 0; i < evs.length; i += 4) chunks.push(evs.slice(i, i + 4).map(e => e.id));
     let ci = 0;
     const worker = async () => {
       while (ci < chunks.length) {
         const c = chunks[ci++];
+        if (Date.now() - t0 > 45000) { errors.push('aikaraja: osa otteluista jäi tarkistamatta'); break; }
         try {
           const m = await getJson(`${BASE}/event-list?eventIds=${c.join(',')}&eventSortsIncluded=MTCH&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=1&includeChildMarkets=true&${Q}`, 25000);
           for (const e of (m.data && m.data.events) || []) {
@@ -168,7 +134,7 @@ module.exports = async (req, res) => {
                 const main = ['MATCH_RESULT', 'MATCH_RESULT_NO_OVERTIME', 'MONEY_LINE'].includes(mk.groupCode);
                 boosts.push({
                   id: `${e.id}-${o.id}`, event: e.name, home: home && home.name, away: away && away.name, start: e.startTime,
-                  league: t2l[e.competitionDrilldownTagId] || (e.type && e.type.name) || '', market: mk.name, groupCode: mk.groupCode,
+                  league: t2l[e.competitionDrilldownTagId] || (e.type && e.type.name) || (e.class && e.class.name) || '', market: mk.name, groupCode: mk.groupCode,
                   outcome: o.name, side: o.subType || null, boosted: +lp.decimal, base: +base.decimal, boostPct: +((lp.decimal / base.decimal - 1) * 100).toFixed(1),
                   main, sport: (e.category && e.category.name) || '',
                 });
@@ -178,9 +144,10 @@ module.exports = async (req, res) => {
         } catch (e) { errors.push('buustit: ' + e.message); }
       }
     };
-    await Promise.all([worker(), worker(), worker()]);
+    const t0 = Date.now();
+    await Promise.all(Array.from({ length: 8 }, worker));
     boosts.sort((a, b) => b.boostPct - a.boostPct);
-    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+    res.setHeader('Cache-Control', 's-maxage=480, stale-while-revalidate=900');
     return res.status(200).json({ updated: now, checked: evs.length, count: boosts.length, errors, boosts });
   }
   const tags = want.filter(x => ids[x]);

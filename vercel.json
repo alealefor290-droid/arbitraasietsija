@@ -33,6 +33,9 @@
     },
     "api/smarkets.js": {
       "maxDuration": 30
+    },
+    "api/veikkaus.js": {
+      "maxDuration": 60
     }
   }
 }
