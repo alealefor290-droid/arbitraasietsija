@@ -184,7 +184,7 @@ function label(key, sel, ev, player) {
   return { market: key, outcome: sel };
 }
 // --- pelaajamalli: kauden tahti otteluittain (Poisson), vastustajan puolustus huomioiden ---
-const CAL = 1;   // kalibrointikerroin (tarkistettu markkinaa vasten)
+const CAL = 1.15;   // kalibrointikerroin: markkinaan verrattuna Poisson-malli aliarvioi pisteet/syötöt/laukaukset ~15 %
 const poisCdf = (l, k) => { let p = Math.exp(-l), s = p; for (let i = 1; i <= k; i++) { p *= l / i; s += p; } return s; };
 function playerModel(M, key, sel, game) {
   if (!M || !M.players) return null;
@@ -210,7 +210,7 @@ function playerModel(M, key, sel, game) {
   if (k === 'sog') n = Math.floor(+b) + 1; else { rate *= oppF; n = +a; }
   if (!(rate > 0)) return null;
   // kalibrointi: malli on vertailussa ollut ~12 % markkinaa optimistisempi (vaihtelu > Poisson), epävarma pelaaja -30 %
-  const pOver = (1 - poisCdf(rate, n - 1)) * CAL * (dtd ? 0.7 : 1);
+  const pOver = Math.min(0.95, (1 - poisCdf(rate, n - 1)) * CAL * (dtd ? 0.7 : 1));
   return { p: sel === 'yes' || sel === 'over' ? pOver : 1 - pOver, rate, pl, dtd };
 }
 const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
