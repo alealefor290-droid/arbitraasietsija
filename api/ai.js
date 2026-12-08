@@ -41,6 +41,7 @@ Säännöt:
 - Numerot (kertoimet, prosentit, EV) kopioi datasta sellaisenaan.
 - EV = odotettu tuotto: kerroin vs. reilu hinta. Arvo syntyy pitkällä aikavälillä, yksittäinen veto voi aina hävitä.
 - Älä lupaa voittoja. Älä kehota pelaamaan isoilla panoksilla.
+- Datassa on kaikki lajit (jalkapallo, jääkiekko, koripallo, tennis). Kun kysytään yleisesti, kerro useammasta lajista, ellei käyttäjä rajaa.
 - Muotoile vastaus muutamaksi lyhyeksi kappaleeksi tai luetteloksi, ei otsikoita.`;
 
 module.exports = async (req, res) => {
@@ -54,7 +55,7 @@ module.exports = async (req, res) => {
   const now = Date.now(), h = (hits.get(token) || []).filter(t => now - t < 600e3); h.push(now); hits.set(token, h);
   if (h.length > 40) return res.status(429).json({ error: 'Liikaa pyyntöjä – odota hetki.' });
 
-  const ctx = String(b.context || '').slice(0, 9000);
+  const ctx = String(b.context || '').slice(0, 16000);
   const messages = [{ role: 'system', content: SYSTEM }];
   if (b.mode === 'match') {
     messages.push({ role: 'user', content: `Ottelun data:\n${ctx}\n\nKirjoita 4–6 lauseen yhteenveto (enintään 120 sanaa): kumpi on todennäköisempi voittaja ja miksi, mitkä tekijät (poissaolot, maalivahdit, väsymys, malli, kertoimien liike, uutiset) vaikuttavat, ja onko jossain kertoimessa arvoa. Älä toista kaikkia numeroita.` });
@@ -72,6 +73,9 @@ module.exports = async (req, res) => {
   try {
     let m = await pickModel(key), r = await call(m);
     if (r.status === 404 || r.status === 400) { m = await pickModel(key, true); r = await call(m); }
+    // ilmaisen kiintiön loppuessa kevyempi malli (sillä on oma, isompi päiväkiintiö)
+    if (r.status === 429) { const alt = PROV.name === 'Groq' ? ['llama-3.1-8b-instant', 'openai/gpt-oss-20b'] : ['gemini-2.0-flash', 'gemini-2.5-flash-lite'];
+      for (const a of alt.filter(x => x !== m)) { const r2 = await call(a); if (r2.ok) { r = r2; m = a; break; } } }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return res.status(200).json({ error: r.status === 429 ? 'Ilmainen kiintiö täynnä hetkeksi – yritä myöhemmin.' : (d.error && d.error.message) || `HTTP ${r.status}` });
     const ch = (d.choices || [])[0] || {}, text = (ch.message || {}).content || '';

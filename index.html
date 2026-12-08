@@ -2804,17 +2804,37 @@ function fillAiSummary(ev){
 }
 let chat = []; try { chat = JSON.parse(sessionStorage.getItem("arbit_chat") || "[]"); } catch {}
 const CHAT_EX = ["Mitkä ovat tämän päivän parhaat kohteet ja miksi?", "Mikä on päivän varmin veto?", "Onko tänään hyviä buusteja?", "Selitä mitä EV tarkoittaa"];
-function chatCtx(){
-  const L = [];
-  const sb = (typeof sureBets === "function" ? sureBets() : []).slice(0, 5);
-  if (sb.length){ L.push("Päivän varmimmat (kerroin 1.8–2.2, suurin todennäköisyys):"); sb.forEach((b, i) => { const e = b.ev && b.ev.home_team ? b.ev : null; L.push(`${i + 1}. ${b.prop ? (b.outcome || b.pick || "") : ocLabel(b.n)} @ ${(+b.odds).toFixed(2)} – ${e ? e.home_team + " – " + e.away_team : b.event || ""} (${fmtTime(e ? e.commence_time : b.start)}), todennäköisyys ${(b.p * 100).toFixed(0)} %. Perusteet: ${(b.why || []).slice(0, 3).join("; ")}`); }); }
-  const all = valUpdated ? buildAllBets().slice(0, 25) : [];
-  if (all.length){ L.push("Kaikki vedot parhaasta alkaen (tyyppi: kohde, kerroin, EV, ottelu, aika, lisätieto):"); all.forEach(b => L.push(`- ${BET_LABEL[b.t]}: ${b.pick}${b.odds ? " " + b.odds.toFixed(2) : ""}, EV ${b.tag}, ${b.event}, ${fmtTime(b.start)}, ${b.sub}`)); }
+function chatCtx(q){
+  const L = [], now = Date.now(), SP = { jalkapallo: "Jalkapallo", jaakiekko: "Jääkiekko", koripallo: "Koripallo", tennis: "Tennis", muut: "Muut lajit" };
+  const evOf = b => b.x && (b.x.evo || b.x.ev) || lastEvents.find(e => `${e.home_team} – ${e.away_team}` === b.event) || null;
+  const spOf = b => { const e = evOf(b); if (e) return sportOf(e); const lg = b.x && b.x.league; return { liiga: "jaakiekko", nhl: "jaakiekko", shl: "jaakiekko", nba: "koripallo" }[lg] || (lg ? "jalkapallo" : "muut"); };
+  // 1) kysymyksessä mainitut ottelut täydellä datalla
+  const ql = String(q || "").toLowerCase(), words = ql.split(/[^a-zåäö0-9]+/).filter(w => w.length > 3);
+  const hit = words.length ? lastEvents.filter(e => Date.parse(e.commence_time) > now - 3 * 3600e3 && words.some(w => (e.home_team + " " + e.away_team).toLowerCase().includes(w))).slice(0, 3) : [];
+  hit.forEach(e => { L.push("KYSYTTY OTTELU:"); L.push(matchCtx(e)); });
+  // 2) päivän varmimmat
+  const sb = (typeof sureBets === "function" ? sureBets() : []);
+  if (sb.length){ L.push("Päivän varmimmat (1X2 kertoimilla 1.8–2.2, yli/alle ja pelaajat):"); sb.forEach((b, i) => { const e = b.ev && b.ev.home_team ? b.ev : null; L.push(`${i + 1}. [${SP[e ? sportOf(e) : "muut"]}] ${b.prop ? (b.prop.outcome || "") : ocLabel(b.n)} @ ${(+b.odds).toFixed(2)} – ${e ? e.home_team + " – " + e.away_team : ""} (${fmtTime(e ? e.commence_time : b.start)}), todennäköisyys ${(b.p * 100).toFixed(0)} %. Perusteet: ${(b.why || []).slice(0, 3).join("; ")}`); }); }
+  // 3) vedot lajeittain tasapuolisesti
+  const all = valUpdated ? buildAllBets() : [], by = {};
+  all.forEach(b => { const k = spOf(b); (by[k] = by[k] || []).push(b); });
+  const quota = { jalkapallo: 10, jaakiekko: 8, koripallo: 6, tennis: 5, muut: 4 };
+  Object.keys(quota).forEach(k => { const xs = (by[k] || []).slice(0, quota[k]); if (!xs.length) return; L.push(`${SP[k]} – parhaat vedot:`); xs.forEach(b => L.push(`- ${BET_LABEL[b.t]}: ${b.pick}${b.odds ? " " + b.odds.toFixed(2) : ""}, EV ${b.tag}, ${b.event}, ${fmtTime(b.start)}, ${b.sub}`)); });
+  // 4) tulevat ottelut lajeittain (reilu todennäköisyys + paras kerroin), jotta muistakin otteluista voi kysyä
+  const up = lastEvents.filter(e => { const t = Date.parse(e.commence_time); return t > now && t - now < 48 * 3600e3 && inDay(e.commence_time); });
+  const bySp = {}; up.forEach(e => { const k = sportOf(e); (bySp[k] = bySp[k] || []).push(e); });
+  const evQ = { jalkapallo: 14, jaakiekko: 10, koripallo: 8, tennis: 6, muut: 4 };
+  Object.keys(evQ).forEach(k => {
+    const xs = (bySp[k] || []).map(e => ({ e, pr: leagueOf(e) !== "muut" ? 0 : 1, t: Date.parse(e.commence_time) })).sort((a, b) => a.pr - b.pr || a.t - b.t).slice(0, evQ[k]);
+    if (!xs.length) return; L.push(`${SP[k]} – tulevia otteluita (markkinan todennäköisyys, paras kerroin):`);
+    xs.forEach(({ e }) => { const A = mainGroup(e, now); if (!A) return; const lg = TIP_LEAGUES.find(l => l.id === leagueOf(e) && l.id !== "muut");
+      L.push(`- ${e.home_team} – ${e.away_team} (${lg ? lg.label : e.sport_title || ""}, ${fmtTime(e.commence_time)}): ` + A.names.map(n => { let best = 0; Object.keys(A.g.books).forEach(bk => { if (!VALUE.SHARP[bk]){ const o = A.g.books[bk].outs[n]; if (o && o.raw > best) best = o.raw; } }); return `${ocLabel(n)} ${(A.fair[n] * 100).toFixed(0)} %${best ? " @" + best.toFixed(2) : ""}`; }).join(", ")); });
+  });
+  // 5) uutiset
   const nt = valUpdated ? newsTips().slice(0, 6) : [];
   if (nt.length){ L.push("Uutisvinkit (uutinen voi vaikuttaa peliin):"); nt.forEach(x => L.push(`- ${x.ev.home_team} – ${x.ev.away_team}: ${x.it.title} → ehdotus ${x.opp} voittaa @ ${x.odds.toFixed(2)}`)); }
-  const evs = [...new Set([...sb.map(b => b.ev), ...all.map(b => b.x && (b.x.evo || b.x.ev)).filter(Boolean)])].filter(e => e && e.home_team).slice(0, 12);
-  const nl = []; evs.forEach(e => { const n = tipNews[evKey(e)]; if (n && n.items) n.items.slice(0, 2).forEach(it => nl.push(`- ${e.home_team} – ${e.away_team}: ${it.title}`)); });
-  if (nl.length){ L.push("Tuoreita uutisia näistä otteluista:"); L.push(...nl.slice(0, 20)); }
+  const nl = []; up.slice(0, 60).forEach(e => { const n = tipNews[evKey(e)]; if (n && n.items) n.items.slice(0, 1).forEach(it => nl.push(`- ${e.home_team} – ${e.away_team}: ${it.title}`)); });
+  if (nl.length){ L.push("Tuoreita uutisia:"); L.push(...nl.slice(0, 15)); }
   L.push(`Otteluita analysoitu: ${lastEvents.length}. Kassa: ${eur(cfg.bank || 100)}, panokset ¼ Kelly.`);
   return L.join("\n");
 }
@@ -2828,7 +2848,7 @@ function renderChat(){
 async function askChat(q){
   q = String(q || "").trim(); if (!q) return;
   chat.push({ role: "user", content: q }); chat.push({ role: "assistant", content: "Mietitään…", pending: true }); renderChat();
-  try { const t = await aiCall({ mode: "chat", context: chatCtx(), question: q, history: chat.filter(m => !m.pending && !m.err).slice(-9, -1) }); chat[chat.length - 1] = { role: "assistant", content: t }; }
+  try { const t = await aiCall({ mode: "chat", context: chatCtx(q), question: q, history: chat.filter(m => !m.pending && !m.err).slice(-9, -1) }); chat[chat.length - 1] = { role: "assistant", content: t }; }
   catch (e) { chat[chat.length - 1] = { role: "assistant", content: e.message, err: true }; }
   try { sessionStorage.setItem("arbit_chat", JSON.stringify(chat.slice(-20))); } catch {}
   renderChat();
