@@ -1088,7 +1088,7 @@ async function loadTipNews(force){
   $("#nwList").innerHTML = `<div class="empty"><b>Haetaan uutisia…</b><span id="nwProg">0/${todo.length}</span></div>`;
   await poolMap(todo, 3, async ev => {
     try {
-      const r = await fetch(`/api/news?home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}`);
+      const r = await fetch(`/api/news?home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}&lg=${encodeURIComponent(leagueOf(ev))}`);
       const d = r.ok ? await r.json() : { items: [] };
       const cut = Date.now() - 72 * 3600e3;
       tipNews[evKey(ev)] = { t: Date.now(), items: (d.items || []).filter(n => (n.injury || n.match) && Date.parse(n.date) > cut).slice(0, 5) };
@@ -1547,10 +1547,10 @@ function openVal(v){
   requestAnimationFrame(() => { sh.classList.add("on"); sc.classList.add("on"); });
   sh.scrollTop = 0; $("#shX").focus();
   $("#shBet").onclick = () => openBetForm({ event: v.event, home: v.home, away: v.away, start: v.start, league: v.sport, outcome: v.outcome, book: v.title, odds: v.raw, fair: v.fair, stake: v.stake, n: v.n, mk: v.mk, kind: "arvo" });
-  loadNews(v.home, v.away, () => sheetBet === v);
+  loadNews(v.home, v.away, () => sheetBet === v, v.evo ? leagueOf(v.evo) : v.lg);
 }
-function loadNews(home, away, alive){
-  fetch(`/api/news?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}`).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))).then(d => {
+function loadNews(home, away, alive, lg){
+  fetch(`/api/news?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}&lg=${encodeURIComponent(lg || "")}`).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))).then(d => {
     if (!alive()) return;
     sheetNews = d.items || [];
     const evx = sheetBet && (sheetBet.evo || sheetBet), SIG = matchSignals();
@@ -1588,7 +1588,7 @@ function openMatch(ev){
     <p class="hint" style="margin-top:8px">Vihreä = paras kerroin; prosentti = odotettu tuotto oikeaan hintaan verrattuna.</p>
     ${mv ? `<h3>Kertoimien liike</h3><div class="ai" style="background:var(--surface);border-radius:16px;padding:6px 14px">${mv}</div><p class="hint" style="margin-top:6px">${h.pts.length} havaintoa · ${fmtDur(h.pts[h.pts.length - 1].t - h.pts[0].t)}</p>` : ""}
     <h3>Uutiset ja loukkaantumiset</h3><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div></div>`);
-  loadNews(ev.home_team, ev.away_team, () => sheetBet === ev);
+  loadNews(ev.home_team, ev.away_team, () => sheetBet === ev, leagueOf(ev));
 }
 function closeSheet(){
   const sh = $("#sheet"), sc = $("#scrim");

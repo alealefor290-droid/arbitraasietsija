@@ -21,8 +21,8 @@ function parse(xml) {
   }
   return out;
 }
-async function rss(q) {
-  const u = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-GB&gl=GB&ceid=GB:en`;
+async function rss(q, fi) {
+  const u = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&` + (fi ? 'hl=fi&gl=FI&ceid=FI:fi' : 'hl=en-GB&gl=GB&ceid=GB:en');
   const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (arbitraasietsija)' }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(String(r.status));
   return parse(await r.text());
@@ -34,9 +34,14 @@ module.exports = async (req, res) => {
   const home = clean(q.home), away = clean(q.away);
   if (!home || !away) return res.status(400).json({ error: 'home ja away puuttuvat' });
   const errors = [];
+  // Sarja tarkentaa hakua (esim. Liigan Pelicans ≠ NBA:n Pelicans); suomalaiset sarjat haetaan suomeksi
+  const lg = String(q.lg || '').toLowerCase();
+  const fi = lg === 'liiga' || lg === 'veikkausliiga';
+  const ctx = { liiga: ' liiga', veikkausliiga: ' veikkausliiga', nhl: ' NHL', shl: ' SHL', nba: ' NBA' }[lg] || '';
   const [a, b] = await Promise.all([
-    rss(`"${home}" "${away}" when:7d`).catch(e => (errors.push('ottelu: ' + e.message), [])),
-    rss(`("${home}" OR "${away}") (injury OR injured OR doubtful OR suspended OR "ruled out" OR "team news") when:7d`).catch(e => (errors.push('loukkaantumiset: ' + e.message), [])),
+    rss(`"${home}" "${away}" when:7d`, fi).catch(e => (errors.push('ottelu: ' + e.message), [])),
+    rss(fi ? `("${home}" OR "${away}") (loukkaantui OR loukkaantuminen OR sivussa OR poissa OR kokoonpano OR pelikielto)${ctx} when:7d`
+           : `("${home}" OR "${away}") (injury OR injured OR doubtful OR suspended OR "ruled out" OR "team news")${ctx} when:7d`, fi).catch(e => (errors.push('loukkaantumiset: ' + e.message), [])),
   ]);
   const seen = new Set(), items = [];
   for (const it of [...b, ...a]) {
