@@ -1,0 +1,12 @@
+name: Rakennetarkistus
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Sovelluksen polku (esim. /api/props?txt=1)
+        required: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -s --max-time 60 "https://arbitraasietsija.vercel.app${{ inputs.url }}" | head -c 60000
