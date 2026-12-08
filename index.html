@@ -530,6 +530,10 @@ var VALUE = (function(){
           names.forEach(function(n){ fair[n] /= t; });
           ref = "Konsensus " + Object.keys(novig).length + " vv."; refKeys = new Set();
         } else return;
+        // Suoja: jos viite poikkeaa vedonvälittäjien yhteisestä arviosta yli 12 %-yksikköä jossain
+        // lopputuloksessa, viite on todennäköisesti eri ottelu (esim. U19 vs. edustusjoukkue) -> ohitetaan.
+        var bk = Object.keys(novig).filter(function(k){ return !refKeys.has(k); });
+        if (refKeys.size && bk.length && names.some(function(n){ return Math.abs(fair[n] - median(bk.map(function(k){ return novig[k][n]; }))) > 0.12; })) return;
 
         names.forEach(function(n){
           var p = fair[n], cands = [];

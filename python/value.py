@@ -93,6 +93,10 @@ def find_values(events, cfg, now):
                 ref, ref_keys = f"Konsensus {len(novig)} vv.", set()
             else:
                 continue
+            # Suoja: viite poikkeaa vedonvälittäjien yhteisestä arviosta yli 12 %-yksikköä -> todennäköisesti eri ottelu
+            bk = [k for k in novig if k not in ref_keys]
+            if ref_keys and bk and any(abs(fair[n] - _median([novig[k][n] for k in bk])) > 0.12 for n in names):
+                continue
             for n in names:
                 p = fair[n]
                 cands = sorted(((p * b["outs"][n][1] - 1, k, b["title"], b["outs"][n][0], b["outs"][n][1])
