@@ -54,6 +54,8 @@ def recipients():
         except Exception:
             pass
     _cache = out
+    nsb = sum(1 for _, p in out if p is not None)
+    print(f"  Ilmoitusten vastaanottajat: {nsb} laitetta Supabasesta, {len(out) - nsb} PUSH_SUBSCRIPTION-salaisuudesta")
     return out
 
 
