@@ -69,6 +69,7 @@ DEFAULTS = {
     "value_max_odds": 10,
     "value_min_books": 4,
     "value_notify_max": 5,             # enintään näin monta arvovetoilmoitusta per ajo
+    "prediction_markets": False,       # Polymarket + Kalshi arvovetojen vertailukohdaksi
     "kambi_operators": [],             # esim. ["ub", "paf"] – ilmainen lisälähde ilman avainta
     "kambi_sports": ["football", "ice_hockey", "basketball", "tennis"],
     "kambi_market": "FI",
@@ -466,6 +467,12 @@ def run_once(cfg, db, demo_file=None):
         print(f"  Kambi ({', '.join(cfg['kambi_operators'])}): {len(kev)} ottelua, {matched} yhdistetty"
               + (f", The Odds API -otteluista {with_k}/{n_base} sai Kambi-kertoimet" if n_base else "")
               + (f" – virheet: {'; '.join(kerr)}" if kerr else ""))
+
+    if cfg.get("prediction_markets") and not demo_file:
+        import sources
+        pev, perr = sources.fetch_markets()
+        events, pm = sources.merge(events, pev)
+        print(f"  Polymarket + Kalshi: {len(pev)} ottelua, {pm} yhdistetty vertailukohdaksi" + (f" – virheet: {'; '.join(perr[:3])}" if perr else ""))
 
     arbs = find_arbs(events, cfg, now)
     new, n_closed = sync_db(db, arbs, now)

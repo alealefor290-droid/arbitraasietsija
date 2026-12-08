@@ -108,7 +108,7 @@ def fetch_kambi(ops, sports, market="FI", hours=240, leagues=()):
 # ================================================================ yhdistäminen
 
 STOP = {"fc", "afc", "cf", "sc", "ac", "fk", "bk", "if", "ik", "hc", "the", "club", "cd", "sv", "ssc", "calcio", "hk", "jk", "de", "1", "cfc", "bc", "kk"}
-ALIAS = {"man utd": "manchester united", "man united": "manchester united", "man city": "manchester city", "spurs": "tottenham hotspur",
+ALIAS = {"man utd": "manchester united", "man united": "manchester united", "man city": "manchester city", 
          "tottenham": "tottenham hotspur", "wolves": "wolverhampton wanderers", "wolverhampton": "wolverhampton wanderers",
          "nottm forest": "nottingham forest", "brighton": "brighton and hove albion", "brighton hove albion": "brighton and hove albion",
          "newcastle": "newcastle united", "west ham": "west ham united", "leeds": "leeds united", "inter": "inter milan",
@@ -149,29 +149,55 @@ def _ts(s):
 
 
 def same_event(a, b):
+    """0 = eri ottelu, 1 = sama, -1 = sama mutta koti/vieras vaihtunut (vain loose-tapahtumille)."""
     ta, tb = _ts(a.get("commence_time")), _ts(b.get("commence_time"))
-    if not ta or not tb or abs(ta - tb) > 20 * 60:
-        return False
-    return sim(a.get("home_team"), b.get("home_team")) >= 0.6 and sim(a.get("away_team"), b.get("away_team")) >= 0.6
+    loose = a.get("loose") or b.get("loose")
+    if not ta or not tb or abs(ta - tb) > (18 * 3600 if loose else 20 * 60):
+        return 0
+    th = 0.7 if loose else 0.6
+    if sim(a.get("home_team"), b.get("home_team")) >= th and sim(a.get("away_team"), b.get("away_team")) >= th:
+        return 1
+    if loose and sim(a.get("home_team"), b.get("away_team")) >= th and sim(a.get("away_team"), b.get("home_team")) >= th:
+        return -1
+    return 0
 
 
 def merge(base, extra):
     out = [dict(e, bookmakers=list(e.get("bookmakers") or [])) for e in base]
     matched = 0
     for x in extra or []:
-        hit = next((e for e in out if same_event(e, x)), None)
+        hit, d = None, 0
+        for e in out:
+            d = same_event(e, x)
+            if d:
+                hit = e
+                break
         if not hit:
-            out.append(x)
+            if not x.get("loose"):
+                out.append(x)
             continue
         copy = json.loads(json.dumps(x))
+        h, w = (hit["away_team"], hit["home_team"]) if d == -1 else (hit["home_team"], hit["away_team"])
         for bm in copy["bookmakers"]:
             for m in bm.get("markets") or []:
                 for o in m.get("outcomes") or []:
                     if o["name"] == copy["home_team"]:
-                        o["name"] = hit["home_team"]
+                        o["name"] = h
                     elif o["name"] == copy["away_team"]:
-                        o["name"] = hit["away_team"]
+                        o["name"] = w
             if not any(b["key"] == bm["key"] for b in hit["bookmakers"]):
                 hit["bookmakers"].append(bm)
         matched += 1
     return out, matched
+
+
+APP_URL = "https://arbitraasietsija.vercel.app"
+
+
+def fetch_markets(app_url=APP_URL):
+    """Polymarket + Kalshi sovelluksen palvelinfunktion kautta (sama muunnos kuin sovelluksessa)."""
+    try:
+        d = _get(f"{app_url}/api/markets", timeout=40)
+        return d.get("events") or [], d.get("errors") or []
+    except Exception as e:
+        return [], [f"markets: {e}"]

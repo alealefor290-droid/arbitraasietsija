@@ -309,6 +309,7 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
     <p style="margin:0">Kambi-vedonvälittäjien kertoimet haetaan niiden julkisesta syötteestä ilman avainta. Ne yhdistetään The Odds API:n kertoimiin, jos avain on asetettu.</p>
     <div><div class="lab">Kambi-vedonvälittäjät</div><div class="chips" id="kops"></div></div>
     <div><div class="lab">Kambi-lajit</div><div class="chips" id="ksports"></div></div>
+    <label class="chip" style="width:max-content"><input type="checkbox" id="predMarkets"> Polymarket + Kalshi vertailukohdaksi</label>
     <p class="hint">Kambi-sivustoilla on usein lähes samat kertoimet keskenään, joten arbitraasit syntyvät yleensä niiden ja muiden vedonvälittäjien välillä.</p>
   </div>
 
@@ -338,6 +339,12 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
     <p class="hint" id="cost"></p>
   </div>
 
+  <h2>Tekoälyanalyysi</h2>
+  <div class="card set">
+    <p style="margin:0">Arvovedon perustelussa voi pyytää tekoälyanalyysin: Claude hakee verkosta loukkaantumiset, kokoonpanot ja uutiset ja arvioi, onko kerroinero aito. Vaatii Anthropic API -avaimen Vercelin ympäristömuuttujaksi <b>ANTHROPIC_API_KEY</b> (noin 2–5 senttiä per analyysi).</p>
+    <label class="f">Analyysin tunnus<input type="password" id="explainToken" autocomplete="off" placeholder="sama kuin Vercelin EXPLAIN_TOKEN"><span>Suojaa API-avaimesi: aseta sama satunnainen tunnus Verceliin (EXPLAIN_TOKEN) ja tähän.</span></label>
+  </div>
+
   <h2>Taustahaku</h2>
   <div class="card set">
     <p style="margin:0">Haut pyörivät GitHub Actionsissa. Sieltä näet ajot ja voit käynnistää haun käsin.</p>
@@ -348,6 +355,35 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
   </div>
 </section>
 </main>
+
+<style>
+.val{cursor:pointer}
+.val .more{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--brick)}
+.scrim{position:fixed;inset:0;background:rgba(10,10,9,.45);z-index:20;opacity:0;transition:opacity .2s}
+.scrim.on{opacity:1}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:min(560px,100%);max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:26px 26px 0 0;z-index:21;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 12px}
+.sheet h3{color:var(--ink);font:800 20px/1.15 var(--f);letter-spacing:-.01em;margin:22px 0 10px}
+.sheet .x{position:sticky;top:0;float:right;width:40px;height:40px;border-radius:50%;border:0;background:var(--fill);font-size:20px;cursor:pointer;z-index:1}
+.why{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.why li{background:var(--surface);border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.45}
+.why li.warn{background:var(--no);color:var(--no-ink)}
+.why b{font-weight:700}
+.news{display:grid;gap:6px}
+.news a{display:block;background:var(--surface);border-radius:14px;padding:10px 14px;text-decoration:none}
+.news a b{display:block;font-weight:600;font-size:14.5px;line-height:1.35}
+.news a span{font-size:12.5px;color:var(--mut)}
+.ai{background:var(--surface);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.5}
+.ai ul{margin:6px 0 8px;padding-left:20px}
+.ai p{margin:6px 0}
+.ai .src{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.ai .src a{font-size:12.5px;text-decoration:none;padding:4px 10px;border-radius:99px;background:var(--fill)}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--fill),var(--raise),var(--fill));background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}
+@keyframes sk{to{background-position:-200% 0}}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden></div>
 
 <nav id="nav" aria-label="Päävalikko">
   <button data-v="vedot" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/></svg>Vedot<span class="dot" id="dotArb" hidden></span></button>
@@ -436,7 +472,7 @@ var ARB = (function(){
    poistetaan kate. Jos teräviä ei ole, käytetään vähintään minBooks vedonvälittäjän mediaania
    (konsensus). Veto on arvoveto, kun p × netto-kerroin − 1 ≥ minEv. Sama logiikka: python/value.py */
 var VALUE = (function(){
-  var SHARP = { pinnacle: "Pinnacle", betfair_ex_eu: "Betfair", betfair_ex_uk: "Betfair", betfair_ex_au: "Betfair", matchbook: "Matchbook", smarkets: "Smarkets" };
+  var SHARP = { pinnacle: "Pinnacle", betfair_ex_eu: "Betfair", betfair_ex_uk: "Betfair", betfair_ex_au: "Betfair", matchbook: "Matchbook", smarkets: "Smarkets", polymarket: "Polymarket", kalshi: "Kalshi" };
   function median(a){ a = a.slice().sort(function(x, y){ return x - y; }); var n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
 
   function groups(ev, o, now){
@@ -511,7 +547,9 @@ var VALUE = (function(){
             market: { h2h: "Voittaja", h2h_3_way: "1X2 varsinainen peliaika", totals: "Yli/alle", spreads: "Tasoitus" }[g.market] || g.market,
             outcome: outcomeLabel(g.market, n, g.line, ev), book: pick.key, title: pick.title, raw: pick.raw, eff: pick.eff,
             p: p, fair: 1 / p, ev: pick.ev, kelly: kelly, stake: o.round > 0 ? Math.max(o.round, Math.round(stake / o.round) * o.round) : stake,
-            ref: ref, nBooks: Object.keys(g.books).length,
+            ref: ref, nBooks: Object.keys(g.books).length, home: ev.home_team, away: ev.away_team,
+            median: cands.length > 1 ? median(cands.filter(function(c){ return c.key !== pick.key; }).map(function(c){ return c.raw; })) : null, second: cands.filter(function(c){ return c.key !== pick.key; })[0] || null,
+            refPrices: Array.from(refKeys).map(function(k){ return { title: g.books[k].title, raw: (g.books[k].outs[n] || {}).raw, p: novig[k] ? novig[k][n] : null }; }),
             others: cands.slice(0, 7).map(function(c){ return { title: c.title, raw: c.raw, mine: !allow || allow.has(c.key) }; }),
             susp: pick.ev >= o.susp
           });
@@ -536,7 +574,7 @@ const LS = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const API = "https://api.the-odds-api.com/v4";
-const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, valMaxOdds: 10, valNotifyEv: 5 };
+const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, predMarkets: true, explainToken: "", valMaxOdds: 10, valNotifyEv: 5 };
 const KAMBI_OPS = [["ub","Unibet"],["paf","Paf"],["leo","LeoVegas"],["svenskaspel","Svenska Spel"]];
 const KAMBI_SPORTS = [["football","Jalkapallo"],["ice_hockey","Jääkiekko"],["basketball","Koripallo"],["tennis","Tennis"],["handball","Käsipallo"],["volleyball","Lentopallo"],["american_football","Amerikkalainen jalkapallo"],["baseball","Baseball"]];
 const SHARP_KEYS = ["pinnacle", "betfair_ex_eu", "matchbook", "smarkets"];
@@ -600,6 +638,7 @@ function renderSettings(){
   $("#key").value = cfg.key;
   ["regions","bank","round","minp","susp","maxage","interval","comm"].forEach(id => $("#" + id).value = cfg[id]);
   $("#notify").checked = !!cfg.notify;
+  $("#predMarkets").checked = !!cfg.predMarkets; $("#explainToken").value = cfg.explainToken || "";
   let lastGroup = "", h = "";
   sportsList.forEach(([k, t, g]) => {
     if (g !== lastGroup){ h += `<div class="grp">${esc(g)}</div>`; lastGroup = g; }
@@ -628,6 +667,8 @@ $("#v-asetukset").addEventListener("input", e => {
   else if (t.dataset.sport) cfg.sports = $$("[data-sport]:checked").map(x => x.dataset.sport);
   else if (t.dataset.mkt) cfg.markets = $$("[data-mkt]:checked").map(x => x.dataset.mkt);
   else if (t.dataset.book) cfg.books = $$("[data-book]:checked").map(x => x.dataset.book);
+  else if (t.id === "predMarkets") cfg.predMarkets = t.checked;
+  else if (t.id === "explainToken") cfg.explainToken = t.value.trim();
   else if (t.id === "notify"){ cfg.notify = t.checked; if (t.checked && "Notification" in window) Notification.requestPermission().catch(() => {}); }
   else if (t.id && t.id in DEF) cfg[t.id] = t.type === "number" ? parseFloat(t.value) || 0 : t.value.trim();
   save(); renderCost();
@@ -679,11 +720,12 @@ async function run(demo, wide){
   $("#arbMeta").textContent = $("#valMeta").textContent = wide ? `Laaja haku: ${wide.length} sarjaa…` : "Haetaan…";
   let events = [], errs = [];
   if (demo) events = JSON.parse(JSON.stringify(DEMO));
-  let srcInfo = "", kCount = 0;
+  let srcInfo = "", kCount = 0, pmMatched = 0;
   if (!demo){
-    const [oa, kb] = await Promise.all([
+    const [oa, kb, pm] = await Promise.all([
       useOA ? poolMap(sports, 6, fetchSport) : Promise.resolve([]),
-      useK ? fetchKambi(sports).catch(x => ({ error: x.message })) : Promise.resolve(null)
+      useK ? fetchKambi(sports).catch(x => ({ error: x.message })) : Promise.resolve(null),
+      cfg.predMarkets ? fetch("/api/markets", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)
     ]);
     oa.forEach((r, i) => r.status === "fulfilled" ? events.push(...r.value) : (wide && /404|UNKNOWN_SPORT|not found/i.test(r.reason.message) ? 0 : errs.push(sports[i] + ": " + r.reason.message)));
     if (kb && kb.error) errs.push("Kambi: " + kb.error);
@@ -693,6 +735,7 @@ async function run(demo, wide){
       events = OddsMerge.merge(events, kb.events); kCount = kb.count;
       srcInfo = ` · Kambi ${kb.count}${before ? `, ${events.matched} yhdistetty` : ""}`;
     }
+    if (pm && pm.events){ events = OddsMerge.merge(events, pm.events); pmMatched = events.matched; }
   }
   events.forEach(ev => (ev.bookmakers || []).forEach(b => { seenBooks[b.key] = b.title || b.key; }));
   if (!demo) LS.set("arb_books", seenBooks);
@@ -711,7 +754,7 @@ async function run(demo, wide){
   const nBooks = new Set(); events.forEach(ev => (ev.bookmakers || []).forEach(b => nBooks.add(b.key)));
   const sharpN = events.filter(ev => (ev.bookmakers || []).some(b => VALUE.SHARP[b.key])).length;
   $("#valSrc").textContent = `${nBooks.size} vedonvälittäjää`; $("#valLive").classList.toggle("on", true);
-  $("#valMeta").innerHTML = `${events.length} ottelua · Pinnacle/pörssi ${sharpN} ottelussa${kCount ? ` · Kambi ${kCount}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
+  $("#valMeta").innerHTML = `${events.length} ottelua · Pinnacle/pörssi ${sharpN} ottelussa${kCount ? ` · Kambi ${kCount}` : ""}${pmMatched ? ` · ennustemarkkinat ${pmMatched}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
   computeValues(!demo);
 
   if (errs.length){ toastErr("#err", errs.join("\n")); toastErr("#valErr", errs.join("\n")); }
@@ -754,8 +797,8 @@ function renderValues(){
   $("#valMine").checked = !!cfg.valMine;
   if (!valUpdated){ $("#valList").innerHTML = `<div class="empty"><b>Ei vielä dataa</b>Paina Hae kertoimet. Laaja haku käy läpi kaikki käynnissä olevat sarjat.</div>`; return; }
   if (!list.length){ $("#valList").innerHTML = `<div class="empty"><b>Ei arvovetoja tällä rajalla</b>Laske rajaa, tee laaja haku tai lisää vedonvälittäjiä.${lastEvents.some(ev => (ev.bookmakers || []).some(b => VALUE.SHARP[b.key])) ? "" : " Pinnacle puuttuu datasta – arvio perustuu konsensukseen, joka vaatii vähintään 4 vedonvälittäjää."}</div>`; return; }
-  $("#valList").innerHTML = list.slice(0, 80).map(v => `
-    <article class="val${v.susp ? " susp" : ""}">
+  $("#valList").innerHTML = list.slice(0, 80).map((v, i) => `
+    <article class="val${v.susp ? " susp" : ""}" data-i="${valList.indexOf(v)}" tabindex="0" role="button" aria-label="Näytä perustelu">
       <div class="top"><span class="ev num">+${(v.ev * 100).toFixed(1)} %<small>EV</small></span><span>${v.susp ? '<span class="tag no">Tarkista</span> ' : ""}<span class="tag">${esc(v.market)}</span></span></div>
       <h4>${esc(v.event)}</h4>
       <div class="when">${esc(v.sport)} · ${esc(fmtTime(v.start))}</div>
@@ -766,8 +809,92 @@ function renderValues(){
         <div><span>Viite</span><b style="font-size:13px">${esc(v.ref)}</b></div>
       </div>
       ${v.others.length > 1 ? `<div class="oth">${v.others.map(o => `<span class="tag${o.mine ? "" : " dim"}">${esc(o.title)} ${o.raw.toFixed(2)}</span>`).join("")}</div>` : ""}
+      <div class="more"><span>Perustelu, uutiset ja analyysi</span><span>›</span></div>
     </article>`).join("");
 }
+/* ---------- perustelu (alhaalta aukeava paneeli) ---------- */
+const explainCache = LS.get("val_ai", {});
+const pct1 = x => (x * 100).toFixed(1) + " %";
+function whyList(v){
+  const L = [], w = [];
+  const refs = (v.refPrices || []).filter(r => r.raw).map(r => `${esc(r.title)} ${r.raw.toFixed(2)}`).join(", ");
+  if (/Konsensus/.test(v.ref)) L.push(`Teräviä viitteitä (Pinnacle, pörssit, ennustemarkkinat) ei ole tälle markkinalle, joten oikea hinta on <b>${v.nBooks} vedonvälittäjän katteettomien kertoimien mediaani</b>: ${pct1(v.p)} → oikea kerroin <b>${v.fair.toFixed(2)}</b>.`);
+  else L.push(`<b>${refs || esc(v.ref)}</b> arvioi todennäköisyydeksi katteen poiston jälkeen <b>${pct1(v.p)}</b>, eli oikea kerroin on <b>${v.fair.toFixed(2)}</b>. Terävät markkinat hinnoittelevat tarkimmin, koska niillä pelaavat ammattilaiset ja kate on pieni.`);
+  L.push(`<b>${esc(v.title)}</b> tarjoaa <b>${v.raw.toFixed(2)}</b>${Math.abs(v.eff - v.raw) > 1e-9 ? ` (netto ${v.eff.toFixed(3)} komission jälkeen)` : ""}. Odotettu tuotto on <b>+${(v.ev * 100).toFixed(1)} %</b>: 100 € panoksella keskimäärin +${(v.ev * 100).toFixed(1)} € per veto pitkällä aikavälillä.`);
+  if (v.second) L.push(`Seuraavaksi paras kerroin on ${esc(v.second.title)} ${v.second.raw.toFixed(2)}${v.median ? `, ja muiden vedonvälittäjien mediaani ${v.median.toFixed(2)}. ${esc(v.title)} on <b>${((v.raw / v.median - 1) * 100).toFixed(1)} %</b> muiden mediaania korkeammalla` : ""}.`);
+  if (v.second && v.raw > v.second.raw * 1.06) w.push(`Kerroin on selvästi muita korkeampi (${((v.raw / v.second.raw - 1) * 100).toFixed(0)} % yli seuraavan). Usein syy on vanhentunut kerroin tai uutinen, jota tämä vedonvälittäjä ei ole vielä huomioinut – tarkista uutiset alta.`);
+  if (/Polymarket|Kalshi/.test(v.ref)) w.push("Viite on ennustemarkkina (keskikurssi). Ohuessa markkinassa se on epätarkempi kuin Pinnacle.");
+  if (v.susp) w.push("Odotettu tuotto on epätavallisen suuri – lähes aina datavirhe, vanhentunut kerroin tai sääntöero.");
+  if (v.p < 0.25) w.push(`Lopputulos toteutuu vain noin ${Math.round(v.p * 100)} %:ssa tapauksista, joten tappioputket ovat todennäköisiä.`);
+  L.push(`Ehdotettu panos ¼ Kelly: <b>${eur(v.stake)}</b> (kokonaispanos ${eur(cfg.bank || 100)}). Pienempi osuus Kellystä vähentää heiluntaa, jos oikea hinta on arvioitu väärin.`);
+  return `<ul class="why">${L.map(x => `<li>${x}</li>`).join("")}${w.map(x => `<li class="warn">${x}</li>`).join("")}</ul>`;
+}
+function md(t){
+  const lines = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n+/);
+  let h = "", ul = false;
+  for (const l of lines){
+    const m = l.match(/^\s*[-•*]\s+(.*)/);
+    if (m){ if (!ul){ h += "<ul>"; ul = true; } h += `<li>${m[1]}</li>`; }
+    else { if (ul){ h += "</ul>"; ul = false; } if (l.trim()) h += `<p>${l}</p>`; }
+  }
+  return h + (ul ? "</ul>" : "");
+}
+let sheetBet = null, sheetNews = [];
+function openVal(v){
+  sheetBet = v; sheetNews = [];
+  const sh = $("#sheet"), sc = $("#scrim");
+  sh.innerHTML = `<div class="grab"></div><button class="x" id="shX" aria-label="Sulje">×</button>
+    <div class="when">${esc(v.sport)} · ${esc(fmtTime(v.start))}</div>
+    <h4 id="shT" style="font:800 24px/1.1 var(--f);margin:6px 0 2px;letter-spacing:-.02em">${esc(v.event)}</h4>
+    <div class="when">${esc(v.market)}</div>
+    <div class="pick"><div><b>${esc(v.outcome)}</b><span>${esc(v.title)}</span></div><div class="od num">${v.raw.toFixed(2)}<span>oikea ${v.fair.toFixed(2)} · +${(v.ev * 100).toFixed(1)} % EV</span></div></div>
+    <h3>Miksi tämä on arvoveto</h3>${whyList(v)}
+    <h3>Uutiset ja loukkaantumiset</h3><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:85%"></div></div>
+    <h3>Tekoälyanalyysi</h3><div id="shAi"></div>`;
+  sh.hidden = sc.hidden = false;
+  requestAnimationFrame(() => { sh.classList.add("on"); sc.classList.add("on"); });
+  sh.scrollTop = 0; $("#shX").focus();
+  renderAi();
+  fetch(`/api/news?home=${encodeURIComponent(v.home)}&away=${encodeURIComponent(v.away)}`).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))).then(d => {
+    if (sheetBet !== v) return;
+    sheetNews = d.items || [];
+    $("#shNews").innerHTML = sheetNews.length ? `<div class="news">${sheetNews.map(n => `<a href="${safeUrl(n.url)}" target="_blank" rel="noopener"><b>${n.injury ? '<span class="tag no" style="margin-right:6px">Loukkaantumiset</span>' : ""}${esc(n.title)}</b><span>${esc(n.source)}${n.date ? " · " + esc(new Date(n.date).toLocaleDateString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : ""}</span></a>`).join("")}</div>`
+      : `<p class="note" style="margin:0">Viimeisen viikon uutisia ei löytynyt.</p>`;
+  }).catch(x => { if (sheetBet === v) $("#shNews").innerHTML = `<p class="note" style="margin:0">Uutisten haku epäonnistui (${esc(x.message)}).</p>`; });
+}
+function renderAi(){
+  const v = sheetBet, c = explainCache[v.key];
+  if (c){ $("#shAi").innerHTML = `<div class="ai">${md(c.text)}${c.sources && c.sources.length ? `<div class="src">${c.sources.map(s => `<a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${esc((s.title || s.url).slice(0, 40))}</a>`).join("")}</div>` : ""}<p class="hint" style="margin-top:10px">${esc(new Date(c.created).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))} · ${c.searches || 0} hakua</p></div><button class="btn sm" id="aiGo" style="margin-top:8px">Päivitä analyysi</button>`; }
+  else $("#shAi").innerHTML = `<p class="note" style="margin:0 0 10px">Claude hakee verkosta loukkaantumiset, kokoonpanot ja uutiset ja arvioi, onko kerroinero aito arvo vai selittyykö se tiedolla, jota kerroin ei vielä huomioi.</p><button class="btn pri" id="aiGo">Tee tekoälyanalyysi</button>`;
+  $("#aiGo").onclick = runAi;
+}
+async function runAi(){
+  const v = sheetBet, b = $("#aiGo");
+  b.disabled = true; b.textContent = "Analysoidaan… (10–40 s)";
+  try {
+    const r = await fetch("/api/explain", { method: "POST", headers: { "content-type": "application/json", "x-arbit-token": cfg.explainToken || "" },
+      body: JSON.stringify({ bet: { event: v.event, sport: v.sport, start: v.start, market: v.market, outcome: v.outcome, title: v.title, raw: v.raw.toFixed(2), fair: v.fair.toFixed(2), p: (v.p * 100).toFixed(1), ev: (v.ev * 100).toFixed(1), ref: v.ref, others: v.others }, news: sheetNews.slice(0, 10) }) });
+    const d = await r.json().catch(() => ({}));
+    if (sheetBet !== v) return;
+    if (r.status === 501){ $("#shAi").innerHTML = `<div class="ai"><p><b>Tekoälyanalyysi ei ole vielä käytössä.</b></p><ul><li>Luo API-avain: console.anthropic.com → API Keys.</li><li>Vercel → arbitraasietsija → Settings → Environment Variables: lisää <b>ANTHROPIC_API_KEY</b>.</li><li>Suositus: lisää myös <b>EXPLAIN_TOKEN</b> (mikä tahansa pitkä satunnainen merkkijono) ja kirjoita sama Asetukset → Tekoälyanalyysi.</li><li>Vercel → Deployments → Redeploy.</li></ul></div>`; return; }
+    if (!r.ok) throw new Error(d.message || "HTTP " + r.status);
+    explainCache[v.key] = d;
+    const ks = Object.keys(explainCache); if (ks.length > 60) ks.sort((a, b) => explainCache[a].created - explainCache[b].created).slice(0, ks.length - 60).forEach(k => delete explainCache[k]);
+    LS.set("val_ai", explainCache);
+    renderAi();
+  } catch (x){ if (sheetBet === v){ b.disabled = false; b.textContent = "Yritä uudelleen"; $("#shAi").insertAdjacentHTML("afterbegin", `<p class="note" style="color:var(--no-ink);margin:0 0 8px">Analyysi epäonnistui: ${esc(x.message)}</p>`); } }
+}
+function closeSheet(){
+  const sh = $("#sheet"), sc = $("#scrim");
+  sh.classList.remove("on"); sc.classList.remove("on"); sheetBet = null;
+  setTimeout(() => { if (!sh.classList.contains("on")){ sh.hidden = sc.hidden = true; } }, 260);
+}
+$("#scrim").addEventListener("click", closeSheet);
+$("#sheet").addEventListener("click", e => { if (e.target.id === "shX") closeSheet(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && sheetBet) closeSheet(); });
+$("#valList").addEventListener("click", e => { const c = e.target.closest(".val"); if (c && valList[+c.dataset.i]) openVal(valList[+c.dataset.i]); });
+$("#valList").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("val")){ e.preventDefault(); openVal(valList[+e.target.dataset.i]); } });
+
 $("#valSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cfg.valEv = +b.dataset.ev; save(); renderValues(); });
 $("#valMine").addEventListener("change", e => { cfg.valMine = e.target.checked; save(); if (cfg.valMine && !cfg.books.length) toastErr("#valErr", "Valitse ensin omat vedonvälittäjäsi asetuksista."); else toastErr("#valErr", ""); computeValues(false); });
 $("#valRun").addEventListener("click", () => run(false));

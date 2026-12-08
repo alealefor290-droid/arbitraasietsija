@@ -9,7 +9,7 @@ p × netto-kerroin − 1 ≥ value_min_ev.
 from datetime import datetime
 
 SHARP = {"pinnacle": "Pinnacle", "betfair_ex_eu": "Betfair", "betfair_ex_uk": "Betfair", "betfair_ex_au": "Betfair",
-         "matchbook": "Matchbook", "smarkets": "Smarkets"}
+         "matchbook": "Matchbook", "smarkets": "Smarkets", "polymarket": "Polymarket", "kalshi": "Kalshi"}
 LABEL = {"h2h": "Voittaja", "h2h_3_way": "1X2 varsinainen peliaika", "totals": "Yli/alle", "spreads": "Tasoitus"}
 
 

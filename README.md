@@ -22,6 +22,12 @@ API-avain ja asetukset tallentuvat vain käyttäjän omaan selaimeen (localStora
 
 **Arvo**-välilehti vertaa jokaisen vedonvälittäjän kerrointa oikeaan hintaan. Oikea hinta lasketaan Pinnaclen ja pörssien (Betfair, Matchbook, Smarkets) katteettomista kertoimista; jos niitä ei ole, vähintään neljän vedonvälittäjän mediaanista. Arvoveto = todennäköisyys × netto-kerroin − 1 ≥ raja. Panos on ¼ Kelly, enintään 5 % kokonaispanoksesta. **Laaja haku** käy läpi kaikki käynnissä olevat sarjat (näyttää krediittihinnan ennen hakua). Taustahaku ilmoittaa uusista vähintään 4 %:n arvovedoista (`value_min_ev` tiedostossa `python/config.ci.json`). Laskenta: `VALUE` index.html:ssä ja `python/value.py`.
 
+### Perustelu ja tekoälyanalyysi
+
+Arvovetoa napauttamalla aukeaa perustelu: mihin oikea hinta perustuu, kuinka paljon kerroin poikkeaa muista, varoitukset sekä ottelun tuoreet uutiset ja loukkaantumiset (Google News, `api/news.js`). **Tekoälyanalyysi** (`api/explain.js`) pyytää Claudea hakemaan verkosta loukkaantumiset, kokoonpanot ja uutiset ja arvioimaan, onko kerroinero aito. Vaatii Vercelin ympäristömuuttujan `ANTHROPIC_API_KEY`; suositus myös `EXPLAIN_TOKEN` (sama arvo sovelluksen asetuksiin).
+
+Vertailukohtina toimivat myös ennustemarkkinat Polymarket ja Kalshi (`api/markets.js`, julkiset rajapinnat ilman avaimia).
+
 ## Käyttöönotto
 
 ### 1. Vercel
@@ -68,6 +74,9 @@ Ei sijoitusneuvo: valtaosa uusista meemikolikoista menettää arvonsa, eivätkä
 | `index.html` | Koko sovellus: Vedot, Meemit, Historia, Asetukset. Arbitraasilaskenta `<script id="core">` |
 | `api/odds.js` | Vercel-palvelinfunktio: Kambi-vedonvälittäjien kertoimet The Odds API -muodossa |
 | `lib/oddsmerge.js` | Saman ottelun tunnistus eri lähteistä (selain ja palvelin); Python-vastine `python/sources.py` |
+| `api/markets.js` | Polymarket + Kalshi -ennustemarkkinat vertailukohdaksi |
+| `api/news.js` | Ottelun uutiset ja loukkaantumiset (Google News RSS) |
+| `api/explain.js` | Tekoälyanalyysi vedolle (Claude API + verkkohaku) |
 | `api/meme.js` | Vercel-palvelinfunktio: hakee meemikolikot DexScreeneristä ja RugCheckistä sovellukselle (ei avaimia) |
 | `vendor/rubik/` | Fontti (sama kuin Timburissa) |
 | `sw.js` | Service worker: sovelluksen runko välimuistiin, kertoimet aina verkosta |

@@ -39,5 +39,6 @@
   "value_min_ev": 4.0,
   "value_max_odds": 10,
   "value_min_books": 4,
-  "value_notify_max": 5
+  "value_notify_max": 5,
+  "prediction_markets": true
 }
