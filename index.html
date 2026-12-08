@@ -159,7 +159,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 <div class="app">
 <header>
   <span class="co"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></span>Arbit</span>
-  <a class="corner" href="#vedot" aria-label="Arbitraasietsijä"><span class="logo" style="width:22px;height:22px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></span>Arbitraasit<span class="dot" id="dotArb" hidden></span></a>
+  <a class="corner" href="#seuranta" aria-label="Seuranta"><span class="lv"><i></i></span>Seuranta<span class="dot" id="dotWatch" hidden></span></a>
   <h1 id="ttl">Vedot</h1>
   <span class="sub" id="sub"></span>
   <div class="ticker" id="ticker" aria-label="Kerrointaulu" hidden><div class="tr" id="tickTr"></div></div>
@@ -188,6 +188,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 </style>
 <section id="v-koti" data-title="Etusivu">
   <div class="err" id="homeErr" role="alert"></div>
+  <div class="lvs" id="hLive" hidden></div>
   <div class="chips row dayf" role="radiogroup" aria-label="Päivä"></div>
   <div class="hero">
     <div class="hero-h"><h3 style="margin:0">Päivän varmimmat</h3><span class="badge">TOP 5</span></div>
@@ -365,6 +366,11 @@ details.flt[open] summary::after{content:"–"}
 .row .r{text-align:right;font-weight:600;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 </style>
+<section id="v-seuranta" data-title="Seuranta" hidden>
+  <p class="hint" id="wMeta" style="margin:0 4px 10px"></p>
+  <div id="wList"></div>
+  <p class="note">Tilanne Unibetin live-syötteestä (kaikki lajit, myös Liiga) ja ESPN:stä (NHL, NBA, suuret jalkapallosarjat). Sovellus ilmoittaa maalit, kun se on auki.</p>
+</section>
 <section id="v-kassa" data-title="Kassa" hidden>
   <div class="stats" id="kStats"></div>
   <div id="kChart" style="margin:-2px 0 12px"></div>
@@ -549,6 +555,30 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 .qt b{font:800 21px/1.1 var(--f);color:var(--sun)}.qt span{font-size:11px;color:var(--mut);line-height:1.2;text-align:center}
 .qt.mm b{color:var(--meme)}
 .mmc .r{color:var(--meme)!important}
+.lv{display:inline-flex;align-items:center;gap:5px;font:700 11px var(--mono);color:#FF5C5C;letter-spacing:.06em}
+.lv i{width:7px;height:7px;border-radius:50%;background:#FF5C5C;box-shadow:0 0 8px #FF5C5C;animation:pl 1.2s ease-in-out infinite}
+.corner .lv i{background:var(--sun);box-shadow:0 0 8px var(--sun)}
+@keyframes pl{50%{opacity:.25}}
+.gm{background:var(--surface);box-shadow:var(--edge);border-radius:12px;padding:14px;margin-bottom:10px}
+.gm.in{box-shadow:var(--edge),inset 0 0 0 1px rgba(255,92,92,.35)}
+.gm .hd{display:flex;justify-content:space-between;gap:8px;font:700 11.5px var(--mono);color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.gm .sb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:10px;align-items:center}
+.gm .sb>div:first-child{display:grid;gap:6px}.gm .sb b{font-size:17px}
+.gm .scs{display:grid;gap:2px;text-align:right}.gm .scs b{font:400 32px/1 var(--d);color:var(--ink)}
+.gm.in .scs b{color:var(--sun);text-shadow:0 0 18px color-mix(in srgb,var(--sun) 40%,transparent)}
+.gm .lo{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.gm .lo span{background:var(--raise);box-shadow:var(--edge);border-radius:8px;padding:5px 9px;font:700 14px var(--mono)}
+.gm .lo i{font-style:normal;color:var(--mut);margin-right:6px}.gm .lo em{font:12px var(--f);font-style:normal;color:var(--mut)}
+.gm .mb{margin-top:10px;display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.gm .mb>div{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px}
+.gm.flash{animation:fl 2.2s ease-out}
+@keyframes fl{0%,40%{box-shadow:var(--edge),0 0 0 2px var(--sun),0 0 30px color-mix(in srgb,var(--sun) 50%,transparent)}}
+.lvs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -16px 10px;padding:2px 16px}
+.lvs::-webkit-scrollbar{display:none}
+.lvc{flex:none;display:grid;gap:3px;text-decoration:none;background:var(--surface);box-shadow:var(--edge);border-radius:10px;padding:8px 12px;font-size:13px}
+.lvc.in{box-shadow:var(--edge),inset 0 0 0 1px rgba(255,92,92,.4)}
+.lvc span{font:700 11px var(--mono);color:var(--mut)}.lvc em{font:400 17px var(--d);font-style:normal;color:var(--sun);margin:0 4px}
+.wbtn.on{background:color-mix(in srgb,var(--sun) 18%,transparent);color:var(--sun);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sun) 50%,transparent)}
 .hlc.nt{align-items:start;border-left-color:#FF8E8E!important}
 /* ===== Arbit: vedonlyönnin ja kryptokaupan ilme – yönsininen pohja, neonvihreä raha, kulta kertoimille, violetti meemeille ===== */
 :root{color-scheme:dark;--sun:#B8FF3B;--sun-ink:#0A1005;--meme:#A78BFA;--gold:#FFC93C;
@@ -907,14 +937,14 @@ const pct = x => x == null ? "–" : (x > 0 ? "+" : "") + (Math.abs(x) >= 100 ? 
 const age = m => m == null ? "?" : m < 60 ? Math.round(m) + " min" : m < 1440 ? (m / 60).toFixed(1).replace(".0", "") + " h" : Math.round(m / 1440) + " vrk";
 
 /* ================= navigaatio ================= */
-const VIEWS = ["koti", "vedot", "arvo", "kassa", "meemit", "historia", "asetukset"];
+const VIEWS = ["koti", "vedot", "arvo", "seuranta", "kassa", "meemit", "historia", "asetukset"];
 let view = "vedot";
 function show(v){
   if (!VIEWS.includes(v)) v = "koti";
   view = v; document.body.dataset.v = v;
   VIEWS.forEach(x => { $("#v-" + x).hidden = x !== v; });
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "historia" && b.dataset.v === "asetukset")));
-  $(".corner").style.display = v === "vedot" ? "none" : "";
+  $(".corner").style.display = v === "seuranta" ? "none" : "";
   if (v === "koti") renderHome();
   $("#ttl").textContent = $("#v-" + v).dataset.title;
   if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
@@ -923,6 +953,7 @@ function show(v){
   if (v === "arvo"){ $("#dotVal").hidden = true; renderValues(); }
   if (v === "historia") renderHist();
   if (v === "kassa") renderKassa();
+  if (v === "seuranta") liveTick(true);
   setSub(); scrollTo(0, 0);
 }
 function setSub(){
@@ -1385,7 +1416,7 @@ function openBetForm(d){
     bets.unshift({ id: Date.now().toString(36), t: Date.now(), event: ev, home: d.home || h || "", away: d.away || a || "", start: d.start || null,
       league: d.league || d.sport || "", outcome: $("#bfO").value.trim(), book: $("#bfB").value.trim(), odds, stake,
       fair: +$("#bfF").value > 1 ? +$("#bfF").value : null, n: d.n || null, mk: d.mk || null, kind: d.kind || "oma", st: "open" });
-    saveBets(); closeSheet(); renderKassa(); show("kassa");
+    saveBets(); closeSheet(); renderKassa(); updWatchBadge(); show("kassa");
   };
 }
 function renderKassa(){
@@ -1717,6 +1748,105 @@ function renderNewsTips(){
 $("#hNews").addEventListener("click", e => { const c = e.target.closest("[data-nt]"); if (!c) return; const x = newsTipShown[+c.dataset.nt]; if (!x) return;
   openArticle({ url: x.it.url, title: x.it.title, source: x.it.source, date: x.it.date, home: x.ev.home_team, away: x.ev.away_team }); });
 
+
+/* --- Seuranta: valitut ottelut ja omat vedot reaaliajassa (Kambi live + ESPN, ei avaimia) --- */
+let watch = LS.get("watch", []), liveData = null, liveTimer = null, liveScores = LS.get("live_scores", {});
+const wKey = g => `${g.home}|${g.away}|${String(g.start).slice(0, 10)}`;
+const saveWatch = () => { LS.set("watch", watch); updWatchBadge(); };
+function isWatched(home, away, start){ return watch.some(w => OddsMerge.sameEvent({ commence_time: w.start, home_team: w.home, away_team: w.away }, { commence_time: start, home_team: home, away_team: away }) === 1); }
+function toggleWatch(g){
+  const i = watch.findIndex(w => OddsMerge.sameEvent({ commence_time: w.start, home_team: w.home, away_team: w.away }, { commence_time: g.start, home_team: g.home, away_team: g.away }) === 1);
+  if (i >= 0) watch.splice(i, 1); else watch.push({ home: g.home, away: g.away, start: g.start, league: g.league || "", t: Date.now() });
+  saveWatch(); liveTick(true); return i < 0;
+}
+function watchBtnHtml(g){ const on = isWatched(g.home, g.away, g.start); return `<button class="btn sm wbtn${on ? " on" : ""}" data-wh="${esc(g.home)}" data-wa="${esc(g.away)}" data-ws="${esc(g.start)}" data-wl="${esc(g.league || "")}">${on ? "★ Seurannassa" : "☆ Seuraa peliä"}</button>`; }
+document.addEventListener("click", e => { const b = e.target.closest(".wbtn"); if (!b) return;
+  const on = toggleWatch({ home: b.dataset.wh, away: b.dataset.wa, start: b.dataset.ws, league: b.dataset.wl });
+  b.classList.toggle("on", on); b.textContent = on ? "★ Seurannassa" : "☆ Seuraa peliä"; });
+// seurattavat = itse valitut + ottelut, joihin on avoin veto Kassassa
+function followed(){
+  const L = watch.map(w => ({ ...w, mine: true }));
+  bets.filter(b => b.st === "open" && b.home && b.away && b.start).forEach(b => { if (!L.some(w => OddsMerge.sameEvent({ commence_time: w.start, home_team: w.home, away_team: w.away }, { commence_time: b.start, home_team: b.home, away_team: b.away }) === 1)) L.push({ home: b.home, away: b.away, start: b.start, league: b.league, fromBet: true }); });
+  const now = Date.now();
+  return L.filter(w => Date.parse(w.start) > now - 8 * 3600e3).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
+function liveFor(w){
+  if (!liveData) return null;
+  const m = liveData.games.filter(g => OddsMerge.sameEvent({ commence_time: w.start, home_team: w.home, away_team: w.away }, { commence_time: g.start, home_team: g.home, away_team: g.away }) === 1);
+  const k = m.find(g => g.src === "kambi"), e = m.find(g => g.src === "espn");
+  if (!k && !e) return null;
+  // kotijoukkue samaan järjestykseen kuin seurannassa
+  const fix = g => g && (OddsMerge.sim(g.home, w.home) >= OddsMerge.sim(g.away, w.home) ? g : { ...g, home: g.away, away: g.home, score: [g.score[1], g.score[0]], swapped: true });
+  return { k: fix(k), e: fix(e) };
+}
+function updWatchBadge(){ const n = followed().length, d = $("#dotWatch"); if (d){ d.hidden = !n; d.textContent = n; } }
+async function liveTick(force){
+  const F = followed();
+  if (!F.length){ liveData = null; renderWatch(); renderHomeLive(); return; }
+  const now = Date.now();
+  const any = F.some(w => Date.parse(w.start) < now + 15 * 60e3);
+  if (!force && !any && liveData) { renderWatch(); return; }
+  try { const r = await fetch("/api/live", { cache: "no-store" }); if (r.ok) liveData = await r.json(); } catch {}
+  // maalit / tilanteen muutokset -> ilmoitus
+  const goals = [];
+  F.forEach(w => { const L = liveFor(w); const g = L && (L.k || L.e); if (!g || g.state === "pre") return;
+    const k = wKey(w), sc = g.score.join("-"), prev = liveScores[k];
+    if (prev && prev !== sc && !/–/.test(sc)) goals.push({ title: `⚡ ${w.home} ${g.score[0]}–${g.score[1]} ${w.away}`, body: `${g.period || g.detail || ""}${g.clock ? " " + g.clock.min + "'" : ""} · Seuranta`, tag: "live-" + k, url: "/#seuranta", k });
+    liveScores[k] = sc; });
+  LS.set("live_scores", liveScores);
+  if (goals.length){ localNotify(goals); goals.forEach(g => flashKeys.add(g.k)); }
+  renderWatch(); renderHomeLive();
+}
+const flashKeys = new Set();
+function startLive(){ clearInterval(liveTimer); liveTick(true); liveTimer = setInterval(() => { if (!document.hidden) liveTick(false); }, 15000); }
+function betState(b, g){
+  // voittajaveto: johtaako valinta nyt
+  if (!g || !b.n || !/h2h/.test(b.mk || "")) return "";
+  const h = +g.score[0], a = +g.score[1]; if (!isFinite(h) || !isFinite(a)) return "";
+  const side = b.n === "Draw" ? "D" : OddsMerge.sim(b.n, g.home) >= OddsMerge.sim(b.n, g.away) ? "H" : "A";
+  const ok = side === "H" ? h > a : side === "A" ? a > h : h === a;
+  const done = g.state === "post" || g.completed;
+  return `<span class="tag ${ok ? "ok" : "no"}">${done ? (ok ? "Voitti?" : "Hävisi?") : ok ? "Menossa läpi" : "Ei nyt läpi"}</span>`;
+}
+function gameCard(w){
+  const L = liveFor(w), k = L && L.k, e = L && L.e, g = k || e, now = Date.parse(w.start) > Date.now();
+  const state = g ? (g.completed || g.state === "post" ? "post" : g.state === "in" ? "in" : "pre") : (now ? "pre" : "unk");
+  const myBets = bets.filter(b => b.home && OddsMerge.sameEvent({ commence_time: w.start, home_team: w.home, away_team: w.away }, { commence_time: b.start || w.start, home_team: b.home, away_team: b.away }) === 1);
+  const st = state === "in" ? `<span class="lv"><i></i>LIVE</span> ${esc(g.period || g.detail || "")}${g.clock ? ` · ${g.clock.min}'` : ""}`
+    : state === "post" ? `Päättynyt${g.detail ? " · " + esc(g.detail) : ""}` : state === "pre" ? `Alkaa ${esc(fmtTime(w.start))}${g && g.detail && !/^\d/.test(g.detail) ? "" : ""}` : "Tilanne ei saatavilla tästä sarjasta";
+  const sc = g && state !== "pre" ? g.score : ["", ""];
+  const flash = flashKeys.has(wKey(w)) ? " flash" : "";
+  return `<article class="gm${state === "in" ? " in" : ""}${flash}" data-wk="${esc(wKey(w))}">
+    <div class="hd"><span>${esc(w.league || (g && g.league) || "")}</span><span>${st}</span></div>
+    <div class="sb"><div><b>${esc(w.home)}</b><b>${esc(w.away)}</b></div><div class="scs num"><b>${esc(sc[0])}</b><b>${esc(sc[1])}</b></div></div>
+    ${k && k.odds && k.odds.length ? `<div class="lo">${k.odds.map(o => `<span><i>${esc(o.k)}</i>${o.odds.toFixed(2)}</span>`).join("")}<em>live-kertoimet</em></div>` : ""}
+    ${k && k.stats && k.sport === "football" ? `<p class="hint" style="margin:6px 0 0">Kulmat ${k.stats.corners[0] ?? 0}–${k.stats.corners[1] ?? 0} · Keltaiset ${k.stats.yellow[0] ?? 0}–${k.stats.yellow[1] ?? 0}${(k.stats.red[0] || k.stats.red[1]) ? ` · Punaiset ${k.stats.red[0] ?? 0}–${k.stats.red[1] ?? 0}` : ""}</p>` : ""}
+    ${myBets.length ? `<div class="mb">${myBets.map(b => `<div><span>${esc(b.outcome)} @ ${b.odds.toFixed(2)} · ${eur(b.stake)}</span>${b.st === "open" ? betState(b, g) : `<span class="tag ${b.st === "won" ? "ok" : b.st === "lost" ? "no" : ""}">${b.st === "won" ? "Voitti" : b.st === "lost" ? "Hävisi" : "Mitätön"}</span>`}</div>`).join("")}${state === "post" && myBets.some(b => b.st === "open") ? `<button class="btn sm" data-gokassa="1" style="margin-top:6px">Merkitse tulos Kassassa</button>` : ""}</div>` : ""}
+    <div class="btns" style="margin-top:8px">${w.mine ? `<button class="btn sm" data-unw="1">Lopeta seuranta</button>` : `<span class="hint">Seurannassa, koska sinulla on veto tähän peliin</span>`}</div>
+  </article>`;
+}
+function renderWatch(){
+  const el = $("#wList"); if (!el) return;
+  const F = followed();
+  const order = w => { const L = liveFor(w), g = L && (L.k || L.e); return g && g.state === "in" ? 0 : Date.parse(w.start) > Date.now() ? 1 : 2; };
+  el.innerHTML = F.length ? F.slice().sort((a, b) => order(a) - order(b) || Date.parse(a.start) - Date.parse(b.start)).map(gameCard).join("")
+    : `<div class="empty"><b>Ei seurattavia pelejä</b>Avaa ottelu etusivulta tai vinkeistä ja paina “☆ Seuraa peliä”. Pelit, joihin olet kirjannut vedon, tulevat tänne automaattisesti.</div>`;
+  $("#wMeta").textContent = liveData ? `Päivitetty ${hhmm(liveData.updated)} · päivittyy 15 s välein · Kambi live + ESPN` : "";
+  setTimeout(() => flashKeys.clear(), 2500);
+}
+$("#wList").addEventListener("click", e => {
+  const a = e.target.closest("[data-wk]"); if (!a) return;
+  if (e.target.closest("[data-gokassa]")) { show("kassa"); return; }
+  if (e.target.closest("[data-unw]")) { const k = a.dataset.wk; watch = watch.filter(w => wKey(w) !== k); saveWatch(); renderWatch(); renderHomeLive(); }
+});
+function renderHomeLive(){
+  const el = $("#hLive"); if (!el) return;
+  const F = followed().filter(w => { const L = liveFor(w), g = L && (L.k || L.e); return (g && g.state === "in") || (Date.parse(w.start) > Date.now() && Date.parse(w.start) - Date.now() < 3 * 3600e3); }).slice(0, 4);
+  el.hidden = !F.length;
+  el.innerHTML = F.map(w => { const L = liveFor(w), g = L && (L.k || L.e), live = g && g.state === "in";
+    return `<a class="lvc${live ? " in" : ""}" href="#seuranta"><span>${live ? `<span class="lv"><i></i>${g.clock ? g.clock.min + "'" : "LIVE"}</span>` : esc(fmtTime(w.start).split(" klo ")[1] || fmtTime(w.start))}</span><b>${esc(w.home.split(" ")[0])} <em class="num">${live ? esc(g.score[0]) + "–" + esc(g.score[1]) : "–"}</em> ${esc(w.away.split(" ")[0])}</b></a>`; }).join("");
+}
+
 /* --- kerrointaulu: juokseva rivi parhaista kohteista --- */
 function renderTicker(){
   const T = [];
@@ -1805,7 +1935,7 @@ function openVal(v){
     <h4 id="shT" style="font:800 24px/1.1 var(--f);margin:6px 0 2px;letter-spacing:-.02em">${esc(v.event)}</h4>
     <div class="when">${esc(v.market)}</div>
     <div class="pick"><div><b>${esc(v.outcome)}</b><span>${esc(v.title)}</span></div><div class="od num">${v.raw.toFixed(2)}<span>oikea ${v.fair.toFixed(2)} · +${(v.ev * 100).toFixed(1)} % EV</span></div></div>
-    <button class="btn" id="shBet" style="margin:10px 0 2px">Kirjaa veto · ${eur(v.stake)}</button>
+    <div class="btns" style="margin:10px 0 2px"><button class="btn" id="shBet">Kirjaa veto · ${eur(v.stake)}</button>${watchBtnHtml({ home: v.home, away: v.away, start: v.start, league: v.sport })}</div>
     <h3>Miksi tämä on arvoveto</h3>${whyList(v)}
     <h3>Uutiset ja loukkaantumiset</h3><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:85%"></div></div>`;
   sh.hidden = sc.hidden = false;
@@ -1848,6 +1978,7 @@ function openMatch(ev){
   const mv = h && h.pts.length > 1 ? Object.keys(h.pts[h.pts.length - 1].f).map(n => { const a = h.pts[0].f[n], z = h.pts[h.pts.length - 1].f[n]; return a == null ? "" : `<div class="mvrow"><span>${esc(ocLabel(n))}</span><span class="num">${(a * 100).toFixed(1)} % → ${(z * 100).toFixed(1)} % <span class="${z >= a ? "up2" : "dn2"}">${z >= a ? "▲" : "▼"} ${(Math.abs(z - a) * 100).toFixed(1)}</span></span></div>`; }).join("") : "";
   showSheet(`<div class="when">${esc(lg ? lg.label : ev.sport_title || "")} · ${esc(fmtTime(ev.commence_time))}</div>
     <h4 id="shT" style="font:800 24px/1.1 var(--f);margin:6px 0 2px;letter-spacing:-.02em">${esc(ev.home_team)} – ${esc(ev.away_team)}</h4>
+    <div class="btns" style="margin:8px 0 2px">${watchBtnHtml({ home: ev.home_team, away: ev.away_team, start: ev.commence_time, league: lg ? lg.label : ev.sport_title })}</div>
     <div class="when">${esc(A ? ({ h2h: "Voittaja", h2h_3_way: "1X2 varsinainen peliaika" }[A.g.market] || A.g.market) : "")}</div>
     <h3>Kertoimet</h3>${table || `<p class="note" style="margin:0">Liian vähän kertoimia.</p>`}
     <p class="hint" style="margin-top:8px">Vihreä = paras kerroin; prosentti = odotettu tuotto oikeaan hintaan verrattuna.</p>
@@ -2108,7 +2239,7 @@ const DEMO = [
 ];
 
 /* ================= käynnistys ================= */
-renderSettings(); renderMemeFilters(); renderTipLeagues(); renderDayChips(); renderSureChips();
+renderSettings(); renderMemeFilters(); renderTipLeagues(); renderDayChips(); renderSureChips(); updWatchBadge(); startLive();
 setTimeout(() => { if (!memeData) scanMeme(); }, 2500);
 if (pushHint() && "serviceWorker" in navigator) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(s => s && showSub(s.toJSON())).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});

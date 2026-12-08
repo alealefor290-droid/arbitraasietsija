@@ -42,6 +42,9 @@
     },
     "api/props.js": {
       "maxDuration": 60
+    },
+    "api/live.js": {
+      "maxDuration": 20
     }
   }
 }
