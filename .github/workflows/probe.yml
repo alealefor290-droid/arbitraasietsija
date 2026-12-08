@@ -3,13 +3,16 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: Sovelluksen polku (esim. /api/props?txt=1)
+        description: Sovelluksen polku tai polut pilkulla eroteltuna (esim. /api/props?txt=1)
         required: true
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          U="${{ inputs.url }}"; case "$U" in http*) ;; *) U="https://arbitraasietsija.vercel.app$U";; esac
-          curl -sS --compressed --max-time 90 -o out.txt -w 'HTTP %{http_code} %{size_download}\n' "$U" || true
-          head -c 600000 out.txt; echo
+          IFS=',' read -ra L <<< "${{ inputs.url }}"
+          for U in "${L[@]}"; do
+            case "$U" in http*) ;; *) U="https://arbitraasietsija.vercel.app$U";; esac
+            curl -sS --compressed --max-time 90 -o out.txt -w "HTTP %{http_code} %{size_download} %{time_total}s $U\n" "$U" || true
+          done
+          if [ ${#L[@]} -eq 1 ]; then head -c 600000 out.txt; echo; fi
