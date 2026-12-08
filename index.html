@@ -169,7 +169,10 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 <div class="app">
 <header>
   <span class="co"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></span>Arbit</span>
+  <div class="hr">
+  <button class="bell" id="bell" aria-label="Ilmoitukset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot" id="bellN" hidden></span></button>
   <a class="corner" href="#seuranta" aria-label="Seuranta"><span class="lv"><i></i></span>Seuranta<span class="dot" id="dotWatch" hidden></span></a>
+  </div>
   <h1 id="ttl">Vedot</h1>
   <span class="sub" id="sub"></span>
   <div class="ticker" id="ticker" aria-label="Kerrointaulu" hidden><div class="tr" id="tickTr"></div></div>
@@ -664,6 +667,19 @@ nav .dot{background:#7C3AED;color:#fff}
 .chatf .send{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#fff;display:grid;place-items:center;cursor:pointer}
 .chatf .send svg{width:20px;height:20px}
 .aiw{font-size:14.5px;line-height:1.55;white-space:pre-wrap;margin:0}
+/* ilmoituskeskus */
+.hr{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;display:flex;align-items:center;gap:8px;z-index:2}
+.hr .corner{position:static!important}
+.bell{position:relative;width:38px;height:38px;border-radius:50%;border:0;background:rgba(167,139,250,.1);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.bell svg{width:20px;height:20px}
+.bell .dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#7C3AED;color:#fff;font:700 10.5px/18px var(--f)}
+.nl{display:grid;gap:8px;margin-top:10px}
+.ni{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;text-align:left}
+.ni.new{background:rgba(139,92,246,.14);box-shadow:inset 0 0 0 1px rgba(167,139,250,.5)}
+.ni i{font-style:normal;font-size:20px;line-height:1.2}
+.ni b{display:block;font:600 14.5px/1.3 var(--f)}
+.ni span{display:block;font-size:13px;color:var(--mut);white-space:pre-line;margin-top:2px}
+.ni time{display:block;font-size:11.5px;color:var(--mut);margin-top:4px}
 /* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
 html,body{height:100%;overflow:hidden}
 .app>*{flex-shrink:0}
@@ -2820,6 +2836,39 @@ async function askChat(q){
 $("#chatF").addEventListener("submit", e => { e.preventDefault(); const q = $("#chatQ").value; $("#chatQ").value = ""; askChat(q); });
 $("#chatEx").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) askChat(b.dataset.q); });
 
+/* ================= ilmoituskeskus (kello yläreunassa) ================= */
+function notifDb(){ return new Promise((ok, no) => { const r = indexedDB.open("arbit-notifs", 1); r.onupgradeneeded = () => r.result.createObjectStore("n", { keyPath: "id", autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function notifList(){ try { const db = await notifDb(); return await new Promise(ok => { const q = db.transaction("n").objectStore("n").getAll(); q.onsuccess = () => ok((q.result || []).sort((a, b) => b.t - a.t)); q.onerror = () => ok([]); }); } catch { return []; } }
+async function notifAdd(n){ try { const db = await notifDb(); db.transaction("n", "readwrite").objectStore("n").add({ t: Date.now(), ...n }); } catch {} updateBell(); }
+async function notifClear(){ try { const db = await notifDb(); db.transaction("n", "readwrite").objectStore("n").clear(); } catch {} }
+async function updateBell(){
+  const L = await notifList(), seen = +LS.get("notif_seen", 0), n = L.filter(x => x.t > seen).length;
+  const b = $("#bellN"); if (b){ b.hidden = !n; b.textContent = n > 99 ? "99+" : n; }
+  // poistetaan yli 14 vrk vanhat
+  const old = L.filter(x => Date.now() - x.t > 14 * 864e5); if (old.length){ try { const db = await notifDb(); const st = db.transaction("n", "readwrite").objectStore("n"); old.forEach(x => st.delete(x.id)); } catch {} }
+}
+let notifShown = [];
+async function openNotifs(){
+  const L = notifShown = await notifList(), seen = +LS.get("notif_seen", 0);
+  const day = t => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? "Tänään" : new Date(now - 864e5).toDateString() === d.toDateString() ? "Eilen" : d.toLocaleDateString("fi-FI", { weekday: "short", day: "numeric", month: "numeric" }); };
+  let last = "";
+  showSheet(`<h4 id="shT" style="font:700 24px/1.1 var(--f);margin:6px 0 2px">Ilmoitukset</h4><div class="when">${L.length} viimeisen 14 päivän ajalta</div>
+    ${L.length ? `<div class="nl">${L.map((x, i) => { const d = day(x.t), h = d !== last ? `<div class="lsh" style="margin:10px 2px 2px">${d}</div>` : ""; last = d; const m = /^(\S+)\s+([\s\S]*)$/u.exec(x.title || ""), em = m && /\p{Extended_Pictographic}/u.test(m[1]) ? m[1] : "🔔";
+      return h + `<div class="ni${x.t > seen ? " new" : ""}" data-ni="${i}" role="button" tabindex="0"><i>${em}</i><div><b>${esc(m && em !== "🔔" ? m[2] : x.title)}</b><span>${esc(x.body || "")}</span><time>${new Date(x.t).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })}</time></div></div>`; }).join("")}</div>
+      <button class="btn" id="nClr" style="width:100%;margin-top:14px">Tyhjennä</button>`
+    : `<div class="empty" style="padding:22px"><b>Ei ilmoituksia vielä</b>Kun puhelimeen tulee ilmoitus arvovedosta, buustista tai meemikolikosta, se tallentuu tänne.</div>`}`);
+  LS.set("notif_seen", Date.now()); updateBell();
+  const c = $("#nClr"); if (c) c.onclick = async () => { await notifClear(); closeSheet(); updateBell(); };
+}
+$("#bell").addEventListener("click", openNotifs);
+$("#sheet").addEventListener("click", e => { const it = e.target.closest("[data-ni]"); if (!it) return; const x = notifShown[+it.dataset.ni]; if (!x) return;
+  closeSheet();
+  if (/^https?:/.test(x.url || "") && !x.url.startsWith(location.origin)) { window.open(x.url, "_blank", "noopener"); return; }
+  show(((x.url || "").split("#")[1]) || "koti"); setTimeout(() => openFromNotif(x.open || { e: (x.body || "").split(" · ")[0] }), 300); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.notif) updateBell(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updateBell(); });
+updateBell();
+
 function renderHome(){
   if (!$("#hTop")) return;
   const now = Date.now();
@@ -3167,6 +3216,7 @@ $("#mclear").addEventListener("click", () => { memeHist = {}; LS.set("meme_hist"
 
 /* ================= ilmoitukset ================= */
 function localNotify(list){
+  if (list.length && cfg.notify) list.slice(0, 3).forEach(n => notifAdd({ title: n.title, body: n.body, url: n.url || "/", open: null, tag: n.tag || "" }));
   if (!cfg.notify || !list.length || !("Notification" in window) || Notification.permission !== "granted") return;
   const send = (reg) => list.slice(0, 3).forEach(n => { try { reg ? reg.showNotification(n.title, { body: n.body, tag: n.tag, icon: "/icons/icon-192-v3.png", data: { url: n.url } }) : new Notification(n.title, { body: n.body }); } catch {} });
   if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(r => send(r)).catch(() => send(null)); else send(null);
