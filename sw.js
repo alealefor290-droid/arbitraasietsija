@@ -1,7 +1,7 @@
 // Arbitraasietsijän service worker: sovelluksen runko välimuistiin, jotta se aukeaa nopeasti ja ilman verkkoa.
 // Kertoimet (The Odds API) haetaan aina verkosta eikä niitä koskaan välimuisteta.
-const CACHE = 'arbit-v40';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/lib/oddsmerge.js', '/icons/icon-192-v2.png', '/icons/icon-512-v2.png', '/icons/apple-touch-icon-v2.png', '/vendor/fonts/dmsans.woff', '/vendor/fonts/anton.woff', '/vendor/fonts/anonymouspro-bold.woff'];
+const CACHE = 'arbit-v41';
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/lib/oddsmerge.js', '/icons/icon-192-v3.png', '/icons/icon-512-v3.png', '/icons/apple-touch-icon-v3.png', '/vendor/fonts/dmsans.woff', '/vendor/fonts/anton.woff', '/vendor/fonts/anonymouspro-bold.woff'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -23,7 +23,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (er) { d = { title: 'Arbitraasietsijä', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Arbitraasietsijä', {
-    body: d.body || '', icon: '/icons/icon-192-v2.png', badge: '/icons/icon-192-v2.png',
+    body: d.body || '', icon: '/icons/icon-192-v3.png', badge: '/icons/icon-192-v3.png',
     tag: d.tag, renotify: !!d.tag, data: { url: d.url || '/' }
   }));
 });
