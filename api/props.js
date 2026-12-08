@@ -186,7 +186,8 @@ function analyze(ev, books) {
     const isProp = m.key.startsWith('score|');
     if (!isProp) {
       const sels = m.key.startsWith('hcap') ? ['home', 'away'] : m.key.startsWith('btts') ? ['yes', 'no'] : ['over', 'under'];
-      const full = bks.filter(b => sels.every(s => m.by[b][s] > 1));
+      // vain uskottavat hinnat: kummankin puolen marginaali järkevä (ohut pörssi tai virheellinen linja pois)
+      const full = bks.filter(b => sels.every(s => m.by[b][s] > 1) && (t => t > 0.98 && t < 1.2)(1 / m.by[b][sels[0]] + 1 / m.by[b][sels[1]]));
       if (full.length < 2) continue;
       const nv = {}; full.forEach(b => { const inv = sels.map(s => 1 / m.by[b][s]), t = inv[0] + inv[1]; nv[b] = { [sels[0]]: inv[0] / t, [sels[1]]: inv[1] / t }; });
       // Arbitraasi: paras kerroin kummallekin puolelle
@@ -200,7 +201,7 @@ function analyze(ev, books) {
         if (!refs.length) continue;
         const p = med(refs.map(x => nv[x][s])), odds = m.by[b][s], evv = p * odds - 1;
         // Ilman pörssiä vertailu on kahden vedonvälittäjän välinen: iso ero johtuu usein eri säännöistä (esim. jatkoaika), ei arvosta
-        if (evv >= (sharp.length ? 0.02 : 0.04) && evv <= (sharp.length ? 0.2 : 0.12) && odds <= (sharp.length ? 6 : 4) && p > 0.15) picks.push({ kind: 'value', key: m.key, sel: s, book: b, odds, fair: 1 / p, ev: evv, sharpRef: !!sharp.length, refs: refs.map(x => books[x].title), others: full.filter(x => x !== b).map(x => ({ book: books[x].title, odds: m.by[x][s] })), ...label(m.key, s, ev) });
+        if (evv >= (sharp.length ? 0.02 : 0.04) && evv <= (sharp.length ? 0.2 : 0.12) && odds <= (sharp.length ? 6 : 4) && p > 0.15 && p < 0.85) picks.push({ kind: 'value', key: m.key, sel: s, book: b, odds, fair: 1 / p, ev: evv, sharpRef: !!sharp.length, refs: refs.map(x => books[x].title), others: full.filter(x => x !== b).map(x => ({ book: books[x].title, odds: m.by[x][s] })), ...label(m.key, s, ev) });
       }
     } else {
       // Pelaajavedot ovat yksipuolisia: arvio muiden mediaanista ~8 % marginaalilla
