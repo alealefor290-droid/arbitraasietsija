@@ -126,6 +126,6 @@ module.exports = async (req, res) => {
     if (!mk.some(x => x.key === key)) mk.push({ key, outcomes });
   }
   const events = Object.values(out).filter(e => e.bookmakers[0].markets.length);
-  res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=300');
+  res.setHeader('Cache-Control', 's-maxage=90, stale-while-revalidate=1800');
   res.status(200).json({ updated: now, count: events.length, scanned: evs.length, errors: errors.slice(0, 10), events });
 };

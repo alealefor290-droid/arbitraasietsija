@@ -153,7 +153,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   if (seen){ el.remove(); return; }
   var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function done(){ if (!el.isConnected) return; el.classList.add("out"); setTimeout(function(){ el.remove(); }, 500); }
-  el.addEventListener("click", done); setTimeout(done, rm ? 700 : 2300);
+  el.addEventListener("click", done); setTimeout(done, rm ? 500 : 1500);
 })();
 </script>
 <div class="app">
@@ -960,7 +960,7 @@ function show(v){
 function setSub(){
   const s = {
     vedot: lastArb ? `Viimeksi ${hhmm(lastArb)}${credits !== null ? ` · ${credits} krediittiä jäljellä` : ""}` : "Arbitraasit vedonvälittäjien välillä",
-    koti: valUpdated ? `${lastEvents.length} ottelua kaikista lajeista · päivitetty ${hhmm(valUpdated)}` : "Kaikki olennainen yhdellä silmäyksellä",
+    koti: valUpdated ? `${lastEvents.length} ottelua kaikista lajeista · ${fromCache ? "päivitetään… (näytetään " + hhmm(valUpdated) + " tiedot)" : "päivitetty " + hhmm(valUpdated)}` : "Kaikki olennainen yhdellä silmäyksellä",
     arvo: valUpdated ? `Viimeksi ${hhmm(valUpdated)} · ${lastEvents.length} ottelua` : "Kertoimet, jotka ovat oikeaa hintaa paremmat",
     meemit: memeData ? `${memeData.count} tokenia tarkistettu · ${hhmm(memeData.updated)}` : "Uudet Solana-meemikolikot",
     historia: "Mitä on löytynyt",
@@ -1057,6 +1057,21 @@ async function fetchKambi(sports){
   if (!r.ok) throw new Error(r.status === 404 ? "palvelinfunktio puuttuu (toimii vain julkaistussa sovelluksessa)" : "HTTP " + r.status);
   return r.json();
 }
+/* --- pikakäynnistys: viimeisin haku tallessa laitteella (IndexedDB), näytetään heti avattaessa --- */
+const IDB = (() => { let p; const db = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open("arbit", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  return { get: k => db().then(d => new Promise(ok => { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); })).catch(() => null),
+           set: (k, v) => db().then(d => new Promise(ok => { const t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = ok; t.onerror = ok; })).catch(() => {}) }; })();
+let fromCache = false;
+async function loadSnapshot(){
+  const s = await IDB.get("snap");
+  if (!s || !s.events || Date.now() - s.t > 12 * 3600e3 || valUpdated) return false;
+  lastEvents = s.events; valMarkets = s.mk || ["h2h", "h2h_3_way", "totals"]; valUpdated = s.t; valDemo = false; fromCache = true;
+  if (s.boost && !boostData) boostData = s.boost;
+  if (s.props && !Object.keys(propsData).length){ propsData = s.props; propsAt = 0; }
+  computeValues(false); renderTips(); renderProps(); setSub();
+  return true;
+}
+function saveSnapshot(){ IDB.set("snap", { t: valUpdated, events: lastEvents, mk: valMarkets, boost: boostData, props: propsData }); }
 async function run(demo, wide, opts){
   toastErr("#err", ""); toastErr("#valErr", "");
   const sports = wide || cfg.sports;
@@ -1108,7 +1123,7 @@ async function run(demo, wide, opts){
   $("#valSrc").textContent = `${nBooks.size} vedonvälittäjää`; $("#valLive").classList.toggle("on", true);
   $("#valMeta").innerHTML = `${events.length} ottelua · Pinnacle/pörssi ${sharpN} ottelussa${vCount ? ` · Veikkaus ${vCount}` : ""}${kCount ? ` · Kambi ${kCount}` : ""}${pmMatched ? ` · ennustemarkkinat ${pmMatched}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
   computeValues(!demo);
-  if (!demo){ recordHistory(events, now); updateCLV(events, now); setTimeout(() => loadProps(false), 1500); }
+  if (!demo){ recordHistory(events, now); updateCLV(events, now); setTimeout(() => loadProps(false), 1500); fromCache = false; if (!wide) setTimeout(saveSnapshot, 500); }
   renderTips();
   if (!demo) loadTipNews(false);
 
@@ -1213,6 +1228,8 @@ $("#tipSeg").addEventListener("click", e => {
   if (tipView === "uutiset") loadTipNews(false);
   renderTips();
 });
+const _analyze = VALUE.analyze, _anMemo = new WeakMap();
+VALUE.analyze = (ev, o, now, mb) => { const k = (o.markets || []).join() + "|" + mb + "|" + (o.books || []).join(); let m = _anMemo.get(ev); if (!m) _anMemo.set(ev, m = new Map()); if (!m.has(k)) m.set(k, _analyze(ev, o, now, mb)); return m.get(k); };
 const tipOpts = () => ({ markets: ["h2h", "h2h_3_way"], comm: parseComm(cfg.comm), maxAgeMs: cfg.maxage * 60000, minBooks: 4 });
 const evKey = ev => `${ev.home_team}|${ev.away_team}|${String(ev.commence_time).slice(0, 10)}`;
 const ocLabel = n => n === "Draw" ? "Tasapeli" : n;
@@ -1542,7 +1559,7 @@ async function loadProps(force){
   let i = 0;
   await Promise.all([0, 1, 2].map(async () => { while (i < lgs.length){ const l = lgs[i++];
     try { const r = await fetch(`/api/props?league=${l}&hours=72`); if (r.ok){ propsData[l] = await r.json(); renderProps(); renderSure(); renderQuick(); renderHomeProps(); } } catch {} } }));
-  propsBusy = false; renderProps();
+  propsBusy = false; renderProps(); if (!fromCache) saveSnapshot();
 }
 const propRank = p => (p.kind === "arb" ? 10 + p.pct : p.kind === "value" ? p.ev * (p.sharpRef ? 1.5 : 1) : (p.ratio - 1) * 0.1) * timeF(p.start);
 function renderProps(){
@@ -2296,7 +2313,7 @@ if (pushHint() && "serviceWorker" in navigator) navigator.serviceWorker.ready.th
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 show(location.hash.slice(1) || "koti");
 // Avattaessa haetaan heti ilmaisista lähteistä (Veikkaus, Kambi, ennustemarkkinat) – ei kuluta krediittejä
-if (cfg.veikkaus !== false || cfg.kambiOps.length) run(false, null, { free: true });
+loadSnapshot().finally(() => { if (cfg.veikkaus !== false || cfg.kambiOps.length) run(false, null, { free: true }); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && valUpdated && Date.now() - valUpdated > 10 * 60e3) run(false, null, { free: true }); });
 }
 </script>

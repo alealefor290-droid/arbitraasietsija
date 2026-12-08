@@ -87,7 +87,7 @@ module.exports = async (req, res) => {
       if (e) events.push(e);
     }
   });
-  res.setHeader('Cache-Control', 's-maxage=20, stale-while-revalidate=40');
+  res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=1800');
   res.status(200).json({ updated: now, ops, sports, market, count: events.length, errors, events });
 };
 

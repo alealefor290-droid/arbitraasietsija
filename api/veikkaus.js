@@ -147,7 +147,7 @@ module.exports = async (req, res) => {
     const t0 = Date.now();
     await Promise.all(Array.from({ length: 8 }, worker));
     boosts.sort((a, b) => b.boostPct - a.boostPct);
-    res.setHeader('Cache-Control', 's-maxage=480, stale-while-revalidate=900');
+    res.setHeader('Cache-Control', 's-maxage=480, stale-while-revalidate=7200');
     return res.status(200).json({ updated: now, checked: evs.length, count: boosts.length, errors, boosts });
   }
   const tags = want.filter(x => ids[x]);
@@ -172,7 +172,7 @@ module.exports = async (req, res) => {
     }
   };
   await Promise.all([worker(), worker(), worker()]);
-  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
+  res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=3600');
   res.status(200).json({ updated: now, leagues: Object.fromEntries(tags.map(x => [x, ids[x].name])), missing: want.filter(x => !ids[x]), count: events.length, errors, events });
 };
 module.exports.convert = convert;

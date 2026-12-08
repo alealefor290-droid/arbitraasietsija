@@ -133,7 +133,7 @@ module.exports = async (req, res) => {
     src.includes('kalshi') ? kalshi(now, errors).catch(e => (errors.push('kalshi: ' + e.message), [])) : [],
   ]);
   const events = parts.flat();
-  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
+  res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=3600');
   res.status(200).json({ updated: now, count: events.length, polymarket: parts[0].length, kalshi: parts[1].length, errors: errors.slice(0, 10), events });
 };
 module.exports.pmEvent = pmEvent;
