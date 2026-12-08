@@ -37,6 +37,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
+
+import tips
 from datetime import datetime, timezone
 
 API_BASE = "https://api.the-odds-api.com/v4"
@@ -455,11 +457,17 @@ def _lines(*parts):
 
 # ================================================================ Web Push sovellukseen
 
-def send_push(a):
+PUSHQ = []   # tämän ajon ilmoitusehdokkaat: lähetetään lopuksi parhaasta alkaen päiväkiintiön verran
+
+
+def send_push(a, direct=False):
     """
     Ilmoitus puhelimeen asennettuun sovellukseen: kaikille Supabasen käyttäjille omien asetustensa mukaan
     (SUPABASE_URL + SUPABASE_SERVICE_KEY) sekä vanhaan PUSH_SUBSCRIPTION-salaisuuteen. Vaatii VAPID_PRIVATE_KEY:n.
     """
+    if not direct and not a.get("test"):
+        PUSHQ.append(a)
+        return True
     if not os.environ.get("VAPID_PRIVATE_KEY"):
         return False
     try:
@@ -549,7 +557,7 @@ def run_once(cfg, db, demo_file=None):
     print(f"  Liikehälytykset: {len(moves)}")
     for mv in moves[: cfg.get("move_notify_max", 4)]:
         print(f"    📈 {mv['event']} | {mv['outcome']} {mv['p0'] * 100:.0f} % → {mv['p'] * 100:.0f} % | {mv['title']} yhä {mv['raw']:.2f} (+{mv['ev'] * 100:.1f} % EV)")
-        send_push({"outcomes": {}, "kind": "move", "ev": mv["ev"], "payload": {
+        send_push({"outcomes": {}, "kind": "move", "ev": mv["ev"], "score": mv["ev"], "tip": tips.from_move(mv), "payload": {
             "title": f"📈 Kerroin jäljessä: {mv['outcome']} {mv['raw']:.2f}",
             "body": _lines(f"{mv['event']} · {_when(mv.get('start'))}",
                            f"Voiton todennäköisyys noussut {mv['p0'] * 100:.0f} → {mv['p'] * 100:.0f} %, {_book(mv['title'])} ei ole vielä muuttanut kerrointa (arvo +{mv['ev'] * 100:.0f} %)"),
@@ -574,6 +582,7 @@ def run_once(cfg, db, demo_file=None):
                     name = hit["home_team"] if bo["side"] == "H" else hit["away_team"] if bo["side"] == "A" else "Draw"
                     if name in r[1]:
                         evv = r[1][name] * bo["boosted"] - 1
+                        bo["_mk"], bo["_name"] = r[0], name
             if evv is not None and evv < cfg.get("boost_min_ev", 0) / 100:
                 continue
             if evv is None and bo["boostPct"] < cfg.get("boost_min_pct", 20):
@@ -584,7 +593,7 @@ def run_once(cfg, db, demo_file=None):
         for bo, evv in fresh[: cfg.get("boost_notify_max", 3)]:
             tail = f"+{evv * 100:.1f} % EV" if evv is not None else f"buusti +{bo['boostPct']:.0f} %"
             print(f"    🚀 {bo['event']} | {bo['outcome']} {bo['base']:.2f} → {bo['boosted']:.2f} ({tail})")
-            send_push({"outcomes": {}, "kind": "boost", "ev": evv, "payload": {
+            send_push({"outcomes": {}, "kind": "boost", "ev": evv, "score": evv if evv is not None else bo["boostPct"] / 1000, "tip": tips.from_boost(bo, evv, bo.get("_mk"), bo.get("_name")), "payload": {
                 "title": f"🚀 Veikkauksen buusti: {bo['outcome']} {bo['boosted']:.2f}",
                 "body": _lines(f"{bo['event']} · {_when(bo.get('start'))}",
                                f"Normaalisti {bo['base']:.2f}" + (f" · arvo +{evv * 100:.0f} %" if evv is not None else "")),
@@ -618,10 +627,27 @@ def run_once(cfg, db, demo_file=None):
                 body = _lines(f"{p['event']} · {_when(p.get('start'))}",
                               f"{_book(p['title'])} · reilu kerroin {p['fair']:.2f} → arvo +{p['ev'] * 100:.0f} %")
             print(f"    {title} | {body}")
-            send_push({"outcomes": {}, "kind": "props", "lg": p.get("league", ""), "ev": p.get("ev"), "payload": {"title": title, "body": body, "tag": "prop-" + str(abs(hash(k)) % 10**9), "url": "/#koti", "open": {"e": p["event"], "o": p.get("outcome", "")}}})
+            send_push({"outcomes": {}, "kind": "props", "lg": p.get("league", ""), "ev": p.get("ev"), "tip": tips.from_prop(p),
+                       "score": (1 + p["pct"]) if p["kind"] == "arb" else p["ev"] * (1 if p.get("sharpRef") else 0.3 if any("Pelaajamalli" in r for r in (p.get("refs") or [])) else 0.5), "payload": {"title": title, "body": body, "tag": "prop-" + str(abs(hash(k)) % 10**9), "url": "/#koti", "open": {"e": p["event"], "o": p.get("outcome", "")}}})
             db.execute("INSERT OR REPLACE INTO props_sent VALUES (?,?)", (k, now))
         db.execute("DELETE FROM props_sent WHERE t < ?", (now - 4 * 86400,))
         db.commit()
+
+    # Ehdotusten seuranta: kaikki ehdokkaat kirjataan (myös ne, joista ei ilmoiteta), loppukerroin ja tulos päivitetään
+    if not demo_file:
+        try:
+            tips.init(db)
+            for v in vals:
+                tips.add(db, tips.from_value(v), False)
+            for p in cfg.get("_props") or []:
+                tips.add(db, tips.from_prop(p), False)
+            u, st = tips.update(db, events, cfg.get("_props") or [], cfg, now)
+            cfg["_tipstats"] = tips.stats(db, now)
+            tot = sum(o["n"] for o in cfg["_tipstats"].values())
+            print(f"  Ehdotusten seuranta: {tot} ehdotusta 60 vrk, loppukerroin päivitetty {u}, uusia tuloksia {st}"
+                  + (f", vaimennettu: {', '.join(o['label'] for o in cfg['_tipstats'].values() if o['muted'])}" if any(o["muted"] for o in cfg["_tipstats"].values()) else ""))
+        except Exception as e:
+            print(f"  Ehdotusten seuranta: virhe {e}")
 
     # Päivän varmimmat: lukitus klo 10 ja tulokset (vain GitHub Actionsissa)
     if cfg.get("sure_lock", True) and not demo_file:
@@ -637,7 +663,7 @@ def run_once(cfg, db, demo_file=None):
             "title": f"💎 Arvoveto: {v['outcome']} {v['raw']:.2f}",
             "body": _lines(f"{v['event']} · {_when(v.get('start'))}",
                            f"{_book(v['title'])} · reilu kerroin {v['fair']:.2f} → arvo +{v['ev'] * 100:.0f} %"),
-            "tag": v["key"][:120], "url": "/#koti", "open": {"e": v["event"], "o": v["outcome"]}}, "kind": "value", "ev": v["ev"], "lg": v.get("sport", "")})
+            "tag": v["key"][:120], "url": "/#koti", "open": {"e": v["event"], "o": v["outcome"]}}, "tip": tips.from_value(v), "score": v["ev"] * (1 if tips.refclass(v.get("ref")) == "pörssi" else 0.6), "kind": "value", "ev": v["ev"], "lg": v.get("sport", "")})
     new_keys = {a["key"] for a in new}
     stamp = datetime.now().strftime("%H:%M:%S")
     print(f"\n[{stamp}] {len(events)} ottelua, {len(arbs)} arbitraasia "
@@ -648,7 +674,45 @@ def run_once(cfg, db, demo_file=None):
     for a in new:
         send_telegram(cfg, arb_text(a))
         send_github_issue(a)
+        a["score"] = 1 + a["worst_pct"] / 100
         send_push(a)
+    flush_push(db, cfg, now)
+
+
+def flush_push(db, cfg, now):
+    """Lähettää ajon ilmoitukset parhaasta alkaen: päiväkiintiö ja huonoiksi todettujen segmenttien vaimennus."""
+    if not PUSHQ:
+        return
+    try:
+        tips.init(db)
+        mute = tips.muted(db, now)
+        left = cfg.get("daily_notify_max", 5) - tips.sent_today(db, now)
+    except Exception as e:
+        print(f"  Ilmoitukset: seuranta ei käytössä ({e})")
+        mute, left = set(), 99
+    q = sorted(PUSHQ, key=lambda a: -(a.get("score") if a.get("score") is not None else (a.get("ev") or 0)))
+    sent = skipped = 0
+    for a in q:
+        t = a.get("tip")
+        seg = tips.seg_of(t["kind"], t.get("ref")) if t else None
+        if seg in mute:
+            tips.add(db, t, False); skipped += 1
+            continue
+        if left <= 0:
+            if t:
+                tips.add(db, t, False)
+            skipped += 1
+            continue
+        ok = send_push(a, direct=True)
+        if t:
+            tips.add(db, t, ok)
+        elif ok:   # arbitraasi ilman seurantaa: kirjataan kiintiöön
+            tips.add(db, {"kind": "arb", "home": a.get("event", "?"), "away": "", "start": a.get("start", ""), "odds": 1, "ref": ""}, True)
+        if ok:
+            left -= 1; sent += 1
+    db.commit()
+    PUSHQ.clear()
+    print(f"  Ilmoitukset: lähetetty {sent}, jätetty pois {skipped} (päiväkiintiö {cfg.get('daily_notify_max', 5)})")
 
 
 def main():
@@ -663,7 +727,7 @@ def main():
     args = p.parse_args()
 
     if args.push_test:
-        test = {"outcomes": {}, "kind": "test", "payload": {"title": "✅ Arbitraasietsijä",
+        test = {"outcomes": {}, "kind": "test", "test": True, "payload": {"title": "✅ Arbitraasietsijä",
                                             "body": "Ilmoitukset toimivat.", "tag": "testi", "url": "/"}}
         return print("Testi-ilmoitus lähetetty." if send_push(test) else "Lähetys epäonnistui.")
 

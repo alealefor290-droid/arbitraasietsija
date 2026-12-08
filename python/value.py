@@ -216,7 +216,7 @@ def find_moves(db, events, cfg, now):
                     continue
                 out.append({"key": mkey, "event": f"{ev.get('home_team')} – {ev.get('away_team')}", "sport": ev.get("sport_title"),
                             "start": ev.get("commence_time"), "outcome": _outcome_label(mk, n, None, ev), "title": title,
-                            "raw": o[n], "was": was, "p0": p0, "p": p, "ev": evv, "ref": ref})
+                            "raw": o[n], "was": was, "p0": p0, "p": p, "ev": evv, "ref": ref, "mk": mk, "n": n})
     db.execute("DELETE FROM hist WHERE start < ?", (datetime.utcfromtimestamp(now).isoformat(),))
     db.commit()
     return sorted(out, key=lambda m: -m["ev"])

@@ -417,6 +417,11 @@ def run(events, cfg, now):
     if n:
         changed = True
         msg.append(f"{n} tulosta")
+    # ehdotusten seurannan tiivistelmä sovellukselle (enintään kerran tunnissa)
+    if cfg.get("_tipstats") is not None and (now - data.get("tipstats_t", 0) > 3600 or changed):
+        data["tipstats"], data["tipstats_t"] = cfg["_tipstats"], int(now)
+        changed = True
+        msg.append("seuranta")
     # vanhat pois (säilytetään 180 pv)
     for d in sorted(data["days"])[:-180]:
         del data["days"][d]

@@ -2422,12 +2422,22 @@ function marketStats(){
   return { margins, best, bySport, vBySport };
 }
 const SPORT_FI = { jalkapallo: "Jalkapallo", jaakiekko: "Jääkiekko", koripallo: "Koripallo", tennis: "Tennis", muut: "Muut" };
+// ehdotusten seuranta (taustahaku kirjaa jokaisen ehdotuksen loppukertoimen ja tuloksen)
+function tipStatsPanel(){
+  const T = sureLock && sureLock.tipstats; if (!T || !Object.keys(T).length) return "";
+  const rows = Object.values(T).sort((a, b) => b.n - a.n);
+  const pc = x => x == null ? "–" : (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + " %";
+  return `<div class="panel"><div class="ph"><span>Ehdotusten tulos</span><em>60 vrk · päivitetty ${sureLock.tipstats_t ? hhmm(sureLock.tipstats_t * 1000) : ""}</em></div>
+    <table class="dt num"><thead><tr><th>Tyyppi</th><th>Kpl</th><th>CLV</th><th>Osuma</th><th>ROI</th></tr></thead><tbody>
+    ${rows.map(o => `<tr><td>${esc(o.label)}${o.muted ? ' <span class="tag no" style="font-size:10.5px">vaimennettu</span>' : ""}</td><td>${o.n}</td><td style="color:${o.clv == null ? "inherit" : o.clv >= 0 ? "var(--ok-ink)" : "var(--no-ink)"}">${pc(o.clv)}</td><td>${o.hit == null ? "–" : (o.hit * 100).toFixed(0) + " %"}</td><td>${pc(o.roi)}</td></tr>`).join("")}</tbody></table>
+    <p class="hint" style="margin:6px 0 0">CLV = saatu kerroin vs. reilu hinta juuri ennen ottelua. Positiivinen CLV on paras merkki pitkän aikavälin tuotosta – se näkyy jo päivissä, tulos vasta satojen vetojen jälkeen. Tyyppi vaimennetaan ilmoituksista, jos sen CLV on 25 ehdotuksen jälkeen alle −1 %. Puhelimeen lähtee enintään 5 parasta ehdotusta päivässä.</p></div>`;
+}
 function renderMarket(){
   const el = $("#hMarket"); if (!el) return;
   if (!valUpdated || !lastEvents.length){ el.innerHTML = ""; return; }
   const S = marketStats();
   const vk = S.margins.find(m => /veikkaus/i.test(m.t)), sm = S.margins.find(m => m.sharp);
-  el.innerHTML = (S.margins.length < 2 ? "" : `<div class="panel">
+  el.innerHTML = tipStatsPanel() + (S.margins.length < 2 ? "" : `<div class="panel">
     <div class="ph"><span>Vedonvälittäjien kate</span><em>pienempi = parempi pelaajalle</em></div>
     ${hBars(S.margins.slice(0, 9).map(m => ({ label: m.t, value: m.v, color: m.sharp ? "var(--c4)" : /veikkaus/i.test(m.t) ? "var(--c3)" : "var(--c1)", tip: `${m.t}: keskimäärin ${(m.v * 100).toFixed(1)} % kate · ${m.n} ottelua` })), { fmt: v => (v * 100).toFixed(1) + " %" })}
     ${(() => { const soft = S.margins.filter(m => !m.sharp); const lo = soft[0]; if (!lo) return "";
