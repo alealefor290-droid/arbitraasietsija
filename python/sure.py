@@ -429,6 +429,8 @@ def run(events, cfg, now):
                     if p.get("result") in ("won", "lost") and p.get("p"):
                         items.append((p["p"], p["result"] == "won"))
         data["calib"] = _tips.calib(items)
+        if cfg.get("_tiprep"):
+            data["tiprep"] = cfg["_tiprep"]
         changed = True
         msg.append("seuranta")
     # vanhat pois (säilytetään 180 pv)

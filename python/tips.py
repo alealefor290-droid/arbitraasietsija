@@ -212,3 +212,46 @@ def calib(items):
             k = max(0.85, min(1.15, 1 + (raw - 1) * n / (n + 100)))
         res.append({"lo": lo, "hi": min(hi, 1.0), "n": n, "p": round(ap, 4), "hit": round(hit, 4), "k": round(k, 4)})
     return res
+
+
+# ---------- historiasivun data: päivittäin, lajeittain ja viimeisimmät ----------
+def _sport(lg):
+    s = str(lg or "").lower()
+    if re.search(r"nhl|liiga|shl|hockey|khl|del\b", s):
+        return "Jääkiekko"
+    if re.search(r"nba|ncaab|basket|euroleague|college", s):
+        return "Koripallo"
+    if re.search(r"tennis|atp|wta|itf|challenger", s):
+        return "Tennis"
+    return "Jalkapallo" if s else "Muut"
+
+
+def report(db, now):
+    daily, sports, recent = {}, {}, []
+    for raw, sent in db.execute("SELECT data, sent FROM tips WHERE t >= ? ORDER BY t", (now - 45 * 86400,)):
+        t = json.loads(raw)
+        st = valmod._ts(t["start"]) or 0
+        if not st or st > now:
+            continue
+        day = datetime.fromtimestamp(st, TZ).strftime("%Y-%m-%d")
+        d = daily.setdefault(day, {"n": 0, "w": 0, "l": 0, "u": 0.0, "clv": [], "sent": 0})
+        sp = sports.setdefault(_sport(t.get("league")), {"n": 0, "w": 0, "l": 0, "u": 0.0, "clv": []})
+        for o in (d, sp):
+            o["n"] += 1
+            if t.get("clv") is not None:
+                o["clv"].append(t["clv"])
+            if t.get("result") == "won":
+                o["w"] += 1; o["u"] += t["odds"] - 1
+            elif t.get("result") == "lost":
+                o["l"] += 1; o["u"] -= 1
+        d["sent"] += sent
+        if t.get("result") in ("won", "lost", "void"):
+            recent.append({"e": f"{t['home']} – {t['away']}", "pick": t.get("label") or t.get("pick") or "", "odds": t["odds"], "book": t.get("book", ""),
+                           "r": t["result"], "clv": t.get("clv"), "k": t["kind"], "s": t["start"], "f": t.get("final", ""), "sent": sent})
+
+    def fin(o):
+        dec = o["w"] + o["l"]
+        return {"n": o["n"], "w": o["w"], "l": o["l"], "hit": round(o["w"] / dec, 3) if dec else None, "u": round(o["u"], 2),
+                "clv": round(sum(o["clv"]) / len(o["clv"]), 4) if o["clv"] else None, **({"sent": o["sent"]} if "sent" in o else {})}
+    return {"daily": {k: fin(v) for k, v in sorted(daily.items())[-30:]}, "sports": {k: fin(v) for k, v in sports.items()},
+            "recent": sorted(recent, key=lambda x: x["s"], reverse=True)[:40]}

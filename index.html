@@ -393,6 +393,9 @@ details.flt[open] summary::after{content:"–"}
   <form id="chatF" class="chatf"><input id="chatQ" autocomplete="off" placeholder="Kysy mitä tahansa päivän vedoista…" aria-label="Kysymys"><button class="send" aria-label="Lähetä"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
   <p class="note">Tekoäly (ilmainen taso) selittää sovelluksen dataa. Se voi erehtyä – kertoimet ja EV tulevat aina suoraan datasta. Ei sijoitusneuvo.</p>
 </section>
+<section id="v-data" data-title="Historia" hidden>
+  <div id="dataBody"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
+</section>
 <section id="v-seuranta" data-title="Seuranta" hidden>
   <p class="hint" id="wMeta" style="margin:0 4px 10px"></p>
   <div id="wList"></div>
@@ -680,6 +683,37 @@ nav .dot{background:#7C3AED;color:#fff}
 .ni b{display:block;font:600 14.5px/1.3 var(--f)}
 .ni span{display:block;font-size:13px;color:var(--mut);white-space:pre-line;margin-top:2px}
 .ni time{display:block;font-size:11.5px;color:var(--mut);margin-top:4px}
+/* Inter-fontti (OFL, omalta palvelimelta) */
+@font-face{font-family:"Inter";src:url(/vendor/fonts/inter-regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter";src:url(/vendor/fonts/inter-medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url(/vendor/fonts/inter-semibold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:"Inter";src:url(/vendor/fonts/inter-bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Inter";src:url(/vendor/fonts/inter-extrabold.woff) format("woff");font-weight:800;font-display:swap}
+:root{--f:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--d:var(--f);--mono:var(--f)}
+body{font-feature-settings:"tnum" 1,"cv11" 1;letter-spacing:-.005em}
+.lsh{font:600 12px var(--f)!important;letter-spacing:.04em!important;text-transform:uppercase;color:#A78BFA!important}
+/* pystypylväät */
+.vb{position:relative;margin-top:4px}
+.vb svg{display:block;width:100%;height:auto;overflow:visible}
+.vb .rd{font:600 13px var(--f);color:var(--ink);min-height:20px;margin-bottom:6px}
+.vb .rd span{color:var(--mut);font-weight:400}
+.vb rect.bar{cursor:pointer;transition:opacity .15s}
+.vb:hover rect.bar{opacity:.55}
+.vb rect.bar:hover,.vb rect.bar.on{opacity:1}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.kpi>div{border-radius:16px;padding:12px 14px;background:linear-gradient(180deg,rgba(139,92,246,.16),rgba(139,92,246,.05));box-shadow:inset 0 0 0 1px var(--line)}
+.kpi b{display:block;font:700 26px/1.15 var(--f);letter-spacing:-.02em}
+.kpi span{font-size:13px;color:var(--mut)}
+.rl{display:grid;gap:8px}
+.rli{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.rli .ok,.rli .ko,.rli .vo{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f)}
+.rli .ok{background:rgba(139,111,232,.25);color:#DDD6FE}.rli .ko{background:rgba(229,86,110,.2);color:#FDA4AF}.rli .vo{background:rgba(255,255,255,.08);color:var(--mut)}
+.rli b{display:block;font:600 14px/1.3 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rli span{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rli .o{text-align:right;font:700 16px var(--f)}.rli .o small{display:block;font:500 11.5px var(--f);color:var(--mut)}
+.more{display:grid;gap:8px;margin-top:10px}
+.more button{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:0;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 15px var(--f);cursor:pointer;text-align:left}
+.more svg{width:22px;height:22px;color:#A78BFA}
 /* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
 html,body{height:100%;overflow:hidden}
 .app>*{flex-shrink:0}
@@ -690,12 +724,12 @@ nav{left:0!important;right:0!important;margin:0 auto;transform:none!important;-w
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden></div>
 
 <nav id="nav" aria-label="Päävalikko">
-  <button data-v="koti" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2z"/><path d="M19 9h1a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M8 9h7M8 13h7M8 17h4"/></svg>Koti</button>
-  <button data-v="arvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/></svg>Vinkit<span class="dot" id="dotVal" hidden></span></button>
-  <button data-v="avustaja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Avustaja</button>
+  <button data-v="koti" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Koti</button>
+  <button data-v="arvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h3M8 17h6"/></svg>Vinkit<span class="dot" id="dotVal" hidden></span></button>
+  <button data-v="avustaja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI</button>
+  <button data-v="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Historia</button>
   <button data-v="kassa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>Kassa</button>
-  <button data-v="meemit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 2.5 4.5 5.5 4.5 9.5 0 1.6-.3 3.1-.8 4.5H8.3c-.5-1.4-.8-2.9-.8-4.5C7.5 8.5 9 5.5 12 3z"/><circle cx="12" cy="10" r="1.6"/><path d="M8.3 17 6 20l3-1M15.7 17 18 20l-3-1M12 17v4"/></svg>Meemit<span class="dot" id="dotMeme" hidden></span></button>
-  <button data-v="asetukset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Asetukset</button>
+  <button data-v="lisaa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Lisää<span class="dot" id="dotMeme" hidden></span></button>
 </nav>
 </div>
 
@@ -1212,14 +1246,14 @@ const pct = x => x == null ? "–" : (x > 0 ? "+" : "") + (Math.abs(x) >= 100 ? 
 const age = m => m == null ? "?" : m < 60 ? Math.round(m) + " min" : m < 1440 ? (m / 60).toFixed(1).replace(".0", "") + " h" : Math.round(m / 1440) + " vrk";
 
 /* ================= navigaatio ================= */
-const VIEWS = ["koti", "vedot", "arvo", "avustaja", "seuranta", "kassa", "meemit", "historia", "asetukset"];
+const VIEWS = ["koti", "vedot", "arvo", "avustaja", "data", "seuranta", "kassa", "meemit", "historia", "asetukset"];
 let view = "vedot";
 function show(v){
   if (v === "vedot") v = "koti";   // arbitraasit näkyvät nyt etusivun Kaikki vedot -listassa
   if (!VIEWS.includes(v)) v = "koti";
   view = v; document.body.dataset.v = v;
   VIEWS.forEach(x => { $("#v-" + x).hidden = x !== v; });
-  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "historia" && b.dataset.v === "asetukset")));
+  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (/^(historia|asetukset|meemit|seuranta)$/.test(v) && b.dataset.v === "lisaa")));
   $(".corner").style.display = v === "seuranta" ? "none" : "";
   if (v === "koti") renderHome();
   $("#ttl").textContent = $("#v-" + v).dataset.title;
@@ -1231,6 +1265,7 @@ function show(v){
   if (v === "kassa") renderKassa();
   if (v === "seuranta") liveTick(true);
   if (v === "avustaja") renderChat();
+  if (v === "data") renderData();
   setSub(); const ap = document.querySelector(".app"); if (ap) ap.scrollTop = 0;
 }
 function setSub(){
@@ -1241,11 +1276,21 @@ function setSub(){
     meemit: memeData ? `${memeData.count} tokenia tarkistettu · ${hhmm(memeData.updated)}` : "Uudet Solana-meemikolikot",
     historia: "Mitä on löytynyt",
     avustaja: "Kysy päivän vedoista – vastaukset sovelluksen datasta",
+    data: "Kaikki mitä sovellus on ehdottanut ja miten ne osuivat",
     asetukset: "Ilmoitukset, kertoimet ja taustahaku"
   }[view];
   $("#sub").textContent = s;
 }
-$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); });
+$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.v === "lisaa") return openMore(); show(b.dataset.v); });
+function openMore(){
+  const it = (v, t, d, svg) => `<button data-mv="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg><span><b style="display:block">${t}</b><span class="hint" style="font-weight:400">${d}</span></span></button>`;
+  showSheet(`<h4 id="shT" style="font:700 22px/1.2 var(--f);margin:6px 0 4px">Lisää</h4><div class="more">
+    ${it("meemit", "Meemit", "Uudet Solana-meemikolikot", '<path d="M12 3c3 2.5 4.5 5.5 4.5 9.5 0 1.6-.3 3.1-.9 4.5H8.4c-.6-1.4-.9-2.9-.9-4.5C7.5 8.5 9 5.5 12 3z"/><circle cx="12" cy="10" r="1.5"/><path d="M9 17l-2 4M15 17l2 4"/>')}
+    ${it("seuranta", "Seuranta", "Seuraamasi pelit reaaliajassa", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}
+    ${it("historia", "Arbitraasihistoria", "Tällä laitteella löydetyt", '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')}
+    ${it("asetukset", "Asetukset", "Ilmoitukset, vedonvälittäjät, kassa", '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>')}</div>`);
+  $$("#sheet [data-mv]").forEach(b => b.onclick = () => { closeSheet(); show(b.dataset.mv); });
+}
 addEventListener("hashchange", () => show(location.hash.slice(1)));
 
 /* ================= asetukset ================= */
@@ -2208,7 +2253,7 @@ function renderHomeLive(){
 let sureLock = null, sureTab = "now";
 async function loadSureLock(){
   try { const r = await fetch("https://raw.githubusercontent.com/alealefor290-droid/arbitraasietsija/data/sure.json?t=" + Math.floor(Date.now() / 120000), { cache: "no-store" });
-    if (r.ok){ sureLock = await r.json(); renderSureTabs(); if (sureTab === "lock") renderLocked(); } } catch {}
+    if (r.ok){ sureLock = await r.json(); renderSureTabs(); if (sureTab === "lock") renderLocked(); if (view === "data") renderData(); } } catch {}
 }
 const todayKey = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Helsinki" });
 function lockStats(sec){
@@ -2460,7 +2505,7 @@ function renderMarket(){
   if (!valUpdated || !lastEvents.length){ el.innerHTML = ""; return; }
   const S = marketStats();
   const vk = S.margins.find(m => /veikkaus/i.test(m.t)), sm = S.margins.find(m => m.sharp);
-  el.innerHTML = tipStatsPanel() + calibPanel() + (S.margins.length < 2 ? "" : `<div class="panel">
+  el.innerHTML = (S.margins.length < 2 ? "" : `<div class="panel">
     <div class="ph"><span>Vedonvälittäjien kate</span><em>pienempi = parempi pelaajalle</em></div>
     ${hBars(S.margins.slice(0, 9).map(m => ({ label: m.t, value: m.v, color: m.sharp ? "var(--c4)" : /veikkaus/i.test(m.t) ? "var(--c3)" : "var(--c1)", tip: `${m.t}: keskimäärin ${(m.v * 100).toFixed(1)} % kate · ${m.n} ottelua` })), { fmt: v => (v * 100).toFixed(1) + " %" })}
     ${(() => { const soft = S.margins.filter(m => !m.sharp); const lo = soft[0]; if (!lo) return "";
@@ -2931,6 +2976,69 @@ $("#sheet").addEventListener("click", e => { const it = e.target.closest("[data-
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.notif) updateBell(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) updateBell(); });
 updateBell();
+
+/* ================= Historia: kaikki ehdotukset, osumat, CLV ja lukitut listat ================= */
+// pystypylväät: rows [{label, value, tip}], valinnainen neg-väri; arvo luetaan napauttamalla (otsikkorivi), selite vain huippuun ja viimeiseen
+function vBars(rows, o = {}){
+  if (!rows.length) return "";
+  const W = 320, H = o.h || 140, pad = 18, n = rows.length, gap = 4, bw = Math.max(4, (W - gap * (n - 1)) / n);
+  const vals = rows.map(r => r.value ?? 0), mx = Math.max(o.max ?? 0, ...vals, 1e-9), mn = Math.min(0, ...vals);
+  const y = v => pad + (mx - v) / (mx - mn || 1) * (H - pad * 2), y0 = y(0);
+  const fmt = o.fmt || (v => v);
+  const lab = new Set([vals.indexOf(Math.max(...vals)), n - 1]);
+  const id = "vb" + Math.random().toString(36).slice(2, 7);
+  const bars = rows.map((r, i) => { const v = r.value ?? 0, x = i * (bw + gap), yy = Math.min(y(v), y0), hh = Math.max(2, Math.abs(y(v) - y0)), c = v < 0 ? (o.neg || "#E5566E") : (o.color || "#8B6FE8"), rr = Math.min(4, bw / 2);
+    const path = v >= 0 ? `M${x},${yy + hh}V${yy + rr}Q${x},${yy} ${x + rr},${yy}H${x + bw - rr}Q${x + bw},${yy} ${x + bw},${yy + rr}V${yy + hh}Z` : `M${x},${yy}V${yy + hh - rr}Q${x},${yy + hh} ${x + rr},${yy + hh}H${x + bw - rr}Q${x + bw},${yy + hh} ${x + bw},${yy + hh - rr}V${yy}Z`;
+    return `<path class="bar" d="${path}" fill="${c}" data-vt="${esc(r.tip || `${r.label}: ${fmt(v)}`)}"/>` + (lab.has(i) && r.value != null ? `<text x="${x + bw / 2}" y="${v >= 0 ? yy - 5 : yy + hh + 12}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">${esc(fmt(v))}</text>` : ""); }).join("");
+  const ticks = rows.map((r, i) => (n <= 8 || i % Math.ceil(n / 7) === 0 || i === n - 1) ? `<text x="${i * (bw + gap) + bw / 2}" y="${H + 2}" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(r.label)}</text>` : "").join("");
+  const ref = o.ref != null ? `<line x1="0" x2="${W}" y1="${y(o.ref)}" y2="${y(o.ref)}" stroke="var(--mut)" stroke-dasharray="3 4" stroke-width="1"/><text x="2" y="${y(o.ref) - 4}" text-anchor="start" font-size="10" fill="var(--mut)">${esc(o.refLabel || fmt(o.ref))}</text>` : "";
+  return `<div class="vb" id="${id}"><div class="rd">${esc(o.title || "")}<span> · napauta pylvästä</span></div><svg viewBox="0 -6 ${W} ${H + 14}" role="img" aria-label="${esc(o.title || "")}">
+    <line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--line)"/>${ref}${bars}${ticks}</svg></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".vb .bar"); if (!b) return; const v = b.closest(".vb"); v.querySelectorAll(".bar.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); v.querySelector(".rd").textContent = b.dataset.vt; });
+document.addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest(".vb .bar"); if (b) b.closest(".vb").querySelector(".rd").textContent = b.dataset.vt; });
+
+function renderData(){
+  const el = $("#dataBody"); if (!el) return;
+  if (!sureLock){ el.innerHTML = `<div class="skel"></div><div class="skel" style="width:80%"></div>`; loadSureLock().then(() => { if (view === "data" && sureLock) renderData(); }); return; }
+  const R = sureLock.tiprep || { daily: {}, sports: {}, recent: [] }, T = sureLock.tipstats || {};
+  const days = Object.entries(R.daily || {}).slice(-14);
+  const sum = days.reduce((a, [, d]) => ({ n: a.n + d.n, w: a.w + d.w, l: a.l + d.l, u: a.u + d.u, c: d.clv != null ? a.c.concat([d.clv]) : a.c }), { n: 0, w: 0, l: 0, u: 0, c: [] });
+  const dec = sum.w + sum.l, pct = x => x == null ? "–" : (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + " %";
+  const clvAll = Object.values(T).filter(o => o.clv != null && o.nclv).reduce((a, o) => ({ s: a.s + o.clv * o.nclv, n: a.n + o.nclv }), { s: 0, n: 0 });
+  const dl = d => new Date(d + "T12:00:00").toLocaleDateString("fi-FI", { day: "numeric", month: "numeric" });
+  const L = lockStats(), Lsec = [["1X2 · voittaja", lockStats()], ["Yli/alle", lockStats("specials")], ["Pelaajat", lockStats("players")]];
+  const ico = r => r === "won" ? `<i class="ok">✓</i>` : r === "lost" ? `<i class="ko">✕</i>` : `<i class="vo">–</i>`;
+  const KIND = { value: "Arvoveto", prop: "Erikoisveto", player: "Pelaajaveto", boost: "Buusti", move: "Kerroin jäljessä" };
+  el.innerHTML = `
+    <div class="kpi">
+      <div><b>${sum.n || 0}</b><span>Ehdotusta (14 pv)</span></div>
+      <div><b>${dec ? (sum.w / dec * 100).toFixed(0) + " %" : "–"}</b><span>Osui (${sum.w}/${dec})</span></div>
+      <div><b style="color:${clvAll.n ? (clvAll.s >= 0 ? "var(--ok-ink)" : "var(--no-ink)") : "inherit"}">${clvAll.n ? pct(clvAll.s / clvAll.n) : "–"}</b><span>Keskim. CLV</span></div>
+      <div><b style="color:${dec ? (sum.u >= 0 ? "var(--ok-ink)" : "var(--no-ink)") : "inherit"}">${dec ? (sum.u >= 0 ? "+" : "") + sum.u.toFixed(1) + " u" : "–"}</b><span>Tulos 1 u panoksilla</span></div>
+    </div>
+    ${days.some(([, d]) => d.hit != null) ? `<div class="panel"><div class="ph"><span>Osumaprosentti päivittäin</span><em>kaikki ehdotukset</em></div>
+      ${vBars(days.map(([k, d]) => ({ label: dl(k), value: d.hit != null ? d.hit * 100 : null, tip: `${dl(k)}: ${d.hit != null ? (d.hit * 100).toFixed(0) + " %" : "ei ratkenneita"} (${d.w}/${d.w + d.l}) · ${d.n} ehdotusta` })), { title: "Osuma-%", fmt: v => v == null ? "–" : v.toFixed(0) + " %", max: 100, ref: 50, refLabel: "50 %" })}</div>` : ""}
+    ${days.some(([, d]) => d.w + d.l) ? `<div class="panel"><div class="ph"><span>Tulos päivittäin</span><em>yksiköissä, 1 u / veto</em></div>
+      ${vBars(days.map(([k, d]) => ({ label: dl(k), value: d.u, tip: `${dl(k)}: ${d.u >= 0 ? "+" : ""}${d.u.toFixed(2)} u · ${d.w} voittoa, ${d.l} tappiota` })), { title: "Tulos", fmt: v => (v >= 0 ? "+" : "") + v.toFixed(1) })}</div>` : ""}
+    ${days.some(([, d]) => d.clv != null) ? `<div class="panel"><div class="ph"><span>CLV päivittäin</span><em>saatu kerroin vs. loppuhinta</em></div>
+      ${vBars(days.map(([k, d]) => ({ label: dl(k), value: d.clv != null ? d.clv * 100 : 0, tip: `${dl(k)}: CLV ${pct(d.clv)}` })), { title: "CLV", fmt: v => (v >= 0 ? "+" : "") + v.toFixed(1) + " %" })}
+      <p class="hint" style="margin:6px 0 0">Positiivinen CLV = sait paremman kertoimen kuin markkina juuri ennen ottelua. Paras ennuste tulevasta tuotosta.</p></div>` : ""}
+    <div class="panel"><div class="ph"><span>Päivän varmimmat</span><em>lukitut listat</em></div>
+      <div class="kpi" style="margin:0 0 10px"><div><b>${L.done ? (L.won / L.done * 100).toFixed(0) + " %" : "–"}</b><span>Osui (${L.won}/${L.done})</span></div><div><b style="color:${L.done ? (L.profit >= 0 ? "var(--ok-ink)" : "var(--no-ink)") : "inherit"}">${L.done ? (L.profit >= 0 ? "+" : "") + L.profit.toFixed(1) + " u" : "–"}</b><span>Tulos · odotettu ${L.done ? (L.exp / L.done * 100).toFixed(0) + " %" : "–"}</span></div></div>
+      ${hBars(Lsec.filter(([, x]) => x.done).map(([l, x]) => ({ label: `${l} (${x.done})`, value: x.won / x.done, color: "#8B6FE8", tip: `${l}: ${x.won}/${x.done} osui, odotettu ${(x.exp / x.done * 100).toFixed(0)} %` })), { fmt: v => (v * 100).toFixed(0) + " %", max: 1 })}
+      <button class="btn" id="dHist" style="width:100%;margin-top:10px">Näytä päivät ja kohteet</button></div>
+    ${Object.keys(R.sports || {}).length ? `<div class="panel"><div class="ph"><span>Lajeittain</span><em>osuma-% · ehdotuksia</em></div>
+      ${hBars(Object.entries(R.sports).filter(([, x]) => x.w + x.l).sort((a, b) => b[1].n - a[1].n).map(([k, x]) => ({ label: `${k} (${x.w + x.l})`, value: x.hit || 0, color: "#8B6FE8", tip: `${k}: ${x.w}/${x.w + x.l} osui · tulos ${x.u >= 0 ? "+" : ""}${x.u} u · CLV ${pct(x.clv)}` })), { fmt: v => (v * 100).toFixed(0) + " %", max: 1 })}</div>` : ""}
+    ${tipStatsPanel()}
+    ${calibPanel()}
+    <div class="panel"><div class="ph"><span>Viimeisimmät ratkenneet</span><em>${(R.recent || []).length} kpl</em></div>
+      ${(R.recent || []).length ? `<div class="rl">${R.recent.slice(0, 30).map(x => `<div class="rli">${ico(x.r)}<div><b>${esc(x.pick)}</b><span>${esc(KIND[x.k] || x.k)} · ${esc(x.e)} · ${esc(new Date(x.s).toLocaleDateString("fi-FI", { day: "numeric", month: "numeric" }))}${x.f ? " · " + esc(x.f) : ""}${x.sent ? " · 🔔" : ""}</span></div><div class="o">${(+x.odds).toFixed(2)}<small>${x.clv != null ? "CLV " + pct(x.clv) : esc(x.book)}</small></div></div>`).join("")}</div>`
+        : `<div class="empty" style="padding:16px"><b>Ei vielä ratkenneita</b>Taustahaku kirjaa jokaisen ehdotuksen ja hakee tuloksen ottelun jälkeen. Ensimmäiset näkyvät huomenna.</div>`}
+      <p class="hint" style="margin:8px 0 0">🔔 = tästä lähti ilmoitus puhelimeen. Mukana myös ehdotukset, joista ei ilmoitettu.</p></div>
+    <p class="note">Tilastot päivittyvät taustahaun mukana noin tunnin välein${sureLock.tipstats_t ? " · viimeksi " + hhmm(sureLock.tipstats_t * 1000) : ""}.</p>`;
+  const b = $("#dHist"); if (b) b.onclick = openSureHist;
+}
 
 function renderHome(){
   if (!$("#hTop")) return;
