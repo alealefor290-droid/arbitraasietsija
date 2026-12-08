@@ -166,6 +166,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
     <button class="btn pri" id="gGo">Liity</button>
     <p class="gerr" id="gErr" role="alert"></p>
   </form></div>
+<div class="sbar" aria-hidden="true"></div>
 <div class="app">
 <header>
   <span class="co"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 6v12M23 11v2"/></svg></span>Arbit</span>
@@ -450,7 +451,6 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 .ok{color:var(--ok-ink);font-weight:600}
 </style>
 <section id="v-asetukset" data-title="Asetukset" hidden>
-  <h2>Asetukset</h2>
   <div class="card set">
     <div class="btns"><button class="btn sm" id="valWide">Laaja haku (kaikki sarjat)</button><button class="btn sm" id="demo">Kokeile demoa</button><button class="btn sm" id="goHist">Historia</button></div>
     <p class="hint">Laaja haku hakee The Odds API:sta kaikki käynnissä olevat sarjat ja näyttää krediittihinnan ennen hakua.</p>
@@ -924,6 +924,20 @@ body[data-v=koti] .sub{font-size:15px!important;color:#D9D4EA!important}
 #hStats b{display:block;font:700 34px/1.05 var(--f)!important;margin-top:14px!important;color:#fff!important;letter-spacing:-.02em}
 #hStats span{display:block;font:500 16px/1.3 var(--f)!important;color:#E8E4F5!important;margin-top:2px}
 #hOvw{display:none!important}
+/* korjauksia */
+.lgt{overflow:visible!important}
+.lgt>span,.lgt{min-width:0}
+.tg{flex:none}
+/* tilarivin tausta (iPhone): sisältö ei näy kellonajan alta */
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:rgba(8,10,18,.92);z-index:30;pointer-events:none}
+/* parhaat kohteet: todennäköisyys ja arvo näkyviin */
+.ox div{flex-direction:column;align-items:stretch!important;gap:2px}
+.ox div>span:first-child{display:flex;justify-content:space-between}
+.ox .pr{font-size:11px;color:var(--tx2);text-align:right}
+.mc .vl{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:var(--tx2)}
+.mc .vl b{color:var(--acc2);font-weight:600}
+.evrows i{font-style:normal;font:600 10.5px var(--f);padding:1px 6px;border-radius:99px;margin-left:4px}
+.evrows i.vt{background:rgba(53,214,160,.12);color:var(--pos)}.evrows i.pt{background:rgba(150,60,255,.14);color:var(--acc2)}
 /* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
 html,body{height:100%;overflow:hidden}
 .app>*{flex-shrink:0}
@@ -936,7 +950,7 @@ nav{left:0!important;right:0!important;margin:0 auto;transform:none!important;-w
 <nav id="nav" aria-label="Päävalikko">
   <button data-v="koti" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Koti</button>
   <button data-v="arvo" data-t="ottelut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Ottelut</button>
-  <button data-v="arvo" data-t="arvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Kertoimet<span class="dot" id="dotVal" hidden></span></button>
+  <button data-v="arvo" data-t="arvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Arvovedot<span class="dot" id="dotVal" hidden></span></button>
   <button data-v="avustaja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI</button>
   <button data-v="lisaa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Lisää<span class="dot" id="dotMeme" hidden></span></button>
 </nav>
@@ -1465,7 +1479,7 @@ function show(v){
   navSync();
   $(".corner").style.display = v === "seuranta" ? "none" : "";
   if (v === "koti") renderHome();
-  $("#ttl").textContent = v === "arvo" ? (tipView === "ottelut" ? "Ottelut" : "Kertoimet") : $("#v-" + v).dataset.title;
+  $("#ttl").textContent = v === "arvo" ? (tipView === "ottelut" ? "Ottelut" : "Arvovedot") : $("#v-" + v).dataset.title;
   if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
   if (v === "meemit"){ $("#dotMeme").hidden = true; memeStart(); } else memeStop();
   if (v === "vedot" && $("#dotArb")) $("#dotArb").hidden = true;
@@ -1772,7 +1786,7 @@ $("#tipSeg").addEventListener("click", e => {
   if (tipView === "erikois") loadProps(false);
   ["arvo", "liike", "uutiset", "ottelut", "buustit", "erikois"].forEach(v => { $("#t" + v[0].toUpperCase() + v.slice(1)).hidden = v !== tipView; });
   if (typeof navSync === "function") navSync();
-  if (view === "arvo") $("#ttl").textContent = tipView === "ottelut" ? "Ottelut" : "Kertoimet";
+  if (view === "arvo") $("#ttl").textContent = tipView === "ottelut" ? "Ottelut" : "Arvovedot";
   if (tipView === "uutiset") loadTipNews(false);
   renderTips();
 });
@@ -1847,7 +1861,7 @@ async function loadTipNews(force){
       const r = await fetch(`/api/news?home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}&lg=${encodeURIComponent(leagueOf(ev))}`);
       const d = r.ok ? await r.json() : { items: [] };
       const cut = Date.now() - 72 * 3600e3;
-      tipNews[evKey(ev)] = { t: Date.now(), items: (d.items || []).filter(n => (n.injury || n.match) && Date.parse(n.date) > cut).slice(0, 5) };
+      tipNews[evKey(ev)] = { t: Date.now(), items: (d.items || []).filter(n => (n.injury || n.match) && Date.parse(n.date) > cut && aboutMatch(n, ev.home_team, ev.away_team)).slice(0, 5) };
     } catch {}
     const pr = $("#nwProg"); if (pr) pr.textContent = `${++done}/${todo.length}`;
     if (view === "koti") renderNewsTips();   // vinkit päivittyvät sitä mukaa kuin uutisia löytyy
@@ -2146,9 +2160,19 @@ $("#prRe").addEventListener("click", () => loadProps(true));
 /* --- Päivän varmimmat: kertoimet 1.60–2.50, suurin oikea todennäköisyys + data + uutiset --- */
 const SURE_MIN = 1.6, SURE_MAX = 2.5;
 const teamKey = n => String(n || "").toLowerCase().split(/\s+/).filter(w => w.length > 3 && !/^(city|united|town|club|real|helsinki|tampere|turku|lahti|oulu|espoo)$/.test(w))[0] || String(n || "").toLowerCase();
+// koskeeko uutinen ottelun joukkueita (myös taivutetut muodot: Jokerit → Jokerien, Kärpät → Kärppien)
+function teamStems(name){
+  return String(name || "").toLowerCase().normalize("NFC").split(/[\s.\-]+/).filter(w => w.length >= 4 && !/^(city|united|town|club|real|sporting|olympique|athletic|hockey|state|saint)$/.test(w))
+    .map(w => w.slice(0, Math.max(4, Math.min(w.length - 2, 6))));
+}
+function aboutMatch(it, home, away){
+  const t = `${it.title || ""} ${it.orig || ""}`.toLowerCase();
+  return [...teamStems(home), ...teamStems(away)].some(st => t.includes(st));
+}
 function newsFor(ev){
   // loukkaantumis-/poissaolouutiset joukkueittain otsikoiden perusteella
   const n = tipNews[evKey(ev)], out = { home: [], away: [] }; if (!n) return out;
+  n.items = (n.items || []).filter(it => aboutMatch(it, ev.home_team, ev.away_team));
   const kh = teamKey(ev.home_team), ka = teamKey(ev.away_team);
   (n.items || []).forEach(it => { if (!it.injury) return; const t = (it.orig || it.title).toLowerCase(), h = t.indexOf(kh), a = t.indexOf(ka);
     // jos molemmat mainitaan, uutinen koskee yleensä ensin mainittua ("X:n tähti sivussa Y:tä vastaan")
@@ -2272,7 +2296,7 @@ function renderSure(){
   el.innerHTML = L.length ? L.map((x, i) => {
     const g = x.grp || "main", head = i === 0 || (L[i - 1].grp || "main") !== g ? `<div class="lsh">${GH[g]}</div>` : ""; if (head) gi = 0; gi++;
     const lg0 = TIP_LEAGUES.find(l => l.id === leagueOf(x.ev)), lg = lg0 && lg0.id !== "muut" ? lg0 : null;
-    const tags = (x.weak ? '<em class="tg y">Alakanttiin</em>' : "") + (x.why.some(w => /^Uutinen vastustajasta/.test(w)) ? '<em class="tg n">📰 Uutinen</em>' : "");
+    const tags = (x.weak ? '<em class="tg y">Alakanttiin</em>' : "") + (x.why.some(w => /^Uutinen vastustajasta/.test(w)) ? '<em class="tg n">📰</em>' : "");
     return head + `<div class="hlc sure${i === 0 ? " top1" : ""}" data-s="${i}" role="button" tabindex="0"><i class="sic">${sportIco(x.ev)}<u>${gi}</u></i><div><span class="lgt">${esc(lg ? lg.label : x.ev.sport_title || "")} · ${esc(fmtTime(x.ev.commence_time))}${tags}</span><b>${esc(x.prop ? x.prop.outcome : ocLabel(x.n))}</b><span>${x.prop ? esc(x.prop.market) + " · " : ""}${esc(x.ev.home_team)} – ${esc(x.ev.away_team)}</span></div>
       <div class="r num">${x.odds.toFixed(2)}<small class="pp">${(x.p * 100).toFixed(0)} %</small></div></div>`; }).join("")
     + `<p class="hint" style="margin:4px 4px 0">Kaikki lajit ja sarjat. 1X2 kertoimilla 1.60–2.50, yli/alle ja pelaajat 1.50–2.80. Varmin ≠ varma: näillä kertoimilla noin joka toinen veto häviää.</p>`
@@ -2992,7 +3016,8 @@ function renderStatsBest(){
     const best = n => { let o = 0; if (A) Object.keys(A.g.books).forEach(bk => { if (!VALUE.SHARP[bk]){ const x = A.g.books[bk].outs[n]; if (x && x.raw > o) o = x.raw; } }); return o; };
     return `<div class="mc" data-bi="${i}" role="button" tabindex="0"><div class="hd"><span class="lg"><i class="sic sm">${sportIco(ev)}</i>${esc(lg ? lg.label : v.sport)} · ${esc(fmtTime(v.start))}</span><span class="evb">EV +${(v.ev * 100).toFixed(1)} %</span></div>
       <h5>${esc(ev.home_team)} – ${esc(ev.away_team)}</h5>
-      <div class="ox" style="--n:${order.length || 1}">${order.map(n => `<div class="${n === v.n ? "hi" : ""}"><span>${lab(n)}</span><b>${best(n) ? best(n).toFixed(2) : "–"}</b></div>`).join("")}</div></div>`;
+      <div class="ox" style="--n:${order.length || 1}">${order.map(n => `<div class="${n === v.n ? "hi" : ""}"><span><span>${lab(n)}</span><b>${best(n) ? best(n).toFixed(2) : "–"}</b></span><span class="pr">${A && A.fair[n] ? Math.round(A.fair[n] * 100) + " %" : ""}</span></div>`).join("")}</div>
+      <div class="vl"><span>Arvoveto: <b>${esc(ocLabel(v.n))} ${v.raw.toFixed(2)}</b> · reilu ${v.fair.toFixed(2)}</span><span>${Math.round(v.p * 100)} % todennäköisyys</span></div></div>`;
   }).join("") : `<div class="empty" style="padding:18px"><b>Ei arvokohteita juuri nyt</b>Lista päivittyy, kun kertoimet liikkuvat.</div>`;
 }
 let bestShown = [];
@@ -3125,7 +3150,7 @@ function matchCtx(ev){
 async function newsCtx(ev){
   const k = evKey(ev); let items = tipNews[k] && tipNews[k].items;
   if (!items){
-    try { const r = await fetch(`/api/news?home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}&lg=${encodeURIComponent(leagueOf(ev))}`); const d = r.ok ? await r.json() : {}; items = (d.items || []).filter(n => Date.parse(n.date) > Date.now() - 96 * 3600e3).slice(0, 6); } catch { items = []; }
+    try { const r = await fetch(`/api/news?home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}&lg=${encodeURIComponent(leagueOf(ev))}`); const d = r.ok ? await r.json() : {}; items = (d.items || []).filter(n => Date.parse(n.date) > Date.now() - 96 * 3600e3 && aboutMatch(n, ev.home_team, ev.away_team)).slice(0, 6); } catch { items = []; }
   }
   const L = [], top = items.slice().sort((a, b) => (b.injury ? 1 : 0) - (a.injury ? 1 : 0)).slice(0, 2);
   await Promise.all(top.map(async it => { try { const r = await fetch(`/api/article?url=${encodeURIComponent(it.url)}&home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}`); const d = r.ok ? await r.json() : {}; it._pts = (d.points || []).map(p => p.text).slice(0, 4).join(" "); } catch {} }));
@@ -3372,7 +3397,7 @@ function openVal(v){
 function loadNews(home, away, alive, lg){
   fetch(`/api/news?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}&lg=${encodeURIComponent(lg || "")}`).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))).then(d => {
     if (!alive()) return;
-    sheetNews = d.items || [];
+    sheetNews = (d.items || []).filter(n => aboutMatch(n, home, away));
     const evx = sheetBet && (sheetBet.evo || sheetBet), SIG = matchSignals();
     sheetNews.sort((a, b) => newsScore(b, evx && evx.home_team ? evx : null, SIG) - newsScore(a, evx && evx.home_team ? evx : null, SIG));
     $("#shNews").innerHTML = sheetNews.length ? `<div class="news">${sheetNews.map(n => `<a href="${safeUrl(n.url)}" target="_blank" rel="noopener" data-art data-ttl="${esc(n.title)}" data-src="${esc(n.source)}" data-dt="${esc(n.date || "")}" data-h="${esc(home)}" data-a="${esc(away)}"><b>${n.match ? '<span class="tag y" style="margin-right:6px">Tämä ottelu</span>' : ""}${n.injury ? '<span class="tag no" style="margin-right:6px">Loukkaantumiset</span>' : ""}${esc(n.title)}</b><span>${esc(n.source)}${n.date ? " · " + esc(new Date(n.date).toLocaleDateString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : ""}</span></a>`).join("")}</div>`
@@ -3489,7 +3514,8 @@ function openMatch(ev){
       <div class="ptiles" style="--n:${order.length}">${order.map(n => `<div class="${n === top ? "hi" : ""}"><span>${lab(n)}</span><b>${(P[n] * 100).toFixed(0)} %</b></div>`).join("")}</div>
       <div class="pdist">${order.map((n, i) => `<i style="flex:${P[n]};background:${["#963CFF", "#4B5273", "#B77AFF"][order.length === 2 && i === 1 ? 2 : i]}"></i>`).join("")}</div>
       <div class="evrows">${order.map(n => { let b = null; Object.entries(A.g.books).forEach(([k, bk]) => { if (VALUE.SHARP[k] || A.refKeys.has(k)) return; const o = bk.outs[n]; if (o && (!b || o.eff > b.eff)) b = { ...o, t: bk.title }; }); if (!b) return ""; const e = A.fair[n] * b.eff - 1;
-        return `<div><span>${esc(lab(n))}</span><b>${b.raw.toFixed(2)}</b><em class="${e > 0 ? "p" : "n"}">${e > 0 ? "+" : ""}${(e * 100).toFixed(1)} %</em></div>`; }).join("")}</div>
+        return `<div class="${e > 0 ? "v" : ""}"><span>${esc(lab(n))}${e > 0 ? ' <i class="vt">arvoveto</i>' : ""}${n === top ? ' <i class="pt">todennäköisin</i>' : ""}</span><b>${b.raw.toFixed(2)}</b><em class="${e > 0 ? "p" : "n"}">${e > 0 ? "+" : ""}${(e * 100).toFixed(1)} %</em></div>`; }).join("")}</div>
+      <p class="hint" style="margin:8px 0 0">Todennäköisin lopputulos ei aina ole paras veto: arvoveto on se, jonka kerroin on reilua hintaa parempi.</p>
 </div>
       ${(() => { const m = matchModel(ev), ts = teamStats(ev); let h = "";
         if (m && m.lh != null || ts) h += `<div class="panel"><div class="ph"><span>Tilastot</span><em>${esc(ts ? ts.src : m.src)}</em></div>
