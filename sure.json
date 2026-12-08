@@ -1,1 +1,95 @@
-{"days":{}}
+{
+ "days": {
+  "2026-12-08": {
+   "locked": 1796742968,
+   "picks": [
+    {
+     "event": "Daniel Siniakov – Oskari Paldanius",
+     "home": "Daniel Siniakov",
+     "away": "Oskari Paldanius",
+     "start": "2026-12-09T11:10:00Z",
+     "league": "Trnava",
+     "sport": "kambi_tennis",
+     "market": "h2h",
+     "pick": "Daniel Siniakov",
+     "odds": 2.04,
+     "book": "Unibet",
+     "p": 0.525,
+     "ev": 0.071,
+     "ref": "Polymarket",
+     "score": 0.5918,
+     "result": null
+    },
+    {
+     "event": "Maidenhead United – Truro City",
+     "home": "Maidenhead United",
+     "away": "Truro City",
+     "start": "2026-12-08T19:45:00Z",
+     "league": "National League South",
+     "sport": "kambi_football",
+     "market": "h2h",
+     "pick": "Truro City",
+     "odds": 1.8,
+     "book": "Unibet",
+     "p": 0.5558,
+     "ev": 0.0004,
+     "ref": "Smarkets",
+     "score": 0.5661,
+     "result": null
+    },
+    {
+     "event": "Monmouth Hawks – La Salle Explorers",
+     "home": "Monmouth Hawks",
+     "away": "La Salle Explorers",
+     "start": "2026-12-09T00:00:00Z",
+     "league": "NCAAB",
+     "sport": "kambi_basketball",
+     "market": "h2h",
+     "pick": "La Salle Explorers",
+     "odds": 1.9,
+     "book": "Unibet",
+     "p": 0.525,
+     "ev": -0.0025,
+     "ref": "Polymarket + Kalshi",
+     "score": 0.533,
+     "result": null
+    },
+    {
+     "event": "Napoli – Club Brugge",
+     "home": "Napoli",
+     "away": "Club Brugge",
+     "start": "2026-12-08T20:00:00Z",
+     "league": "Champions League",
+     "sport": "kambi_football",
+     "market": "h2h",
+     "pick": "Napoli",
+     "odds": 1.88,
+     "book": "Unibet",
+     "p": 0.5244,
+     "ev": -0.0142,
+     "ref": "Smarkets + Polymarket + Kalshi",
+     "score": 0.523,
+     "result": null
+    },
+    {
+     "event": "Spennymoor Town – Morecambe",
+     "home": "Spennymoor Town",
+     "away": "Morecambe",
+     "start": "2026-12-08T19:45:00Z",
+     "league": "National League North",
+     "sport": "kambi_football",
+     "market": "h2h",
+     "pick": "Morecambe",
+     "odds": 1.98,
+     "book": "Unibet",
+     "p": 0.4975,
+     "ev": -0.0149,
+     "ref": "Smarkets",
+     "score": 0.4957,
+     "result": null
+    }
+   ]
+  }
+ },
+ "updated": 1796742968
+}
