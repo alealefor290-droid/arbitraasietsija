@@ -9,4 +9,6 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -s --max-time 60 "https://arbitraasietsija.vercel.app${{ inputs.url }}" | head -c 600000
+      - run: |
+          curl -sS --compressed --max-time 90 -o out.txt -w 'HTTP %{http_code} %{size_download}\n' "https://arbitraasietsija.vercel.app${{ inputs.url }}" || true
+          head -c 600000 out.txt; echo
