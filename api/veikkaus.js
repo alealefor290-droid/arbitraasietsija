@@ -102,7 +102,7 @@ module.exports = async (req, res) => {
   if (q.probe) return res.status(200).json({ ids });
   if (q.probe4) {
     const id = String(q.probe4).replace(/\D/g, '');
-    const vars0 = 1; const vars = String(q.vars || '').split('~').filter(Boolean).map(x => x.replace(':', '=')); if (!vars.length) vars.push('', 'marketGroupCodes=BLDR_FAST_TRACK', 'marketGroupCode=BLDR_FAST_TRACK', 'groupCodes=BLDR_FAST_TRACK', 'marketGroupCodesIncluded=BLDR_FAST_TRACK', 'includeMarketGroupCodes=BLDR_FAST_TRACK', 'boostedOnly=true', 'onlyBoosted=true', 'hasBoostedOutcome=true', 'marketTypes=BLDR_FAST_TRACK', 'marketSortsIncluded=BLDR_FAST_TRACK', 'priceTypes=LP_BOOST', 'tags=BOOSTED');
+    const vars0 = 1; const vars = String(q.w || q.vars || '').split('~').filter(Boolean).map(x => x.replace(':', '=')); if (!vars.length) vars.push('', 'marketGroupCodes=BLDR_FAST_TRACK', 'marketGroupCode=BLDR_FAST_TRACK', 'groupCodes=BLDR_FAST_TRACK', 'marketGroupCodesIncluded=BLDR_FAST_TRACK', 'includeMarketGroupCodes=BLDR_FAST_TRACK', 'boostedOnly=true', 'onlyBoosted=true', 'hasBoostedOutcome=true', 'marketTypes=BLDR_FAST_TRACK', 'marketSortsIncluded=BLDR_FAST_TRACK', 'priceTypes=LP_BOOST', 'tags=BOOSTED');
     const out = await Promise.all(vars.map(async v => { try {
       const d = await getJson(`${BASE}/event-list?eventIds=${id}&eventSortsIncluded=MTCH&includeChildMarkets=true&${v}&${Q}`, 15000);
       const ms = ((d.data && d.data.events) || []).flatMap(e => e.markets || []);
