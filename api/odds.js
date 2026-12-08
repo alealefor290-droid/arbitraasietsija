@@ -78,7 +78,14 @@ module.exports = async (req, res) => {
     const urls = (q.urls || '').split('|').filter(Boolean).map(u => `${BASE}/${op}/${u}${u.includes('?') ? '&' : '?'}${P}`);
     const out = await Promise.all(urls.map(async u => {
       try {
-        const txt = JSON.stringify(await getJson(u));
+        const raw = await getJson(u); const txt = JSON.stringify(raw);
+        const T = new Set(), OK2 = new Set(), BT = new Set(), ET = new Set(), TOP = Object.keys(raw || {});
+        const walk = (x) => { if (Array.isArray(x)) return x.forEach(walk); if (x && typeof x === 'object') {
+          if (x.betOfferType) { BT.add(x.betOfferType.englishName || x.betOfferType.name); (x.tags || []).forEach(t => T.add(t)); (x.outcomes || []).forEach(o => Object.keys(o).forEach(k => OK2.add(k))); }
+          if (x.start && x.tags) x.tags.forEach(t => ET.add(t));
+          Object.values(x).forEach(walk); } };
+        walk(raw);
+        if (q.short) return { u: u.split('v2018/')[1].split('?')[0], len: txt.length, top: TOP, offerTags: [...T], eventTags: [...ET], betOfferTypes: [...BT], outcomeKeys: [...OK2] };
         const hits = []; const re = /boost|enhanc|super|promo/gi; let m;
         while ((m = re.exec(txt)) && hits.length < 6) hits.push(txt.slice(Math.max(0, m.index - 220), m.index + 220));
         return { u: u.split('v2018/')[1].split('?')[0], len: txt.length, hits, head: hits.length ? undefined : txt.slice(0, 300) };
