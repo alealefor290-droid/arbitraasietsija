@@ -1,7 +1,7 @@
 // Arbitraasietsijän service worker: sovelluksen runko välimuistiin, jotta se aukeaa nopeasti ja ilman verkkoa.
 // Kertoimet (The Odds API) haetaan aina verkosta eikä niitä koskaan välimuisteta.
-const CACHE = 'arbit-v3';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE = 'arbit-v4';
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/vendor/rubik/rubik.css', '/vendor/rubik/rubik-latin-400-normal.woff2', '/vendor/rubik/rubik-latin-500-normal.woff2', '/vendor/rubik/rubik-latin-600-normal.woff2', '/vendor/rubik/rubik-latin-700-normal.woff2', '/vendor/rubik/rubik-latin-800-normal.woff2'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -10,7 +10,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
-  if (u.origin !== location.origin) return;
+  if (u.origin !== location.origin || u.pathname.startsWith('/api/')) return;  // data aina verkosta
   e.respondWith(
     fetch(e.request)
       .then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; })

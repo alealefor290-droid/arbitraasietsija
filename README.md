@@ -47,6 +47,9 @@ Sarjat, markkinat ja vedonvälittäjät muutetaan tiedostossa `python/config.ci.
 
 ### 4. Meemikolikkovahti (Solana)
 
+Sovelluksen **Meemit**-sivu näyttää ehdot täyttävät tokenit livenä (päivitys 30 s välein, kun sivu on auki). Ehtoja voi säätää sivun alalaidasta.
+
+
 `meme/meme_watch.py` seuraa DexScreeneristä uusia Solana-tokeneita 30 minuutin välein ja ilmoittaa samaan sovellukseen, kun token täyttää kaikki ehdot: likviditeetti ja volyymi, huijaustarkistus (RugCheck: riskipisteet, ei vakavia riskejä, LP lukittu), X- tai Telegram-tili ja nopea kasvu. Ilmoitusta napauttamalla aukeaa tokenin DexScreener-sivu.
 
 Ehdot muutetaan tiedostossa `meme/config.json`. Yksittäisen tokenin voi tarkistaa: `python3 meme/meme_watch.py --check <MINT>`.
@@ -57,7 +60,9 @@ Ei sijoitusneuvo: valtaosa uusista meemikolikoista menettää arvonsa, eivätkä
 
 | Tiedosto | Sisältö |
 | --- | --- |
-| `index.html` | Koko sovellus: käyttöliittymä ja laskenta (`<script id="core">`) |
+| `index.html` | Koko sovellus: Vedot, Meemit, Historia, Asetukset. Arbitraasilaskenta `<script id="core">` |
+| `api/meme.js` | Vercel-palvelinfunktio: hakee meemikolikot DexScreeneristä ja RugCheckistä sovellukselle (ei avaimia) |
+| `vendor/rubik/` | Fontti (sama kuin Timburissa) |
 | `sw.js` | Service worker: sovelluksen runko välimuistiin, kertoimet aina verkosta |
 | `manifest.webmanifest`, `icons/` | Kotinäytölle asennus |
 | `vercel.json` | Vercelin otsakkeet |
