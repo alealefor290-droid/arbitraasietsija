@@ -426,6 +426,33 @@ def send_github_issue(a):
         return False
 
 
+
+# ================================================================ Selkeät ilmoitustekstit
+
+def _when(ts):
+    """'tänään 21.00' / 'huomenna 19.30' / 'to 18.00' Helsingin ajassa."""
+    try:
+        from zoneinfo import ZoneInfo
+        if isinstance(ts, (int, float)):
+            d = datetime.fromtimestamp(ts if ts < 1e12 else ts / 1000, ZoneInfo("Europe/Helsinki"))
+        else:
+            d = datetime.fromisoformat(str(ts).replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Helsinki"))
+        today = datetime.now(ZoneInfo("Europe/Helsinki")).date()
+        dd = (d.date() - today).days
+        day = "tänään" if dd == 0 else "huomenna" if dd == 1 else ["ma", "ti", "ke", "to", "pe", "la", "su"][d.weekday()]
+        return f"{day} {d.hour}.{d.minute:02d}"
+    except Exception:
+        return ""
+
+
+def _book(t):
+    return (t or "").split(",")[0].strip()
+
+
+def _lines(*parts):
+    return "\n".join(x for x in parts if x)
+
+
 # ================================================================ Web Push sovellukseen
 
 def send_push(a):
@@ -442,9 +469,10 @@ def send_push(a):
         return False
     payload = a.get("payload")
     if not payload:
-        legs = ", ".join(f"{n} {v[1]:.2f} @ {v[3]}" for n, v in a["outcomes"].items())
-        payload = {"title": f"{'⚠️ ' if a['suspicious'] else ''}+{a['worst_pct']:.2f} % · {a['event']}",
-                   "body": f"{a['market']} · {legs}", "tag": a["key"][:120], "url": "/"}
+        legs = " + ".join(f"{n} {v[1]:.2f} ({_book(v[3])})" for n, v in a["outcomes"].items())
+        payload = {"title": f"{'⚠️ Tarkista: ' if a['suspicious'] else ''}⚖️ Varma voitto +{a['worst_pct']:.1f} %",
+                   "body": _lines(f"{a['event']} · {_when(a.get('start'))}", f"Pelaa kaikki: {legs}"),
+                   "tag": a["key"][:120], "url": "/"}
     title = payload.get("title", "")
     kind = a.get("kind") or ("value" if title.startswith("💎") else "move" if title.startswith("📈") else "boost" if title.startswith("🚀")
                              else "props" if title[:1] in ("🎯", "⚖") else "test" if a.get("test") else "arb")
@@ -518,9 +546,11 @@ def run_once(cfg, db, demo_file=None):
     print(f"  Liikehälytykset: {len(moves)}")
     for mv in moves[: cfg.get("move_notify_max", 4)]:
         print(f"    📈 {mv['event']} | {mv['outcome']} {mv['p0'] * 100:.0f} % → {mv['p'] * 100:.0f} % | {mv['title']} yhä {mv['raw']:.2f} (+{mv['ev'] * 100:.1f} % EV)")
-        send_push({"outcomes": {}, "payload": {
-            "title": f"📈 {mv['outcome']} {mv['p0'] * 100:.0f} → {mv['p'] * 100:.0f} % · {mv['title']} yhä {mv['raw']:.2f}",
-            "body": f"{mv['event']} · +{mv['ev'] * 100:.1f} % EV · viite {mv['ref']}", "tag": mv["key"][:120], "url": "/#arvo"}, "lg": mv.get("sport", "")})
+        send_push({"outcomes": {}, "kind": "move", "ev": mv["ev"], "payload": {
+            "title": f"📈 Kerroin jäljessä: {mv['outcome']} {mv['raw']:.2f}",
+            "body": _lines(f"{mv['event']} · {_when(mv.get('start'))}",
+                           f"Voiton todennäköisyys noussut {mv['p0'] * 100:.0f} → {mv['p'] * 100:.0f} %, {_book(mv['title'])} ei ole vielä muuttanut kerrointa (arvo +{mv['ev'] * 100:.0f} %)"),
+            "tag": mv["key"][:120], "url": "/#arvo"}, "lg": mv.get("sport", "")})
     valmod.mark_moves_sent(db, moves[: cfg.get("move_notify_max", 4)], now)
 
     # Veikkauksen buustit: ilmoitus uusista (voittajavedoille odotettu tuotto oikeaa hintaa vasten)
@@ -551,9 +581,11 @@ def run_once(cfg, db, demo_file=None):
         for bo, evv in fresh[: cfg.get("boost_notify_max", 3)]:
             tail = f"+{evv * 100:.1f} % EV" if evv is not None else f"buusti +{bo['boostPct']:.0f} %"
             print(f"    🚀 {bo['event']} | {bo['outcome']} {bo['base']:.2f} → {bo['boosted']:.2f} ({tail})")
-            send_push({"outcomes": {}, "payload": {
-                "title": f"🚀 Buusti {bo['base']:.2f} → {bo['boosted']:.2f} · {tail}",
-                "body": f"{bo['outcome']} · {bo['event']} ({bo['league']})", "tag": "boost-" + bo["id"], "url": "/#arvo"}, "lg": bo.get("league", "")})
+            send_push({"outcomes": {}, "kind": "boost", "ev": evv, "payload": {
+                "title": f"🚀 Veikkauksen buusti: {bo['outcome']} {bo['boosted']:.2f}",
+                "body": _lines(f"{bo['event']} · {_when(bo.get('start'))}",
+                               f"Normaalisti {bo['base']:.2f}" + (f" · arvo +{evv * 100:.0f} %" if evv is not None else "")),
+                "tag": "boost-" + bo["id"], "url": "/#arvo"}, "lg": bo.get("league", "")})
             db.execute("INSERT OR REPLACE INTO boosts_sent VALUES (?,?)", (bo["id"], now))
         db.execute("DELETE FROM boosts_sent WHERE t < ?", (now - 7 * 86400,))
         db.commit()
@@ -575,11 +607,13 @@ def run_once(cfg, db, demo_file=None):
         print(f"  Erikoisvedot: {len(picks)} kohdetta, ilmoitettavia {len(good)}, uusia {len(fresh)}" + (f" – virheet: {'; '.join(perr[:3])}" if perr else ""))
         for k, p in fresh[: cfg.get("props_notify_max", 3)]:
             if p["kind"] == "arb":
-                title = f"⚖️ Arbitraasi +{p['pct']:.2f} % · {p['event']}"
-                body = " + ".join(f"{l['outcome']} {l['odds']:.2f} @ {l['title']}" for l in p["legs"])
+                title = f"⚖️ Varma voitto +{p['pct']:.1f} %"
+                body = _lines(f"{p['event']} · {_when(p.get('start'))}",
+                              "Pelaa kaikki: " + " + ".join(f"{l['outcome']} {l['odds']:.2f} ({_book(l['title'])})" for l in p["legs"]))
             else:
-                title = f"🎯 +{p['ev'] * 100:.1f} % EV · {p['outcome']} {p['odds']:.2f}"
-                body = f"{p['market']} · {p['event']} @ {p['title']} (oikea {p['fair']:.2f}, {' + '.join(p.get('refs') or [])})"
+                title = f"🎯 Arvoveto: {p['outcome']} {p['odds']:.2f}"
+                body = _lines(f"{p['event']} · {_when(p.get('start'))}",
+                              f"{_book(p['title'])} · reilu kerroin {p['fair']:.2f} → arvo +{p['ev'] * 100:.0f} %")
             print(f"    {title} | {body}")
             send_push({"outcomes": {}, "kind": "props", "lg": p.get("league", ""), "ev": p.get("ev"), "payload": {"title": title, "body": body, "tag": "prop-" + str(abs(hash(k)) % 10**9), "url": "/#arvo"}})
             db.execute("INSERT OR REPLACE INTO props_sent VALUES (?,?)", (k, now))
@@ -597,8 +631,9 @@ def run_once(cfg, db, demo_file=None):
     for v in new_vals[: cfg.get("value_notify_max", 5)]:
         send_telegram(cfg, valmod.value_text(v))
         send_push({"outcomes": {}, "payload": {
-            "title": f"💎 +{v['ev'] * 100:.1f} % · {v['outcome']} @ {v['title']} {v['raw']:.2f}",
-            "body": f"{v['event']} · {v['market']} · oikea {v['fair']:.2f} · {v['ref']}",
+            "title": f"💎 Arvoveto: {v['outcome']} {v['raw']:.2f}",
+            "body": _lines(f"{v['event']} · {_when(v.get('start'))}",
+                           f"{_book(v['title'])} · reilu kerroin {v['fair']:.2f} → arvo +{v['ev'] * 100:.0f} %"),
             "tag": v["key"][:120], "url": "/#arvo"}, "kind": "value", "ev": v["ev"], "lg": v.get("sport", "")})
     new_keys = {a["key"] for a in new}
     stamp = datetime.now().strftime("%H:%M:%S")

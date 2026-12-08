@@ -210,10 +210,9 @@ def notify(pair, rep, dry):
     soc = socials_of(pair)
     age_min = (time.time() * 1000 - (pair.get("pairCreatedAt") or 0)) / 60000
     age = f"{age_min:.0f} min" if age_min < 120 else f"{age_min / 60:.1f} h"
-    title = f"🐸 ${bt.get('symbol', '?')} +{ch:.0f} % 1h · likv. {fmt_usd(liq)}"
-    body = (f"{bt.get('name', '')} · ikä {age}" + (f" · mcap {fmt_usd(mc)}" if mc else "") +
-            f"\nOstot/myynnit 1h {tx.get('buys', 0)}/{tx.get('sells', 0)} · RugCheck {rep.get('score_normalised')}/100"
-            f" · LP {rep.get('lpLockedPct', 0):.0f} %\n" + " · ".join(n for k, n in (("x", "X"), ("telegram", "Telegram"), ("web", "Web")) if soc.get(k)))
+    title = f"🐸 Meemikolikko ${bt.get('symbol', '?')} nousi +{ch:.0f} % tunnissa"
+    body = (f"{bt.get('name', '')} · {age} vanha · rahaa poolissa {fmt_usd(liq)}"
+            f"\nRiskipisteet {rep.get('score_normalised')}/100 (pienempi parempi)")
     print(f"\n{title}\n{body}\n{pair.get('url')}")
     if dry:
         return True
