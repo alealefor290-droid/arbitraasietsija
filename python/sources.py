@@ -229,3 +229,12 @@ def fetch_boosts(app_url=APP_URL):
         return d.get("boosts") or [], d.get("errors") or []
     except Exception as e:
         return [], [f"buustit: {e}"]
+
+
+def fetch_smarkets(app_url=APP_URL):
+    """Smarkets-pörssin kertoimet sovelluksen palvelinfunktion kautta."""
+    try:
+        d = _get(f"{app_url}/api/smarkets", timeout=60)
+        return d.get("events") or [], d.get("errors") or []
+    except Exception as e:
+        return [], [f"smarkets: {e}"]

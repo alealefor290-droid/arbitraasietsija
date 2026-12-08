@@ -497,6 +497,12 @@ def run_once(cfg, db, demo_file=None):
               + (f", The Odds API -otteluista {with_k}/{n_base} sai Kambi-kertoimet" if n_base else "")
               + (f" – virheet: {'; '.join(kerr)}" if kerr else ""))
 
+    if cfg.get("smarkets", True) and not demo_file:
+        import sources
+        sev, serr = sources.fetch_smarkets()
+        events, sm = sources.merge(events, sev)
+        print(f"  Smarkets: {len(sev)} ottelua, {sm} yhdistetty" + (f" – virheet: {'; '.join(serr[:3])}" if serr else ""))
+
     if cfg.get("prediction_markets") and not demo_file:
         import sources
         pev, perr = sources.fetch_markets()
