@@ -540,6 +540,10 @@ var VALUE = (function(){
           cands.sort(function(a, b){ return b.ev - a.ev; });
           var pick = cands.filter(function(c){ return !allow || allow.has(c.key); })[0];
           if (!pick || pick.ev < o.minEv || pick.raw > o.maxOdds || pick.raw < o.minOdds) return;
+          // Suoja: jos kerroin on reilusti "oikean" yläpuolella mutta muut vedonvälittäjät ovat samaa mieltä
+          // kerroimesta, vika on viitteessä (esim. väärä ottelu yhdistetty), ei kertoimessa.
+          var others = cands.filter(function(c){ return c.key !== pick.key; });
+          if (pick.ev > 0.25 && others.length && Math.abs(pick.raw / median(others.map(function(c){ return c.raw; })) - 1) < 0.05) return;
           var kelly = Math.max(0, (p * pick.eff - 1) / (pick.eff - 1)) * o.kellyFrac;
           var stake = Math.min(kelly, o.maxStakePct) * o.bank;
           res.push({

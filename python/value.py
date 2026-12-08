@@ -103,6 +103,10 @@ def find_values(events, cfg, now):
                 evv, k, title, raw, eff = pick
                 if evv < min_ev or raw > cfg.get("value_max_odds", 10) or raw < cfg.get("value_min_odds", 1.2):
                     continue
+                # Suoja: muut vedonvälittäjät samaa mieltä kertoimesta mutta viite kaukana -> vika viitteessä
+                rest = [c[3] for c in cands if c[1] != k]
+                if evv > 0.25 and rest and abs(raw / _median(rest) - 1) < 0.05:
+                    continue
                 kelly = max(0.0, (p * eff - 1) / (eff - 1)) * cfg.get("value_kelly_fraction", 0.25)
                 stake = min(kelly, cfg.get("value_max_stake_pct", 0.05)) * cfg["bankroll"]
                 if cfg.get("round_to"):
