@@ -37,11 +37,12 @@ let treeCache = null;
 async function leagueIds() {
   if (treeCache && Date.now() - treeCache.t < 6 * 3600e3) return treeCache.ids;
   const tree = await getJson(`${BASE}/drilldown-tree?parent=2&${Q}`, 25000);
-  const ids = {};
+  const ids = {}, sports = [];
   const walk = (nodes, sport) => {
     for (const n of nodes || []) {
       const nm = String(n.name || '').trim();
       const sp = n.levelNumber === 2 ? nm : sport;
+      if (n.levelNumber === 2) sports.push({ tag: n.id, name: nm });
       if (n.levelNumber >= 3 && sp && !/naiset|women|u\d{2}|nuoriso|youth/i.test(nm)) {
         for (const [id, L] of Object.entries(LEAGUES)) if (!ids[id] && L.sport.test(sp) && L.name.test(nm)) ids[id] = { tag: n.id, name: nm };
       }
@@ -49,7 +50,7 @@ async function leagueIds() {
     }
   };
   walk((tree.data && tree.data.drilldownNodes) || [], null);
-  treeCache = { t: Date.now(), ids };
+  treeCache = { t: Date.now(), ids, sports };
   return ids;
 }
 
@@ -99,6 +100,18 @@ module.exports = async (req, res) => {
   let ids;
   try { ids = await leagueIds(); } catch (e) { return res.status(200).json({ events: [], count: 0, errors: ['sarjapuu: ' + e.message] }); }
   if (q.probe) return res.status(200).json({ ids });
+  if (q.probe2) {
+    const sp = treeCache.sports;
+    const from = new Date(now).toISOString(), to = new Date(now + 48 * 3600e3).toISOString();
+    const u = `${BASE}/event-list?drilldownTagIds=${sp.map(x => x.tag).join(',')}&eventSortsIncluded=MTCH&maxEventsPerDrilldownTagId=300&orderEventsBy=startTime&excludeExpiredMarkets=true&excludeEventsWithNoMarkets=true&excludeResultedEvents=true&startTimeFrom=${from}&startTimeTo=${to}${q.combi ? '&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=' + q.combi : ''}${q.extra || ''}&${Q}`;
+    try {
+      const d = await getJson(u, 25000); const evs = (d.data && d.data.events) || [];
+      const txt = JSON.stringify(evs); const hits = []; const re = /oost/gi; let m;
+      while ((m = re.exec(txt)) && hits.length < 5) hits.push(txt.slice(Math.max(0, m.index - 150), m.index + 150));
+      const nb = (txt.match(/"hasBoostedOutcome":true/g) || []).length;
+      return res.status(200).json({ sports: sp, events: evs.length, keys: evs[0] && Object.keys(evs[0]), boostedTrue: nb, hits, bytes: txt.length });
+    } catch (e) { return res.status(200).json({ error: e.message, sports: sp }); }
+  }
   if (q.boosts) {   // Buustit: kertoimet, joilla on sekä buustattu (LP) että alkuperäinen (LP_BASE) hinta
     const tags = Object.keys(LEAGUES).filter(x => ids[x]);
     const t2l = {}; tags.forEach(x => { t2l[ids[x].tag] = LEAGUES[x].label; });
