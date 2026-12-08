@@ -1,6 +1,6 @@
 // Arbitraasietsijän service worker: sovelluksen runko välimuistiin, jotta se aukeaa nopeasti ja ilman verkkoa.
 // Kertoimet (The Odds API) haetaan aina verkosta eikä niitä koskaan välimuisteta.
-const CACHE = 'arbit-v47';
+const CACHE = 'arbit-v48';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/lib/oddsmerge.js', '/icons/icon-192-v3.png', '/icons/icon-512-v3.png', '/icons/apple-touch-icon-v3.png', '/vendor/fonts/dmsans.woff', '/vendor/fonts/anton.woff', '/vendor/fonts/anonymouspro-bold.woff'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -24,16 +24,19 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (er) { d = { title: 'Arbitraasietsijä', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Arbitraasietsijä', {
     body: d.body || '', icon: '/icons/icon-192-v3.png', badge: '/icons/icon-192-v3.png',
-    tag: d.tag, renotify: !!d.tag, data: { url: d.url || '/' }
+    tag: d.tag, renotify: !!d.tag, data: { url: d.url || '/', open: d.open || null }
   }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '/';
+  const data = e.notification.data || {}, url = data.url || '/';
   // Ulkoinen linkki (esim. meemikolikon DexScreener-sivu) avataan suoraan
   if (/^https?:/.test(url) && new URL(url).origin !== location.origin) { e.waitUntil(self.clients.openWindow(url)); return; }
+  // Sovellus auki -> siirrytään oikeaan näkymään ja avataan kohde; muuten avataan uusi ikkuna samaan paikkaan
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
-    for (const w of ws) if ('focus' in w) return w.focus();
-    return self.clients.openWindow(url);
+    const w = ws.find(x => 'focus' in x);
+    if (w) { w.postMessage({ nav: url, open: data.open }); return w.focus(); }
+    const [path, hash] = url.split('#');
+    return self.clients.openWindow(path + (data.open ? '?open=' + encodeURIComponent(JSON.stringify(data.open)) : '') + (hash ? '#' + hash : ''));
   }));
 });

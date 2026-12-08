@@ -472,7 +472,7 @@ def send_push(a):
         legs = " + ".join(f"{n} {v[1]:.2f} ({_book(v[3])})" for n, v in a["outcomes"].items())
         payload = {"title": f"{'⚠️ Tarkista: ' if a['suspicious'] else ''}⚖️ Varma voitto +{a['worst_pct']:.1f} %",
                    "body": _lines(f"{a['event']} · {_when(a.get('start'))}", f"Pelaa kaikki: {legs}"),
-                   "tag": a["key"][:120], "url": "/"}
+                   "tag": a["key"][:120], "url": "/#koti", "open": {"e": a["event"]}}
     title = payload.get("title", "")
     kind = a.get("kind") or ("value" if title.startswith("💎") else "move" if title.startswith("📈") else "boost" if title.startswith("🚀")
                              else "props" if title[:1] in ("🎯", "⚖") else "test" if a.get("test") else "arb")
@@ -553,7 +553,7 @@ def run_once(cfg, db, demo_file=None):
             "title": f"📈 Kerroin jäljessä: {mv['outcome']} {mv['raw']:.2f}",
             "body": _lines(f"{mv['event']} · {_when(mv.get('start'))}",
                            f"Voiton todennäköisyys noussut {mv['p0'] * 100:.0f} → {mv['p'] * 100:.0f} %, {_book(mv['title'])} ei ole vielä muuttanut kerrointa (arvo +{mv['ev'] * 100:.0f} %)"),
-            "tag": mv["key"][:120], "url": "/#arvo"}, "lg": mv.get("sport", "")})
+            "tag": mv["key"][:120], "url": "/#koti", "open": {"e": mv["event"], "o": mv["outcome"]}}, "lg": mv.get("sport", "")})
     valmod.mark_moves_sent(db, moves[: cfg.get("move_notify_max", 4)], now)
 
     # Veikkauksen buustit: ilmoitus uusista (voittajavedoille odotettu tuotto oikeaa hintaa vasten)
@@ -588,7 +588,7 @@ def run_once(cfg, db, demo_file=None):
                 "title": f"🚀 Veikkauksen buusti: {bo['outcome']} {bo['boosted']:.2f}",
                 "body": _lines(f"{bo['event']} · {_when(bo.get('start'))}",
                                f"Normaalisti {bo['base']:.2f}" + (f" · arvo +{evv * 100:.0f} %" if evv is not None else "")),
-                "tag": "boost-" + bo["id"], "url": "/#arvo"}, "lg": bo.get("league", "")})
+                "tag": "boost-" + bo["id"], "url": "/#koti", "open": {"e": bo["event"], "o": bo["outcome"]}}, "lg": bo.get("league", "")})
             db.execute("INSERT OR REPLACE INTO boosts_sent VALUES (?,?)", (bo["id"], now))
         db.execute("DELETE FROM boosts_sent WHERE t < ?", (now - 7 * 86400,))
         db.commit()
@@ -618,7 +618,7 @@ def run_once(cfg, db, demo_file=None):
                 body = _lines(f"{p['event']} · {_when(p.get('start'))}",
                               f"{_book(p['title'])} · reilu kerroin {p['fair']:.2f} → arvo +{p['ev'] * 100:.0f} %")
             print(f"    {title} | {body}")
-            send_push({"outcomes": {}, "kind": "props", "lg": p.get("league", ""), "ev": p.get("ev"), "payload": {"title": title, "body": body, "tag": "prop-" + str(abs(hash(k)) % 10**9), "url": "/#arvo"}})
+            send_push({"outcomes": {}, "kind": "props", "lg": p.get("league", ""), "ev": p.get("ev"), "payload": {"title": title, "body": body, "tag": "prop-" + str(abs(hash(k)) % 10**9), "url": "/#koti", "open": {"e": p["event"], "o": p.get("outcome", "")}}})
             db.execute("INSERT OR REPLACE INTO props_sent VALUES (?,?)", (k, now))
         db.execute("DELETE FROM props_sent WHERE t < ?", (now - 4 * 86400,))
         db.commit()
@@ -637,7 +637,7 @@ def run_once(cfg, db, demo_file=None):
             "title": f"💎 Arvoveto: {v['outcome']} {v['raw']:.2f}",
             "body": _lines(f"{v['event']} · {_when(v.get('start'))}",
                            f"{_book(v['title'])} · reilu kerroin {v['fair']:.2f} → arvo +{v['ev'] * 100:.0f} %"),
-            "tag": v["key"][:120], "url": "/#arvo"}, "kind": "value", "ev": v["ev"], "lg": v.get("sport", "")})
+            "tag": v["key"][:120], "url": "/#koti", "open": {"e": v["event"], "o": v["outcome"]}}, "kind": "value", "ev": v["ev"], "lg": v.get("sport", "")})
     new_keys = {a["key"] for a in new}
     stamp = datetime.now().strftime("%H:%M:%S")
     print(f"\n[{stamp}] {len(events)} ottelua, {len(arbs)} arbitraasia "

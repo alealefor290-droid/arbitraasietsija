@@ -211,9 +211,10 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   <div class="qtiles" id="hQuick"></div>
   <h3>Markkinakatsaus</h3>
   <div id="hMarket"></div>
-  <h3>Parhaat nyt</h3>
+  <h3>Kaikki vedot <span class="hint" style="font-weight:400;text-transform:none;letter-spacing:0">· paras ensin · napauta nähdäksesi miksi</span></h3>
   <div class="hl" id="hTop"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
-  <h3 id="hPropsH" hidden>Muut vedot</h3>
+  <button class="btn ghost" id="hMore" hidden style="width:100%;margin:-4px 0 14px">Näytä lisää</button>
+  <h3 id="hPropsH" hidden></h3>
   <div class="hl" id="hProps" hidden></div>
   <h3 id="hMemeH" hidden>Meemit nyt</h3>
   <div class="hl" id="hMeme" hidden></div>
@@ -1238,7 +1239,7 @@ async function run(demo, wide, opts){
       cfg.smarkets !== false ? fetch("/api/smarkets", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null),
       cfg.smarkets !== false ? fetch("/api/matchbook", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)
     ]);
-    if (cfg.veikkaus !== false) fetch("/api/veikkaus?boosts=1").then(r => r.ok ? r.json() : null).then(d => { if (d){ boostData = d; renderTips(); } }).catch(() => {});
+    if (cfg.veikkaus !== false) fetch("/api/veikkaus?boosts=1").then(r => r.ok ? r.json() : null).then(d => { if (d){ boostData = d; renderTips(); renderAllBets(); } }).catch(() => {});
     oa.forEach((r, i) => r.status === "fulfilled" ? events.push(...r.value) : (wide && /404|UNKNOWN_SPORT|not found/i.test(r.reason.message) ? 0 : errs.push(sports[i] + ": " + r.reason.message)));
     if (vk && vk.events){ events = OddsMerge.merge(events, vk.events); vCount = vk.count; if (vk.errors && vk.errors.length) errs.push("Veikkaus: " + vk.errors.join(", ")); }
     if (kb && kb.error) errs.push("Kambi: " + kb.error);
@@ -1513,7 +1514,7 @@ function renderBoosts(){
   const list = (boostData.boosts || []).filter(b => inDay(b.start)).map(b => ({ ...b, e: boostEval(b) }))
     .sort((x, y) => ((y.e ? y.e.ev : -1) - (x.e ? x.e.ev : -1)) || (y.boostPct - x.boostPct));
   $("#nTBst").textContent = list.length || ""; boostShown = list.slice(0, 60);
-  el.innerHTML = list.length ? list.slice(0, 60).map((b, i) => `<article class="mt" style="cursor:default"><div class="hd"><span>${esc(b.league)} · ${esc(fmtTime(b.start))}</span><span class="tag ${b.e ? (b.e.ev > 0 ? "ok" : "no") : "y"}">${b.e ? (b.e.ev > 0 ? "+" : "") + (b.e.ev * 100).toFixed(1) + " % EV" : "+" + b.boostPct + " % buusti"}</span></div>
+  el.innerHTML = list.length ? list.slice(0, 60).map((b, i) => `<article class="mt" data-bo="${i}"><div class="hd"><span>${esc(b.league)} · ${esc(fmtTime(b.start))}</span><span class="tag ${b.e ? (b.e.ev > 0 ? "ok" : "no") : "y"}">${b.e ? (b.e.ev > 0 ? "+" : "") + (b.e.ev * 100).toFixed(1) + " % EV" : "+" + b.boostPct + " % buusti"}</span></div>
       <h4>${esc(b.outcome)}</h4>
       <div class="mvrow"><span>${esc(b.event)} · ${esc(b.market)}</span><span class="num" style="white-space:nowrap"><s style="color:var(--mut)">${b.base.toFixed(2)}</s> → <b style="color:var(--brick);font-size:17px">${b.boosted.toFixed(2)}</b></span></div>
       ${b.e ? `<p class="hint" style="margin:4px 0 0">Oikea kerroin ${b.e.fair.toFixed(2)} (${(b.e.p * 100).toFixed(0)} %, ${esc(b.e.ref)})</p>` : `<p class="hint" style="margin:4px 0 0">Yhdistelmälle ei ole oikeaa hintaa. Veikkauksen yhdistelmissä kate on yleensä suuri, joten pieni buusti ei välttämättä riitä plussalle.</p>`}<div class="btns" style="margin-top:8px"><button class="btn sm" data-bk="${i}">Kirjaa veto</button></div></article>`).join("")
@@ -1522,7 +1523,7 @@ function renderBoosts(){
 }
 
 let boostShown = [];
-$("#bsList").addEventListener("click", e => { const t = e.target.closest("[data-bk]"); if (!t) return; const b = boostShown[+t.dataset.bk]; if (!b) return;
+$("#bsList").addEventListener("click", e => { const t = e.target.closest("[data-bk]"); if (!t){ const a = e.target.closest("[data-bo]"); if (a && boostShown[+a.dataset.bo]) openBoost(boostShown[+a.dataset.bo]); return; } const b = boostShown[+t.dataset.bk]; if (!b) return;
   openBetForm({ event: b.event, home: b.home, away: b.away, start: b.start, league: b.league, outcome: b.outcome, book: "Veikkaus (buusti)", odds: b.boosted, fair: b.e ? b.e.fair : null,
     stake: b.e ? null : 0, home: b.e ? b.e.evo.home_team : b.home, away: b.e ? b.e.evo.away_team : b.away, n: b.e ? b.e.name : null, mk: b.e ? b.e.mk : null, kind: "buusti" });
 });
@@ -1729,12 +1730,12 @@ function renderProps(){
       ? p.legs.map(l => `<div class="mvrow"><span>${esc(l.outcome)} · ${esc(l.title)}</span><b class="num">${l.odds.toFixed(2)}</b></div>`).join("") + `<p class="hint" style="margin:4px 0 0">${esc(p.legs[0].market)} – pelaa molemmat, panokset kääntäen kertoimien suhteessa.</p>`
       : `<div class="mvrow"><span>${esc(p.market)}</span><span class="num" style="white-space:nowrap"><b style="color:var(--brick);font-size:17px">${p.odds.toFixed(2)}</b> ${esc(p.title)}</span></div>
          <p class="hint" style="margin:4px 0 0">${p.kind === "value" ? `Oikea kerroin ${p.fair.toFixed(2)} (${esc((p.refs || []).join(" + "))}${p.sharpRef ? ", pörssi" : ", vain toinen vedonvälittäjä – epävarmempi"})` : `Muilla ${esc(p.others.map(o => o.book + " " + o.odds.toFixed(2)).join(", "))}. Pelaajavedoissa oikeaa hintaa ei tiedetä – poikkeama voi olla arvoa tai Veikkauksen oma linja.`}${p.kind === "value" && p.others.length ? ` · Muut: ${esc(p.others.map(o => o.book + " " + o.odds.toFixed(2)).join(", "))}` : ""}</p>${p.model != null ? `<p class="hint" style="margin:3px 0 0">Pelaajamalli: <b>${(p.model * 100).toFixed(0)} %</b> (oikea ${(1 / Math.max(p.model, 0.01)).toFixed(2)}, ${p.modelEv >= 0 ? "+" : ""}${(p.modelEv * 100).toFixed(1)} %) · ${esc(p.modelNote || "")}</p>` : ""}`;
-    return `<article class="mt" style="cursor:default"><div class="hd"><span>${esc(lgL(p.league))} · ${esc(fmtTime(p.start))}</span>${tag}</div>
+    return `<article class="mt" data-po="${i}"><div class="hd"><span>${esc(lgL(p.league))} · ${esc(fmtTime(p.start))}</span>${tag}</div>
       <h4>${esc(p.kind === "arb" ? p.event : p.outcome)}</h4>${p.kind === "arb" ? "" : `<div class="when" style="margin:-2px 0 4px">${esc(p.event)}</div>`}${body}
       ${p.kind === "arb" ? "" : `<div class="btns" style="margin-top:8px"><button class="btn sm" data-pk="${i}">Kirjaa veto</button></div>`}</article>`;
   }).join("") : `<div class="empty"><b>${propsBusy ? "Haetaan erikoisvetoja…" : "Ei kiinnostavia erikoisvetoja" + (cfg.day && cfg.day !== "all" ? " (" + dayLabel() + ")" : "")}</b>${propsBusy ? "Käydään läpi kaikki markkinat valituista sarjoista – kestää noin puoli minuuttia." : "Yli/alle-, tasoitus-, joukkue- ja pelaajavedot tarkistetaan valituista sarjoista."}</div>`;
 }
-$("#prList").addEventListener("click", e => { const t = e.target.closest("[data-pk]"); if (!t) return; const p = propShown[+t.dataset.pk]; if (!p) return;
+$("#prList").addEventListener("click", e => { const t = e.target.closest("[data-pk]"); if (!t){ const a = e.target.closest("[data-po]"); if (a && propShown[+a.dataset.po]) openProp(propShown[+a.dataset.po]); return; } const p = propShown[+t.dataset.pk]; if (!p) return;
   openBetForm({ event: p.event, home: p.home, away: p.away, start: p.start, league: (TIP_LEAGUES.find(x => x.id === p.league) || {}).label, outcome: `${p.outcome} (${p.market})`, book: p.title.split(", ")[0], odds: p.odds, fair: p.fair, kind: "erikois" }); });
 $("#prSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cfg.propKind = b.dataset.k; save(); renderProps(); });
 $("#prRe").addEventListener("click", () => loadProps(true));
@@ -1867,7 +1868,7 @@ function renderQuick(){
 }
 $("#hQuick").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (!b) return; show(b.dataset.go); if (b.dataset.seg) $(`#tipSeg [data-t=${b.dataset.seg}]`).click(); });
 function renderHomeProps(){
-  const el = $("#hProps"); if (!el) return;
+  return renderAllBets(); const el = $("#hProps"); if (!el) return;
   const L = Object.values(propsData).flatMap(d => d.picks || []).filter(p => p.kind !== "diff" && inDay(p.start) && Date.parse(p.start) > Date.now()).sort((a, b) => propRank(b) - propRank(a)).slice(0, 3);
   $("#hPropsH").hidden = el.hidden = !L.length;
   el.innerHTML = L.map(p => p.kind === "arb"
@@ -2483,19 +2484,101 @@ function renderTicker(){
 }
 /* --- etusivu: päivän vinkit + uutisvirta --- */
 let homeEvents = [];
+/* --- kaikki vedot yhdessä listassa (arvovedot, erikoisvedot, buustit, kertoimen liikkeet) --- */
+let allBets = [], allShown = 20;
+function buildAllBets(){
+  const out = [], now = Date.now();
+  valList.filter(v => v.ev >= 0.02 && !v.susp && inTipLeagues(v.lg) && inDay(v.start) && Date.parse(v.start) > now)
+    .forEach(v => out.push({ t: "val", x: v, sc: Math.min(valScore(v), 0.15), event: v.event, pick: v.outcome, sub: `${v.market} · ${v.title.split(", ")[0]}`, odds: v.raw, tag: `+${(v.ev * 100).toFixed(1)} %`, start: v.start }));
+  Object.values(propsData).flatMap(d => d.picks || []).filter(p => p.kind !== "diff" && inDay(p.start) && Date.parse(p.start) > now)
+    .forEach(p => out.push(p.kind === "arb"
+      ? { t: "prop", x: p, sc: 0.05 + p.pct / 100, event: p.event, pick: "Varma voitto (arbitraasi)", sub: p.legs.map(l => `${l.outcome} ${l.odds.toFixed(2)}`).join(" + "), odds: null, tag: `+${p.pct.toFixed(1)} %`, start: p.start }
+      : { t: "prop", x: p, sc: Math.min(p.ev, 0.15) * (p.sharpRef ? 1 : (p.refs || []).some(r => /Pelaajamalli/.test(r)) ? 0.25 : 0.6) * timeF(p.start), event: p.event, pick: p.outcome, sub: `${p.market} · ${p.title.split(", ")[0]}`, odds: p.odds, tag: `+${(p.ev * 100).toFixed(1)} %`, start: p.start }));
+  if (boostData) (boostData.boosts || []).filter(b => inDay(b.start) && Date.parse(b.start) > now).forEach(b => { const e = boostEval(b); if (e && e.ev > 0) out.push({ t: "boost", x: { ...b, e }, sc: e.ev * timeF(b.start), event: b.event, pick: b.outcome, sub: `Veikkauksen buusti · normaalisti ${b.base.toFixed(2)}`, odds: b.boosted, tag: `+${(e.ev * 100).toFixed(1)} %`, start: b.start }); });
+  movements().filter(m => m.lag).forEach(m => { const r = m.rows.find(x => x.lag.length), l = r.lag[0]; if (l.ev > 0) out.push({ t: "move", x: m, sc: l.ev * timeF(m.h.s), event: m.h.n, pick: ocLabel(r.n), sub: `Kerroin jäljessä · ${l.title.split(", ")[0]}`, odds: l.raw, tag: `+${(l.ev * 100).toFixed(1)} %`, start: m.h.s }); });
+  // sama veto vain kerran
+  const seen = new Set();
+  return out.sort((a, b) => b.sc - a.sc).filter(b => { const k = b.event + "|" + b.pick + "|" + b.odds; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+const BET_LABEL = { val: "Arvoveto", prop: "Erikoisveto", boost: "Buusti", move: "Liike" };
+function renderAllBets(){
+  const el = $("#hTop"); if (!el || !valUpdated) return;
+  allBets = buildAllBets();
+  el.innerHTML = allBets.length ? allBets.slice(0, allShown).map((b, i) => `<div class="hlc" data-i="${i}" role="button" tabindex="0"><div><b>${esc(b.pick)}</b><span>${BET_LABEL[b.t]} · ${esc(b.event)} · ${esc(fmtTime(b.start))}<br>${esc(b.sub)}</span></div><div class="r num">${b.odds ? b.odds.toFixed(2) : ""}<small>${esc(b.tag)}</small></div></div>`).join("")
+    : `<div class="empty" style="padding:18px"><b>Ei vetoja juuri nyt${cfg.day && cfg.day !== "all" ? " (" + dayLabel() + ")" : ""}</b>Lista päivittyy, kun kertoimet liikkuvat.</div>`;
+  $("#hMore").hidden = allBets.length <= allShown;
+  $("#hMore").textContent = `Näytä lisää (${allBets.length - allShown})`;
+}
+function openBet(b){
+  if (!b) return;
+  if (b.t === "val") return openVal(b.x);
+  if (b.t === "prop") return openProp(b.x);
+  if (b.t === "boost") return openBoost(b.x);
+  const ev = lastEvents.find(x => evKey(x) === b.x.k); if (ev) openMatch(ev);
+}
+const sheetHead = (sub, title, when) => `<div class="when">${esc(sub)} · ${esc(fmtTime(when))}</div><h4 style="font:800 24px/1.1 var(--f);margin:6px 0 2px;letter-spacing:-.02em">${esc(title)}</h4>`;
+function openProp(p){
+  const lg = (TIP_LEAGUES.find(x => x.id === p.league) || {}).label || p.league || "";
+  if (p.kind === "arb"){
+    const inv = p.legs.reduce((s, l) => s + 1 / l.odds, 0), bank = 100;
+    showSheet(sheetHead(lg, p.event, p.start) + `<div class="when">${esc(p.legs[0].market || "")}</div>
+      <h3>Miksi tätä ehdotetaan</h3><ul class="why">
+      <li>Vedonvälittäjät ovat eri mieltä niin paljon, että pelaamalla <b>kaikki lopputulokset</b> eri paikoissa voitat aina noin <b>+${p.pct.toFixed(1)} %</b>.</li>
+      <li>Esimerkki 100 € kokonaispanoksella:<br>${p.legs.map(l => `${esc(l.outcome)} <b>${l.odds.toFixed(2)}</b> @ ${esc(l.title.split(", ")[0])} → panos <b>${eur(bank / l.odds / inv)}</b>`).join("<br>")}</li>
+      <li class="warn">Tarkista kertoimet ennen pelaamista – arbitraasit katoavat nopeasti, ja vedonvälittäjä voi rajoittaa tiliä.</li></ul>`);
+    return;
+  }
+  const stake = p.fair ? kellyStake(p.odds, 1 / p.fair) : 0;
+  const L = [];
+  const byModel = (p.refs || []).some(r => /Pelaajamalli/.test(r));
+  if (p.kind === "value") L.push(byModel
+    ? `Reilu kerroin on <b>${p.fair.toFixed(2)}</b> (${Math.round(100 / p.fair)} %). Arvio perustuu omaan pelaajamalliin (pelaajan tahti, peliaika ja vastustajan puolustus) yhdessä muiden vedonvälittäjien kertoimien kanssa.`
+    : `Reilu kerroin on <b>${p.fair.toFixed(2)}</b> (${Math.round(100 / p.fair)} %), laskettu ${esc((p.refs || []).join(" + "))} kertoimista katteen poiston jälkeen${p.sharpRef ? " – mukana pörssi, joten arvio on luotettava" : ". Vertailussa ei ole pörssiä, joten arvio on epävarmempi"}.`);
+  L.push(`<b>${esc(p.title.split(", ")[0])}</b> tarjoaa <b>${p.odds.toFixed(2)}</b>${p.ev ? ` → odotettu tuotto <b>+${(p.ev * 100).toFixed(1)} %</b>: 100 € panoksella keskimäärin +${(p.ev * 100).toFixed(1)} € pitkällä aikavälillä` : ""}.`);
+  if (p.modelNote) L.push(esc(p.modelNote));
+  if (stake) L.push(`Ehdotettu panos ¼ Kelly: <b>${eur(stake)}</b>.`);
+  const W = [];
+  if (byModel) W.push("Pelkkään malliin perustuva arvio on epävarmempi kuin pörssin hinta – pidä panos pienenä.");
+  else if (p.player) W.push("Pelaajavedoissa hinnat ovat epävarmempia kuin ottelun päämarkkinoilla.");
+  if (p.ev > 0.15) W.push("Poikkeuksellisen suuri etu on usein merkki vanhentuneesta kertoimesta – tarkista ennen pelaamista.");
+  showSheet(sheetHead(lg, p.outcome, p.start) + `<div class="when">${esc(p.market)} · ${esc(p.event)}</div>
+    <div class="btns" style="margin:10px 0 2px"><button class="btn" id="shBet">Kirjaa veto${stake ? " · " + eur(stake) : ""}</button></div>
+    <h3>Miksi tätä ehdotetaan</h3><ul class="why">${L.map(x => `<li>${x}</li>`).join("")}${W.map(x => `<li class="warn">${x}</li>`).join("")}</ul>`);
+  $("#shBet").onclick = () => openBetForm({ event: p.event, home: p.home, away: p.away, start: p.start, league: lg, outcome: `${p.outcome} (${p.market})`, book: p.title.split(", ")[0], odds: p.odds, fair: p.fair, kind: "erikois" });
+}
+function openBoost(b){
+  const e = b.e || boostEval(b);
+  const L = [`Veikkaus on nostanut kertoimen <b>${b.base.toFixed(2)} → ${b.boosted.toFixed(2)}</b> (+${b.boostPct} %).`];
+  if (e){
+    L.push(`Muiden vedonvälittäjien ja pörssien perusteella reilu kerroin on <b>${e.fair.toFixed(2)}</b> (${Math.round(e.p * 100)} %, ${esc(e.ref)}).`);
+    L.push(e.ev > 0 ? `Buustattu kerroin on reilua parempi → odotettu tuotto <b>+${(e.ev * 100).toFixed(1)} %</b>. Ehdotettu panos ¼ Kelly: <b>${eur(kellyStake(b.boosted, e.p))}</b>.` : `Buustista huolimatta kerroin on reilua huonompi (${(e.ev * 100).toFixed(1)} %), joten pitkällä aikavälillä se häviää.`);
+  } else L.push("Tälle buustille ei löytynyt vertailuhintaa (esim. yhdistelmä), joten etua ei voi laskea. Veikkauksen yhdistelmissä kate on yleensä suuri.");
+  showSheet(sheetHead(b.league || "", b.outcome, b.start) + `<div class="when">${esc(b.event)} · ${esc(b.market || "")}</div>
+    <div class="btns" style="margin:10px 0 2px"><button class="btn" id="shBet">Kirjaa veto</button></div>
+    <h3>Miksi tätä ehdotetaan</h3><ul class="why">${L.map(x => `<li>${x}</li>`).join("")}<li class="warn">Buusteilla on usein enimmäispanos – tarkista ehdot Veikkauksesta.</li></ul>`);
+  $("#shBet").onclick = () => openBetForm({ event: b.event, home: e ? e.evo.home_team : b.home, away: e ? e.evo.away_team : b.away, start: b.start, league: b.league, outcome: b.outcome, book: "Veikkaus (buusti)", odds: b.boosted, fair: e ? e.fair : null, n: e ? e.name : null, mk: e ? e.mk : null, kind: "buusti" });
+}
+
+/* --- ilmoituksesta suoraan oikeaan kohteeseen --- */
+function openFromNotif(o, tries = 0){
+  if (!o || !o.e) return;
+  const S = (a, b) => OddsMerge.sim(String(a || ""), String(b || "")) >= 0.7;
+  const all = valUpdated ? buildAllBets() : [];
+  const hit = all.find(b => S(b.event, o.e) && (!o.o || String(b.pick).toLowerCase().includes(String(o.o).toLowerCase().split(" ")[0])));
+  if (hit) return openBet(hit);
+  const ev = lastEvents.find(x => S(`${x.home_team} – ${x.away_team}`, o.e));
+  if (ev && valUpdated) return openMatch(ev);
+  if (tries < 30) setTimeout(() => openFromNotif(o, tries + 1), 1000);
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.nav){ show((d.nav.split("#")[1] || "koti")); openFromNotif(d.open); } });
+try { const o = new URLSearchParams(location.search).get("open"); if (o){ history.replaceState(null, "", location.pathname + location.hash); setTimeout(() => openFromNotif(JSON.parse(o)), 300); } } catch {}
+
 function renderHome(){
   if (!$("#hTop")) return;
   const now = Date.now();
   renderSure(); renderNewsTips(); renderTicker(); renderSureChips(); renderQuick(); renderMarket(); renderHomeProps(); renderHomeMeme();
   if (!valUpdated){ return; }
-  // Päivän vinkit: parhaat arvovedot + liikkeet, joissa vedonvälittäjä ei ole seurannut
-  const vals = valList.filter(v => v.ev >= 0.03 && !v.susp && inTipLeagues(v.lg) && inDay(v.start)).sort((a, b) => valScore(b) - valScore(a)).slice(0, 3);
-  const mvs = movements().filter(m => m.lag).slice(0, 2);
-  const bst = boostData ? (boostData.boosts || []).filter(b => inDay(b.start)).map(b => ({ ...b, e: boostEval(b) })).filter(b => b.e && b.e.ev > 0).sort((x, y) => y.e.ev - x.e.ev).slice(0, 2) : [];
-  const items = vals.map((v, i) => `<div class="hlc" data-v="${valList.indexOf(v)}"><div><b>${esc(v.event)}</b><span>Arvoveto: <b style="display:inline;font-size:inherit;color:var(--ink)">${esc(v.outcome)}</b> · ${esc(v.title)} · ${esc(fmtTime(v.start))}</span></div><div class="r num">${v.raw.toFixed(2)}<small>+${(v.ev * 100).toFixed(1)} %</small></div></div>`)
-    .concat(bst.map(b => `<div class="hlc" data-b="1"><div><b>${esc(b.event)}</b><span>Buusti: <b style="display:inline;font-size:inherit;color:var(--ink)">${esc(b.outcome)}</b> · ${b.base.toFixed(2)} → ${b.boosted.toFixed(2)} · Veikkaus</span></div><div class="r num">${b.boosted.toFixed(2)}<small>+${(b.e.ev * 100).toFixed(1)} %</small></div></div>`))
-    .concat(mvs.map(m => { const r = m.rows.find(x => x.lag.length); const l = r.lag[0]; return `<div class="hlc" data-k="${esc(m.k)}"><div><b>${esc(m.h.n)}</b><span>Liike: <b style="display:inline;font-size:inherit;color:var(--ink)">${esc(ocLabel(r.n))}</b> ${(r.p0 * 100).toFixed(0)} → ${(r.p1 * 100).toFixed(0)} % · ${esc(l.title)} ei vielä seurannut</span></div><div class="r num">${l.raw.toFixed(2)}${l.ev > 0 ? `<small>+${(l.ev * 100).toFixed(1)} %</small>` : ""}</div></div>`; }));
-  $("#hTop").innerHTML = items.length ? items.join("") : `<div class="empty" style="padding:18px"><b>Ei vahvoja vinkkejä juuri nyt</b>Vinkit päivittyvät, kun kertoimet liikkuvat.</div>`;
+  renderAllBets();
   // Uutisvirta
   const evs = upcoming(cfg.day && cfg.day !== "all" ? 24 * 8 : 72).filter(ev => inDay(ev.commence_time));
   homeEvents = evs;
@@ -2517,12 +2600,8 @@ function renderHome(){
   setSub();
 }
 $("#homeLg").addEventListener("change", () => { cfg.tipLeagues = $$("[data-hlg]:checked").map(x => x.dataset.hlg); save(); if (member && $("#prefOwn").checked) savePrefs(); renderTipLeagues(); renderValues(); renderTips(); loadTipNews(false); });
-$("#hTop").addEventListener("click", e => {
-  const c = e.target.closest(".hlc"); if (!c) return;
-  if (c.dataset.b){ show("arvo"); $("#tipSeg [data-t=buustit]").click(); return; }
-  if (c.dataset.v != null && valList[+c.dataset.v]) openVal(valList[+c.dataset.v]);
-  else if (c.dataset.k){ const ev = lastEvents.find(x => evKey(x) === c.dataset.k); if (ev) openMatch(ev); }
-});
+$("#hTop").addEventListener("click", e => { const c = e.target.closest(".hlc[data-i]"); if (c) openBet(allBets[+c.dataset.i]); });
+$("#hMore").addEventListener("click", () => { allShown += 20; renderAllBets(); });
 $("#hFeed").addEventListener("click", e => { const m = e.target.closest(".m[data-e]"); if (m && homeEvents[+m.dataset.e]) openMatch(homeEvents[+m.dataset.e]); });
 
 let tipEvents = [];
