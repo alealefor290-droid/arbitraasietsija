@@ -195,12 +195,16 @@ function playerModel(M, key, sel, game) {
   const own = OM.sim(pl.team, game.home) >= OM.sim(pl.team, game.away) ? 'home' : 'away';
   const opp = M.teams && M.teams[Object.keys(M.teams).find(t => OM.sim(t, own === 'home' ? game.away : game.home) >= 0.8)];
   const oppF = opp && opp.gp ? Math.sqrt((opp.ga / opp.gp) / (M.avg / 2)) : 1;   // vahvempi vastustajan puolustus -> vähemmän
-  let rate, n;
-  if (k === 'sog') { rate = pl.s / pl.gp; n = Math.floor(+b) + 1; }
-  else { rate = (k === 'score' ? pl.g : k === 'ast' ? pl.a : pl.pts) / pl.gp * oppF; n = +a; }
+  // Bayes-kutistus: pelaajan oma tahti yhdistetään peliaikaan perustuvaan liigatason oletukseen (20 ottelun painolla).
+  // Maaliprosentit vaihtelevat paljon sattumalta – ilman tätä muutaman hyvän illan pelaaja näyttäisi tähdeltä.
+  const D = /^(D|P)$/i.test(pl.pos || ''), toiH = pl.toi ? pl.toi / 3600 : (D ? 0.33 : 0.27);
+  const per60 = { score: D ? 0.22 : 0.75, ast: D ? 0.75 : 1.05, pts: D ? 0.97 : 1.8, sog: D ? 4.6 : 7.4 }[k];
+  const prior = per60 * toiH, K = 20;
+  const stat = k === 'sog' ? pl.s : k === 'score' ? pl.g : k === 'ast' ? pl.a : pl.pts;
+  if (k === 'sog' && !stat) return null;
+  let rate = (stat + prior * K) / (pl.gp + K), n;
+  if (k === 'sog') n = Math.floor(+b) + 1; else { rate *= oppF; n = +a; }
   if (!(rate > 0)) return null;
-  // kutistus: alle 15 ottelun otoksessa tahtia vedetään hieman kohti 80 %:a omasta tasosta
-  const w = Math.min(1, pl.gp / 15); rate = rate * (0.8 + 0.2 * w);
   const pOver = 1 - poisCdf(rate, n - 1);
   return { p: sel === 'yes' || sel === 'over' ? pOver : 1 - pOver, rate, pl };
 }
@@ -349,8 +353,11 @@ module.exports = async (req, res) => {
         if (m) {
           p.model = +m.p.toFixed(4); p.modelEv = +(m.p * p.odds - 1).toFixed(4);
           if (m.why) p.modelNote = m.why; else p.modelNote = `${m.pl.name}: ${m.pl.gp} ottelua, ${p.key.startsWith('sog') ? (m.pl.s / m.pl.gp).toFixed(1) + ' laukausta' : p.key.startsWith('ast') ? (m.pl.a / m.pl.gp).toFixed(2) + ' syöttöä' : p.key.startsWith('pts') ? (m.pl.pts / m.pl.gp).toFixed(2) + ' pistettä' : (m.pl.g / m.pl.gp).toFixed(2) + ' maalia'}/ottelu`;
-          if (m.why || p.modelEv < -0.08) continue;              // malli on selvästi eri mieltä tai pelaaja ei pelaa -> pois
-          if (p.kind === 'diff' && p.modelEv >= 0.06) { p.kind = 'value'; p.fair = 1 / m.p; p.ev = p.modelEv; p.est = false; p.refs = ['Pelaajamalli']; }
+          if (m.why) continue;                                    // pelaaja ei pelaa -> pois
+          const mkt = p.fair ? 1 / p.fair : null;                // markkinan (tai arvion) todennäköisyys
+          if (p.kind === 'diff' && p.modelEv < -0.05) continue;   // malli ei tue poikkeamaa -> pois
+          // poikkeama nostetaan arvovedoksi vain, kun malli tukee sitä eikä ole järjettömän kaukana markkinasta
+          if (p.kind === 'diff' && p.modelEv >= 0.06 && (!mkt || m.p <= mkt * 1.5)) { p.kind = 'value'; p.fair = 1 / ((m.p + (mkt || m.p)) / 2); p.ev = p.odds / p.fair - 1; p.est = false; p.refs = ['Pelaajamalli + muut kertoimet']; }
         }
       }
       if (p.legs) p.legs.forEach(l => { l.title = g.books[l.book].title; });
