@@ -858,7 +858,7 @@ function openVal(v){
   fetch(`/api/news?home=${encodeURIComponent(v.home)}&away=${encodeURIComponent(v.away)}`).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))).then(d => {
     if (sheetBet !== v) return;
     sheetNews = d.items || [];
-    $("#shNews").innerHTML = sheetNews.length ? `<div class="news">${sheetNews.map(n => `<a href="${safeUrl(n.url)}" target="_blank" rel="noopener"><b>${n.injury ? '<span class="tag no" style="margin-right:6px">Loukkaantumiset</span>' : ""}${esc(n.title)}</b><span>${esc(n.source)}${n.date ? " · " + esc(new Date(n.date).toLocaleDateString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : ""}</span></a>`).join("")}</div>`
+    $("#shNews").innerHTML = sheetNews.length ? `<div class="news">${sheetNews.map(n => `<a href="${safeUrl(n.url)}" target="_blank" rel="noopener"><b>${n.match ? '<span class="tag y" style="margin-right:6px">Tämä ottelu</span>' : ""}${n.injury ? '<span class="tag no" style="margin-right:6px">Loukkaantumiset</span>' : ""}${esc(n.title)}</b><span>${esc(n.source)}${n.date ? " · " + esc(new Date(n.date).toLocaleDateString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : ""}</span></a>`).join("")}</div>`
       : `<p class="note" style="margin:0">Viimeisen viikon uutisia ei löytynyt.</p>`;
   }).catch(x => { if (sheetBet === v) $("#shNews").innerHTML = `<p class="note" style="margin:0">Uutisten haku epäonnistui (${esc(x.message)}).</p>`; });
 }

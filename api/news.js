@@ -44,7 +44,11 @@ module.exports = async (req, res) => {
     seen.add(k);
     items.push({ ...it, injury: KW.test(it.title) });
   }
-  items.sort((x, y) => (y.injury - x.injury) || (Date.parse(y.date) - Date.parse(x.date)));
+  // Ensin uutiset, joissa mainitaan molemmat joukkueet (tämä ottelu), sitten loukkaantumiset, sitten tuoreus
+  const key = n => n.toLowerCase().split(/\s+/).filter(w => w.length > 3 && !/^(city|united|town|club|real)$/.test(w))[0] || n.toLowerCase();
+  const kh = key(home), ka = key(away);
+  for (const it of items) { const t = it.title.toLowerCase(); it.match = t.includes(kh) && t.includes(ka); }
+  items.sort((x, y) => (y.match - x.match) || (y.injury - x.injury) || (Date.parse(y.date) - Date.parse(x.date)));
   res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
   res.status(200).json({ home, away, count: items.length, errors, items: items.slice(0, 14) });
 };

@@ -12,7 +12,7 @@ const PM = 'https://gamma-api.polymarket.com';
 const KS = 'https://api.elections.kalshi.com/trade-api/v2';
 // Polymarketin sarjakoodit (/sports), joita seurataan
 const PM_CODES = ['epl', 'lal', 'bun', 'fl1', 'sea', 'ucl', 'uel', 'col', 'mls', 'ere', 'por', 'nba', 'nhl', 'nfl', 'mlb', 'wnba', 'cbb', 'cfb', 'euroleague', 'atp', 'wta'];
-const KS_SERIES = /^KX(NBA|NHL|NFL|MLB|WNBA|NCAAF|NCAAMB|EPL|UCL|UEL|LALIGA|SERIEA|BUNDESLIGA|LIGUE1|MLS|ATP|WTA)[A-Z]*GAME$/;
+const KS_SERIES = ['KXNBAGAME', 'KXNHLGAME', 'KXNFLGAME', 'KXMLBGAME', 'KXWNBAGAME', 'KXNCAAFGAME', 'KXNCAAMBGAME', 'KXEPLGAME', 'KXUCLGAME', 'KXUELGAME', 'KXLALIGAGAME', 'KXSERIEAGAME', 'KXBUNDESLIGAGAME', 'KXLIGUE1GAME', 'KXMLSGAME'];
 
 async function getJson(url, ms = 12000) {
   const r = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(ms) });
@@ -84,10 +84,11 @@ async function polymarket(now, errors) {
 
 /* ---------------- Kalshi ---------------- */
 async function kalshi(now, errors) {
-  const ser = await getJson(`${KS}/series?category=Sports`);
-  const tickers = (ser.series || []).map(s => s.ticker).filter(t => KS_SERIES.test(t)).slice(0, 25);
-  const out = [];
-  await Promise.all(tickers.map(async t => {
+  const tickers = KS_SERIES, out = [];
+  // Kalshi rajoittaa pyyntötahtia (429): enintään 3 rinnakkain
+  let qi = 0;
+  const worker = async () => { while (qi < tickers.length) { const t = tickers[qi++]; await one(t); } };
+  async function one(t) {
     try {
       const mk = (await getJson(`${KS}/markets?series_ticker=${t}&status=open&limit=500`)).markets || [];
       const byEv = {};
@@ -117,8 +118,9 @@ async function kalshi(now, errors) {
           commence_time: start, home_team: homeT.name, away_team: awayT.name,
           bookmakers: [{ key: 'kalshi', title: 'Kalshi', last_update: new Date(now).toISOString(), markets: [{ key: 'h2h', outcomes: oc }] }] });
       }
-    } catch (e) { errors.push(`kalshi/${t}: ${e.message}`); }
-  }));
+    } catch (e) { if (!/404/.test(e.message)) errors.push(`kalshi/${t}: ${e.message}`); }
+  }
+  await Promise.all([worker(), worker(), worker()]);
   return out;
 }
 
