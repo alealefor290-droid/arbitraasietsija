@@ -28,6 +28,7 @@ Vain Pythonin standardikirjasto.
 """
 
 import argparse
+import re
 import json
 import os
 import sqlite3
@@ -321,6 +322,83 @@ def oa_allowed(db, cfg, now):
     return True
 
 
+# ---- The Odds API: ilmaisen kiintiön (500 krediittiä/kk) kohdistus ----
+# Haetaan sarja vain, kun sen ottelu alkaa pian (silloin arvoa on eniten ja Pinnaclen hinta on tarkimmillaan).
+OA_SPORTS = {"epl": "soccer_epl", "laliga": "soccer_spain_la_liga", "bundesliga": "soccer_germany_bundesliga", "seriea": "soccer_italy_serie_a",
+             "ligue1": "soccer_france_ligue_one", "ucl": "soccer_uefa_champs_league", "uel": "soccer_uefa_europa_league",
+             "nhl": "icehockey_nhl", "nba": "basketball_nba"}
+
+
+def _meta(db, k, default=None):
+    db.execute("CREATE TABLE IF NOT EXISTS meta2 (k TEXT PRIMARY KEY, v TEXT)")
+    r = db.execute("SELECT v FROM meta2 WHERE k=?", (k,)).fetchone()
+    return json.loads(r[0]) if r else default
+
+
+def _meta_set(db, k, v):
+    db.execute("CREATE TABLE IF NOT EXISTS meta2 (k TEXT PRIMARY KEY, v TEXT)")
+    db.execute("INSERT OR REPLACE INTO meta2 VALUES (?,?)", (k, json.dumps(v)))
+    db.commit()
+
+
+def oa_plan(db, cfg, now):
+    """Valitsee tämän ajon The Odds API -sarjat päiväbudjetin ja alkavien otteluiden mukaan."""
+    lt = time.localtime(now)
+    day = time.strftime("%Y-%m-%d", lt)
+    import calendar
+    days_left = calendar.monthrange(lt.tm_year, lt.tm_mon)[1] - lt.tm_mday + 1
+    rem = _meta(db, "oa_rem", 500)
+    used = _meta(db, "oa_used", {}).get(day, 0)
+    budget = max(0, int(rem / max(1, days_left)) - used)
+    starts, last = _meta(db, "oa_starts", {}), _meta(db, "oa_last", {})
+    cands = []
+    for sp, ts in starts.items():
+        soon = [t for t in ts if now - 600 < t < now + 100 * 60]   # alkaa 100 min sisällä
+        if soon and now - last.get(sp, 0) > 50 * 60:
+            cands.append((min(soon), sp))
+    cands.sort()
+    plan = [sp for _, sp in cands][:budget]
+    return plan, budget, rem
+
+
+def oa_note(db, now, fetched, rem):
+    day = time.strftime("%Y-%m-%d", time.localtime(now))
+    used = _meta(db, "oa_used", {})
+    used = {d: v for d, v in used.items() if d >= time.strftime("%Y-%m-%d", time.localtime(now - 3 * 86400))}
+    used[day] = used.get(day, 0) + len(fetched)
+    last = _meta(db, "oa_last", {})
+    for sp in fetched:
+        last[sp] = now
+    _meta_set(db, "oa_used", used)
+    _meta_set(db, "oa_last", last)
+    if rem is not None:
+        try:
+            _meta_set(db, "oa_rem", int(rem))
+        except (TypeError, ValueError):
+            pass
+
+
+def valmod_ts(x):
+    import value
+    return value._ts(x)
+
+
+def oa_remember_starts(db, events, now):
+    """Tallentaa seuraavaa ajoa varten, milloin kunkin The Odds API -sarjan ottelut alkavat (Kambin/Veikkauksen tiedoista)."""
+    import members
+    out = {}
+    for ev in events:
+        t = valmod_ts(ev.get("commence_time"))
+        if not t or t < now - 600 or t > now + 6 * 3600:
+            continue
+        title = str(ev.get("sport_title") or "").lower()
+        for lg, sp in OA_SPORTS.items():
+            if re.search(members.LG_RX.get(lg, "^$"), title, re.I) or ev.get("sport_key") == sp:
+                out.setdefault(sp, []).append(t)
+                break
+    _meta_set(db, "oa_starts", {k: sorted(set(v))[:20] for k, v in out.items()})
+
+
 def sync_values(db, vals, now):
     """Palauttaa arvovedot, joista ei ole ilmoitettu 3 vuorokauden sisällä."""
     db.execute("CREATE TABLE IF NOT EXISTS vals (key TEXT PRIMARY KEY, first_seen REAL, last_seen REAL, max_ev REAL)")
@@ -498,16 +576,21 @@ def run_once(cfg, db, demo_file=None):
         with open(demo_file, encoding="utf-8") as f:
             events = json.load(f)
     else:
-        oa_due = oa_allowed(db, cfg, now)
-        if cfg["api_key"] and not oa_due:
-            print(f"  The Odds API ohitettu tällä ajolla (krediittien säästö, väli {cfg.get('odds_api_min_interval', 0) // 60} min)")
-        for sport in (resolve_sports(cfg) if cfg["api_key"] and oa_due else []):
+        plan, budget, rem0 = oa_plan(db, cfg, now) if cfg["api_key"] else ([], 0, None)
+        if cfg["api_key"] and not plan:
+            print(f"  The Odds API: ei hakua tällä ajolla (päivän budjetti jäljellä {budget}, krediittejä {rem0}) – haetaan vain, kun sarjan ottelu alkaa 100 min sisällä")
+        fetched, rem = [], None
+        for sport in plan:
             try:
                 ev, rem = fetch_odds(cfg, sport)
                 events.extend(ev)
-                print(f"  {sport}: {len(ev)} ottelua (krediittejä jäljellä {rem})")
+                fetched.append(sport)
+                pin = sum(1 for e in ev if any(b.get("key") == "pinnacle" for b in e.get("bookmakers") or []))
+                print(f"  The Odds API {sport}: {len(ev)} ottelua, Pinnacle {pin} ottelussa (krediittejä jäljellä {rem})")
             except Exception as e:
                 print(f"  {sport}: virhe – {e}")
+        if fetched:
+            oa_note(db, now, fetched, rem)
 
     if cfg.get("veikkaus") and not demo_file:
         import sources
@@ -541,6 +624,11 @@ def run_once(cfg, db, demo_file=None):
         events, pm = sources.merge(events, pev)
         print(f"  Polymarket + Kalshi: {len(pev)} ottelua, {pm} yhdistetty vertailukohdaksi" + (f" – virheet: {'; '.join(perr[:3])}" if perr else ""))
 
+    if not demo_file:
+        try:
+            oa_remember_starts(db, events, now)
+        except Exception as e:
+            print(f"  The Odds API -suunnitelma: virhe {e}")
     arbs = find_arbs(events, cfg, now)
     new, n_closed = sync_db(db, arbs, now)
 
@@ -557,7 +645,8 @@ def run_once(cfg, db, demo_file=None):
     print(f"  Liikehälytykset: {len(moves)}")
     for mv in moves[: cfg.get("move_notify_max", 4)]:
         print(f"    📈 {mv['event']} | {mv['outcome']} {mv['p0'] * 100:.0f} % → {mv['p'] * 100:.0f} % | {mv['title']} yhä {mv['raw']:.2f} (+{mv['ev'] * 100:.1f} % EV)")
-        send_push({"outcomes": {}, "kind": "move", "ev": mv["ev"], "score": mv["ev"], "tip": tips.from_move(mv), "payload": {
+        send_push({"outcomes": {}, "kind": "move", "ev": mv["ev"], "score": mv["ev"] + 0.05, "tip": tips.from_move(mv),
+                   "urgent": mv["ev"] >= 0.03 and tips.refclass(mv.get("ref")) == "pörssi", "payload": {
             "title": f"📈 Kerroin jäljessä: {mv['outcome']} {mv['raw']:.2f}",
             "body": _lines(f"{mv['event']} · {_when(mv.get('start'))}",
                            f"Voiton todennäköisyys noussut {mv['p0'] * 100:.0f} → {mv['p'] * 100:.0f} %, {_book(mv['title'])} ei ole vielä muuttanut kerrointa (arvo +{mv['ev'] * 100:.0f} %)"),
@@ -699,7 +788,8 @@ def flush_push(db, cfg, now):
         if seg in mute:
             tips.add(db, t, False); skipped += 1
             continue
-        if left <= 0:
+        urgent = a.get("urgent") and _meta(db, "urgent_" + time.strftime("%Y-%m-%d", time.localtime(now)), 0) < 3
+        if left <= 0 and not urgent:
             if t:
                 tips.add(db, t, False)
             skipped += 1
@@ -710,7 +800,11 @@ def flush_push(db, cfg, now):
         elif ok:   # arbitraasi ilman seurantaa: kirjataan kiintiöön
             tips.add(db, {"kind": "arb", "home": a.get("event", "?"), "away": "", "start": a.get("start", ""), "odds": 1, "ref": ""}, True)
         if ok:
-            left -= 1; sent += 1
+            sent += 1
+            if left > 0:
+                left -= 1
+            else:   # kiireellinen liike kiintiön ohi
+                k = "urgent_" + time.strftime("%Y-%m-%d", time.localtime(now)); _meta_set(db, k, _meta(db, k, 0) + 1)
     db.commit()
     PUSHQ.clear()
     print(f"  Ilmoitukset: lähetetty {sent}, jätetty pois {skipped} (päiväkiintiö {cfg.get('daily_notify_max', 5)})")
