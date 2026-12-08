@@ -24,7 +24,7 @@ import sources
 
 LOCK_HOUR = 10
 SURE_MIN, SURE_MAX = 1.8, 2.2
-ESPN = ["hockey/nhl", "basketball/nba", "soccer/eng.1", "soccer/eng.2", "soccer/esp.1", "soccer/esp.2", "soccer/ger.1", "soccer/ger.2",
+ESPN = ["hockey/nhl", "basketball/nba", "soccer/eng.1", "soccer/eng.2", "soccer/eng.3", "soccer/eng.4", "soccer/eng.5", "soccer/sco.2", "soccer/eng.fa", "soccer/eng.league_cup", "soccer/esp.1", "soccer/esp.2", "soccer/ger.1", "soccer/ger.2",
         "soccer/ita.1", "soccer/ita.2", "soccer/fra.1", "soccer/fra.2", "soccer/ned.1", "soccer/por.1", "soccer/bel.1", "soccer/sco.1",
         "soccer/tur.1", "soccer/aut.1", "soccer/sui.1", "soccer/gre.1", "soccer/den.1", "soccer/swe.1", "soccer/nor.1", "soccer/fin.1",
         "soccer/usa.1", "soccer/mex.1", "soccer/bra.1", "soccer/arg.1", "soccer/uefa.champions", "soccer/uefa.europa",
