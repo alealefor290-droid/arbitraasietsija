@@ -438,8 +438,11 @@ def run_once(cfg, db, demo_file=None):
     if cfg.get("kambi_operators") and not demo_file:
         import sources
         kev, kerr = sources.fetch_kambi(cfg["kambi_operators"], cfg["kambi_sports"], cfg.get("kambi_market", "FI"))
+        n_base = len(events)
         events, matched = sources.merge(events, kev)
+        with_k = sum(1 for e in events[:n_base] if any(b["key"].startswith("kambi_") for b in e["bookmakers"]))
         print(f"  Kambi ({', '.join(cfg['kambi_operators'])}): {len(kev)} ottelua, {matched} yhdistetty"
+              + (f", The Odds API -otteluista {with_k}/{n_base} sai Kambi-kertoimet" if n_base else "")
               + (f" – virheet: {'; '.join(kerr)}" if kerr else ""))
 
     arbs = find_arbs(events, cfg, now)
