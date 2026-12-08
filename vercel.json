@@ -45,6 +45,9 @@
     },
     "api/live.js": {
       "maxDuration": 20
+    },
+    "api/model.js": {
+      "maxDuration": 60
     }
   },
   "git": {
