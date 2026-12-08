@@ -586,6 +586,7 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 .qt b{font:800 21px/1.1 var(--f);color:var(--sun)}.qt span{font-size:11px;color:var(--mut);line-height:1.2;text-align:center}
 .qt.mm b{color:var(--meme)}
 .mmc .r{color:var(--meme)!important}
+.hlc span.tag{display:inline-block;margin-top:0}
 .lsh{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--sun);margin:14px 4px 8px}
 #gate{position:fixed;inset:0;z-index:90;background:#05070C;display:grid;place-items:center;overflow:auto;padding:24px}
 #gate .ig,#gate .glow{position:absolute;pointer-events:none}
@@ -1053,7 +1054,7 @@ function show(v){
   $("#ttl").textContent = $("#v-" + v).dataset.title;
   if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
   if (v === "meemit"){ $("#dotMeme").hidden = true; memeStart(); } else memeStop();
-  if (v === "vedot") $("#dotArb").hidden = true;
+  if (v === "vedot" && $("#dotArb")) $("#dotArb").hidden = true;
   if (v === "arvo"){ $("#dotVal").hidden = true; renderValues(); }
   if (v === "historia") renderHist();
   if (v === "kassa") renderKassa();
@@ -1217,7 +1218,7 @@ async function run(demo, wide, opts){
   renderArbs(arbs, fresh, demo);
   if (!demo && fresh.size){
     localNotify(arbs.filter(a => fresh.has(a.key)).map(a => ({ title: `+${a.pct.toFixed(2)} % · ${a.event}`, body: `${a.market} · ` + Object.keys(a.outs).map(n => `${n} ${a.outs[n].raw.toFixed(2)} @ ${a.outs[n].title}`).join(", "), tag: a.key, url: "/#vedot" })));
-    if (view !== "vedot") $("#dotArb").hidden = false, $("#dotArb").textContent = fresh.size;
+    if (view !== "vedot" && $("#dotArb")) $("#dotArb").hidden = false, $("#dotArb").textContent = fresh.size;
   }
   // Arvovedot samasta datasta
   lastEvents = events; valMarkets = mk; valDemo = !!demo; valUpdated = now;
@@ -1427,7 +1428,7 @@ function renderTips(){
   tipEvents = evs;
   $("#nTOtt").textContent = evs.length || "";
   $("#mtList").innerHTML = !valUpdated ? `<div class="empty"><b>Ei vielä dataa</b>Paina Hae kertoimet.</div>`
-    : evs.length ? evs.map((ev, i) => { const A = mainGroup(ev, now); const lg = TIP_LEAGUES.find(l => l.id === leagueOf(ev)); return `<article class="mt" data-e="${i}" tabindex="0" role="button"><div class="hd"><span>${esc(lg ? lg.label : "")} · ${esc(fmtTime(ev.commence_time))}</span><span>${(ev.bookmakers || []).length} vv.${A ? " · " + esc(A.ref) : ""}</span></div><h4>${esc(ev.home_team)} – ${esc(ev.away_team)}</h4>${A ? oddsCells(ev, A, now) : `<p class="note" style="margin:0">Liian vähän kertoimia oikean hinnan arvioon.</p>`}</article>`; }).join("")
+    : evs.length ? evs.map((ev, i) => { const A = mainGroup(ev, now); const lg = TIP_LEAGUES.find(l => l.id === leagueOf(ev) && l.id !== "muut"); return `<article class="mt" data-e="${i}" tabindex="0" role="button"><div class="hd"><span>${esc(lg ? lg.label : "")} · ${esc(fmtTime(ev.commence_time))}</span><span>${(ev.bookmakers || []).length} vv.${A ? " · " + esc(A.ref) : ""}</span></div><h4>${esc(ev.home_team)} – ${esc(ev.away_team)}</h4>${A ? oddsCells(ev, A, now) : `<p class="note" style="margin:0">Liian vähän kertoimia oikean hinnan arvioon.</p>`}</article>`; }).join("")
     : `<div class="empty"><b>Ei otteluita valituissa sarjoissa</b>Valitse sarjoja yläpuolelta tai tee uusi haku.</div>`;
   // Liike
   const mv = movements();
@@ -1440,7 +1441,7 @@ function renderTips(){
   const nw = upcoming(72).filter(ev => tipNews[evKey(ev)] && tipNews[evKey(ev)].items.length && inDay(ev.commence_time)).sort((a, b) => matchScore(b, SIG) - matchScore(a, SIG));
   $("#nTUut").textContent = nw.length || "";
   if (!tipNewsBusy) $("#nwList").innerHTML = !valUpdated ? `<div class="empty"><b>Ei vielä dataa</b>Paina Hae kertoimet.</div>`
-    : nw.length ? `<button class="btn sm" id="nwRe" style="margin:0 0 10px">Päivitä uutiset</button>` + nw.map(ev => { const A = mainGroup(ev, now), it = tipNews[evKey(ev)].items; return `<article class="mt" data-e="${tipEvents.indexOf(ev)}" tabindex="0" role="button"><div class="hd"><span>${esc((TIP_LEAGUES.find(l => l.id === leagueOf(ev)) || {}).label || "")} · ${esc(fmtTime(ev.commence_time))}</span><span>${it.filter(n => n.injury).length} loukkaantumisuutista</span></div><h4>${esc(ev.home_team)} – ${esc(ev.away_team)}</h4>${it.slice(0, 3).map(n => `<a class="nwi" href="${safeUrl(n.url)}" target="_blank" rel="noopener">${n.injury ? '<span class="tag no" style="margin-right:6px">Loukk.</span>' : ""}${esc(n.title)} <span style="color:var(--mut);font-size:12px">${esc(n.source)}</span></a>`).join("")}${A ? `<div style="margin-top:8px">${oddsCells(ev, A, now)}</div>` : ""}</article>`; }).join("")
+    : nw.length ? `<button class="btn sm" id="nwRe" style="margin:0 0 10px">Päivitä uutiset</button>` + nw.map(ev => { const A = mainGroup(ev, now), it = tipNews[evKey(ev)].items; return `<article class="mt" data-e="${tipEvents.indexOf(ev)}" tabindex="0" role="button"><div class="hd"><span>${esc((TIP_LEAGUES.find(l => l.id === leagueOf(ev) && l.id !== "muut") || {}).label || "")} · ${esc(fmtTime(ev.commence_time))}</span><span>${it.filter(n => n.injury).length} loukkaantumisuutista</span></div><h4>${esc(ev.home_team)} – ${esc(ev.away_team)}</h4>${it.slice(0, 3).map(n => `<a class="nwi" href="${safeUrl(n.url)}" target="_blank" rel="noopener">${n.injury ? '<span class="tag no" style="margin-right:6px">Loukk.</span>' : ""}${esc(n.title)} <span style="color:var(--mut);font-size:12px">${esc(n.source)}</span></a>`).join("")}${A ? `<div style="margin-top:8px">${oddsCells(ev, A, now)}</div>` : ""}</article>`; }).join("")
     : `<div class="empty"><b>${upcoming(72).length ? "Ei tuoreita loukkaantumisuutisia" : "Ei otteluita seuraavan 3 vrk aikana"}</b>${upcoming(72).length ? `<button class="btn sm" id="nwRe" style="margin-top:10px">Hae uutiset</button>` : ""}</div>`;
   const re = $("#nwRe"); if (re) re.onclick = () => loadTipNews(true);
   $("#nTArvo").textContent = valList.filter(v => v.ev * 100 >= cfg.valEv && inTipLeagues(v.lg)).length || "";
@@ -1770,7 +1771,7 @@ function renderSure(){
   if (!valUpdated){ el.innerHTML = `<div class="skel"></div><div class="skel" style="width:80%"></div>`; return; }
   const L = sureShown = sureBets();
   el.innerHTML = L.length ? L.map((x, i) => {
-    const lg = TIP_LEAGUES.find(l => l.id === leagueOf(x.ev));
+    const lg0 = TIP_LEAGUES.find(l => l.id === leagueOf(x.ev)), lg = lg0 && lg0.id !== "muut" ? lg0 : null;
     return `<div class="hlc sure${i === 0 ? " top1" : ""}" data-s="${i}"><i class="rk">${i + 1}</i><div><span style="margin:0 0 2px">${x.weak ? '<span class="tag y" style="margin-right:6px">Alakanttiin</span>' : ""}${x.why.some(w => /^Uutinen vastustajasta/.test(w)) ? '<span class="tag no" style="margin-right:6px">📰 Uutinen</span>' : ""}${esc(lg ? lg.label : x.ev.sport_title || "")} · ${esc(fmtTime(x.ev.commence_time))}</span><b>${esc(x.prop ? x.prop.outcome : ocLabel(x.n))}</b><span>${x.prop ? esc(x.prop.market) + " · " : ""}${esc(x.ev.home_team)} – ${esc(x.ev.away_team)} · ${esc(x.title)}</span>
       <ul class="sw">${x.why.slice(0, 3).map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
       <div class="r num">${x.odds.toFixed(2)}<small>${(x.p * 100).toFixed(0)} %</small></div></div>`; }).join("")
@@ -2189,6 +2190,7 @@ function marketStats(){
     const A = mainGroup(ev, now); if (!A) return;
     const names = A.names;
     Object.entries(A.g.books).forEach(([k, b]) => {
+      if (k === "polymarket" || k === "kalshi") return;   // ennustemarkkinat eivät ole vedonvälittäjiä
       if (!names.every(n => b.outs[n] && b.outs[n].raw > 1)) return;
       const over = names.reduce((s, n) => s + 1 / b.outs[n].raw, 0) - 1;
       if (over < -0.02 || over > 0.25) return;
@@ -2213,7 +2215,8 @@ function renderMarket(){
   el.innerHTML = (S.margins.length < 2 ? "" : `<div class="panel">
     <div class="ph"><span>Vedonvälittäjien kate</span><em>pienempi = parempi pelaajalle</em></div>
     ${hBars(S.margins.slice(0, 9).map(m => ({ label: m.t, value: m.v, color: m.sharp ? "var(--c4)" : /veikkaus/i.test(m.t) ? "var(--c3)" : "var(--c1)", tip: `${m.t}: keskimäärin ${(m.v * 100).toFixed(1)} % kate · ${m.n} ottelua` })), { fmt: v => (v * 100).toFixed(1) + " %" })}
-    ${vk && sm ? `<p class="insight">Veikkaus pitää voittajavedoissa keskimäärin <b>${(vk.v * 100).toFixed(1)} %</b> katetta, ${esc(sm.t)} vain <b>${(sm.v * 100).toFixed(1)} %</b>. Siksi Veikkauksen kertoimet ovat harvoin parhaita – paitsi buusteissa.</p>` : ""}
+    ${(() => { const soft = S.margins.filter(m => !m.sharp); const lo = soft[0]; if (!lo) return "";
+      return `<p class="insight">Pienin kate vedonvälittäjistä: <b>${esc(lo.t)} ${(lo.v * 100).toFixed(1)} %</b>${vk && vk !== lo ? `, Veikkaus <b>${(vk.v * 100).toFixed(1)} %</b>` : ""}${sm ? `. Pörssissä (${esc(sm.t)}) kate on vain <b>${(sm.v * 100).toFixed(1)} %</b>, siksi sitä käytetään oikean hinnan mittarina` : ""}. Mitä pienempi kate, sitä enemmän kertoimesta jää pelaajalle.</p>`; })()}
   </div>`) + `
   <div class="panel">
     <div class="ph"><span>Kuka maksaa parhaiten</span><em>osuus lopputuloksista, joissa paras kerroin</em></div>
@@ -2306,7 +2309,7 @@ function renderHome(){
   const seen = new Set();
   const list = feed.filter(f => { const k = f.it.title.slice(0, 60); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 40);
   $("#hFeed").innerHTML = list.length ? list.map(f => {
-    const A = mainGroup(f.ev, now), lg = TIP_LEAGUES.find(l => l.id === leagueOf(f.ev));
+    const A = mainGroup(f.ev, now), lg = TIP_LEAGUES.find(l => l.id === leagueOf(f.ev) && l.id !== "muut");
     const odds = A ? A.names.map(n => { let best = 0; Object.keys(A.g.books).forEach(bk => { if (!VALUE.SHARP[bk]) { const o = A.g.books[bk].outs[n]; if (o && o.raw > best) best = o.raw; } }); return `<span>${best ? best.toFixed(2) : "–"}</span>`; }).join("") : "";
     return `<article class="fi"><div class="src"><span>${f.it.injury ? '<span class="tag no" style="margin-right:6px">Loukkaantumiset</span>' : ""}${esc(f.it.source)}</span><span>${esc(new Date(f.it.date).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))}</span></div>
       <a class="t" href="${safeUrl(f.it.url)}" target="_blank" rel="noopener" data-art data-ttl="${esc(f.it.title)}" data-src="${esc(f.it.source)}" data-dt="${esc(f.it.date || "")}" data-h="${esc(f.ev.home_team)}" data-a="${esc(f.ev.away_team)}">${esc(f.it.title)}</a>
@@ -2384,7 +2387,7 @@ function showSheet(html){
 function openMatch(ev){
   const now = Date.now(), A = mainGroup(ev, now);
   sheetBet = ev;
-  const lg = TIP_LEAGUES.find(l => l.id === leagueOf(ev));
+  const lg = TIP_LEAGUES.find(l => l.id === leagueOf(ev) && l.id !== "muut");
   let table = "";
   if (A){
     const books = Object.keys(A.g.books).sort((x, y) => (VALUE.SHARP[y] ? 1 : 0) - (VALUE.SHARP[x] ? 1 : 0));
