@@ -23,7 +23,8 @@
   "db_path": "arbs.db",
   "kambi_operators": [
     "ub",
-    "paf"
+    "paf",
+    "leo"
   ],
   "kambi_sports": [
     "football",

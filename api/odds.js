@@ -4,7 +4,7 @@
 // Palauttaa tapahtumat The Odds API -muodossa, jotta sovellus voi yhdistää ne.
 //
 // Kyselyparametrit:
-//   ops=ub,paf            Kambi-operaattorit (oletus ub,paf)
+//   ops=ub,paf,leo        Kambi-operaattorit (oletus ub,paf,leo)
 //   sports=football,...   Kambi-lajit (oletus football,ice_hockey,basketball,tennis)
 //   market=FI             maa
 //   hours=240             kuinka pitkälle eteenpäin (tuntia)
@@ -66,7 +66,7 @@ function convert(row, op, sport, nowIso) {
 
 module.exports = async (req, res) => {
   const q = req.query || {};
-  const ops = String(q.ops || 'ub,paf').split(',').filter(x => OK.test(x)).slice(0, 6);
+  const ops = String(q.ops || 'ub,paf,leo').split(',').filter(x => OK.test(x)).slice(0, 6);
   const extra = String(q.leagues || '').split(',').map(k => LEAGUES[k]).filter(Boolean);
   const sports = [...new Set(String(q.sports || SPORTS.join(',')).split(',').filter(x => PATH.test(x)).concat(extra))].slice(0, 24);
   const market = /^[A-Z]{2}$/.test(q.market || '') ? q.market : 'FI';

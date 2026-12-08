@@ -678,7 +678,7 @@ const LS = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const API = "https://api.the-odds-api.com/v4";
-const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, predMarkets: true, veikkaus: true, tipLeagues: ["liiga","nhl","epl","laliga","bundesliga","seriea","ligue1","ucl","uel","shl","nba"], valMaxOdds: 10, valNotifyEv: 5 };
+const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf", "leo"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, predMarkets: true, veikkaus: true, tipLeagues: ["liiga","nhl","epl","laliga","bundesliga","seriea","ligue1","ucl","uel","shl","nba"], valMaxOdds: 10, valNotifyEv: 5 };
 const KAMBI_OPS = [["ub","Unibet"],["paf","Paf"],["leo","LeoVegas"],["svenskaspel","Svenska Spel"]];
 const KAMBI_SPORTS = [["football","Jalkapallo"],["ice_hockey","Jääkiekko"],["basketball","Koripallo"],["tennis","Tennis"],["handball","Käsipallo"],["volleyball","Lentopallo"],["american_football","Amerikkalainen jalkapallo"],["baseball","Baseball"]];
 const SHARP_KEYS = ["pinnacle", "betfair_ex_eu", "matchbook", "smarkets"];
@@ -688,6 +688,7 @@ const MEME_DEF = { minLiq: 15000, minVol: 20000, minTx: 150, minBuy: 0.55, minCh
 const MEME_F = [["minLiq","Min. likviditeetti $",1000],["minVol","Min. volyymi 1 h $",1000],["minTx","Min. kauppoja 1 h",10],["minBuy","Min. ostojen osuus",0.05],["minCh","Min. nousu 1 h %",5],["maxCh","Max. nousu 1 h %",100],["maxAge","Max. ikä h",1],["maxRug","Max. RugCheck-pisteet",5],["minLp","Min. LP lukittu %",5]];
 
 let cfg = { ...DEF, ...LS.get("arb_cfg", {}) };
+if (!cfg.mig_leo) { if (Array.isArray(cfg.kambiOps) && !cfg.kambiOps.includes("leo")) cfg.kambiOps.push("leo"); cfg.mig_leo = 1; LS.set("arb_cfg", cfg); }
 let hist = LS.get("arb_hist", {});
 let seenBooks = LS.get("arb_books", {});
 let sportsList = LS.get("arb_sports", null) || COMMON;
