@@ -65,7 +65,7 @@ def convert(row, op, sport, now_iso):
             "bookmakers": [{"key": f"kambi_{op}", "title": TITLES.get(op, op), "last_update": now_iso, "markets": markets}]}
 
 
-def fetch_kambi(ops, sports, market="FI", hours=72):
+def fetch_kambi(ops, sports, market="FI", hours=240):
     now = time.time()
     now_iso = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     events, errors = [], []

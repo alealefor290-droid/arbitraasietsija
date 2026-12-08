@@ -7,7 +7,7 @@
 //   ops=ub,paf            Kambi-operaattorit (oletus ub,paf)
 //   sports=football,...   Kambi-lajit (oletus football,ice_hockey,basketball,tennis)
 //   market=FI             maa
-//   hours=72              kuinka pitkälle eteenpäin (tuntia)
+//   hours=240             kuinka pitkälle eteenpäin (tuntia)
 
 const BASE = 'https://eu-offering-api.kambicdn.com/offering/v2018';
 const TITLES = { ub: 'Unibet', paf: 'Paf', ubse: 'Unibet SE', ubnl: 'Unibet NL', ubuk: 'Unibet UK', svenskaspel: 'Svenska Spel', atg: 'ATG', leo: 'LeoVegas', rsnj: 'BetRivers' };
@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
   const ops = String(q.ops || 'ub,paf').split(',').filter(x => OK.test(x)).slice(0, 6);
   const sports = String(q.sports || SPORTS.join(',')).split(',').filter(x => OK.test(x)).slice(0, 8);
   const market = /^[A-Z]{2}$/.test(q.market || '') ? q.market : 'FI';
-  const hours = Math.min(168, Math.max(1, +q.hours || 72));
+  const hours = Math.min(336, Math.max(1, +q.hours || 240));
   const now = Date.now(), nowIso = new Date(now).toISOString(), until = now + hours * 3600e3;
   const jobs = [];
   for (const op of ops) for (const sport of sports) jobs.push({ op, sport });
