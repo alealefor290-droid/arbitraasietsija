@@ -765,6 +765,76 @@ input,select,textarea{border-radius:12px!important;background:rgba(255,255,255,.
 #sureTabs button{border-radius:10px!important;border:0!important}
 #sureTabs button.on{background:linear-gradient(135deg,#8B5CF6,#7C3AED)!important;color:#fff!important}
 #sureTabs button.on::after,#sureTabs::after{display:none!important}
+/* ===== Lasiteema: läpikuultavat, sumeat ja pehmeät pinnat värikkään taustan päällä ===== */
+:root{--gl:rgba(255,255,255,.06);--gl2:rgba(255,255,255,.1);--glb:rgba(255,255,255,.12);--glh:rgba(255,255,255,.22);--blur:saturate(160%) blur(18px)}
+body{background:#07051A!important}
+body::before{inset:0!important;background:
+  radial-gradient(38% 26% at 88% 4%,rgba(139,92,246,.55),transparent 70%),
+  radial-gradient(34% 24% at 6% 30%,rgba(59,130,246,.32),transparent 70%),
+  radial-gradient(40% 26% at 92% 62%,rgba(217,70,239,.24),transparent 70%),
+  radial-gradient(44% 28% at 12% 92%,rgba(99,102,241,.30),transparent 70%)!important;filter:blur(8px)}
+.panel,.hlc,.mt,.val,.fi,.gm,.lst,.tok,.mc,.board,.stt>div,.kpi>div,.hero,.msg.a,.ni,.rli,.mrow,.chatf,.more button{
+  background:linear-gradient(180deg,var(--gl2),var(--gl))!important;
+  -webkit-backdrop-filter:var(--blur)!important;backdrop-filter:var(--blur)!important;
+  box-shadow:inset 0 1px 0 var(--glh),inset 0 0 0 1px var(--glb),0 10px 30px rgba(5,2,20,.28)!important;
+  border-radius:22px!important;border:0!important}
+.hlc.top1,.ni.new,.ox div.hi,.ptiles div.hi{background:linear-gradient(135deg,rgba(167,139,250,.32),rgba(139,92,246,.10))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(196,181,253,.45),0 10px 34px rgba(124,58,237,.25)!important}
+.hero{padding:16px!important}
+.hero .hlc{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03))!important}
+.ox div,.ptiles div,.oc2,.chip,.seg,#sureTabs,.mtabs,input,select,textarea,.btn{background:rgba(255,255,255,.06)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.09)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.chip,.dayf .chip{border-radius:99px!important;padding-inline:14px!important}
+.seg,#sureTabs,.mtabs{border-radius:99px!important}
+.seg button,#sureTabs button,.mtabs button{border-radius:99px!important}
+.seg button.on,#sureTabs button.on,.mtabs button.on,.dayf .chip:has(input:checked),.chip:has(input:checked){background:linear-gradient(135deg,rgba(167,139,250,.9),rgba(124,58,237,.85))!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(124,58,237,.35)!important}
+.btn{border-radius:16px!important;font-weight:600!important}
+.btn.pri{background:linear-gradient(135deg,rgba(167,139,250,.95),rgba(124,58,237,.9))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(124,58,237,.35)!important}
+.ox div,.oc2{border-radius:12px!important}
+.ptiles div{border-radius:16px!important}
+.oc2.best,.ox div.hi{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1.5px rgba(196,181,253,.8)!important;background:rgba(139,92,246,.3)!important}
+.evb{border-radius:99px!important;background:rgba(167,139,250,.18)!important;box-shadow:inset 0 0 0 1px rgba(196,181,253,.35)!important}
+.evb.g{background:rgba(74,222,128,.14)!important;box-shadow:inset 0 0 0 1px rgba(74,222,128,.35)!important}
+.tag{border-radius:99px!important}
+.rk{border-radius:12px!important}
+.bell,.corner{background:rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.1)!important}
+.corner{color:#86EFAC}
+nav{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:540px;border-radius:26px!important;padding:6px!important;
+  background:rgba(20,14,44,.55)!important;-webkit-backdrop-filter:saturate(170%) blur(22px)!important;backdrop-filter:saturate(170%) blur(22px)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.1),0 12px 40px rgba(0,0,0,.45)!important}
+nav button{border-radius:18px!important;min-height:52px!important}
+nav button.on{background:rgba(167,139,250,.18)!important;color:#DDD6FE!important}
+nav button.on::before{display:none!important}
+.sheet{background:rgba(16,11,36,.78)!important;-webkit-backdrop-filter:saturate(160%) blur(26px);backdrop-filter:saturate(160%) blur(26px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 -10px 40px rgba(0,0,0,.4)}
+.sheet.full{background:rgba(10,7,26,.82)!important}
+.pgbar{background:rgba(10,7,26,.55)!important}
+.msg.u{background:linear-gradient(135deg,rgba(167,139,250,.9),rgba(109,40,217,.85))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(124,58,237,.3)!important;border-radius:22px 22px 8px 22px!important}
+.msg.a{border-radius:22px 22px 22px 8px!important}
+.chatf{border-radius:99px!important}
+.dt th,.dt td{border-color:rgba(255,255,255,.07)!important}
+h3{font-weight:650!important}
+.hlc b,.mc h5{font-weight:600!important}
+header h1{font-weight:700!important;letter-spacing:-.025em!important}
+@media (prefers-reduced-transparency:reduce){.panel,.hlc,.mt,.val,.fi,.mc,.hero,nav,.sheet{background:#1A1433!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* yksityiskohdat */
+.hlc.sure{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;padding:12px 14px!important;gap:12px!important}
+.hlc.sure .sw{display:none}
+.sic{position:relative;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:20px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 0 0 1px rgba(255,255,255,.08)}
+.sic u{position:absolute;top:-5px;left:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#fff;font:700 10.5px/18px var(--f);text-decoration:none;text-align:center;box-shadow:0 2px 8px rgba(124,58,237,.5)}
+.sic.sm{display:inline-grid;width:22px;height:22px;border-radius:8px;font-size:12px;margin-right:6px;vertical-align:middle}
+.lgt{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px!important;color:var(--mut)!important;margin:0 0 2px!important}
+.tg{font-style:normal;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px}
+.tg.y{background:rgba(250,204,21,.15);color:#FDE68A}.tg.n{background:rgba(251,113,133,.16);color:#FDA4AF}
+.hlc.sure .r{font:700 24px/1 var(--f)!important;text-align:right}
+.pp{display:inline-block!important;margin-top:6px!important;padding:2px 8px;border-radius:99px;background:rgba(74,222,128,.14);color:#4ADE80!important;font:600 11.5px var(--f)!important}
+.hlc.sure.top1 .sic{background:rgba(167,139,250,.25)}
+.msg.a{position:relative;padding-left:48px!important}
+.msg .av{position:absolute;left:12px;top:11px;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff;background:linear-gradient(135deg,#A78BFA,#7C3AED);box-shadow:0 0 12px rgba(139,92,246,.6)}
+.ph span{display:inline-flex;align-items:center;gap:6px}
+.mc .hd .lg{display:inline-flex;align-items:center}
+.hlc.sure .r{display:flex!important;flex-direction:column;align-items:flex-end}
+.hlc.sure>div>span:not(.lgt){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hlc.sure>div>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgt{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden}
+.btn,.btn.pri{text-transform:none!important;letter-spacing:0!important}
 /* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
 html,body{height:100%;overflow:hidden}
 .app>*{flex-shrink:0}
@@ -2083,6 +2153,21 @@ function sureBets(){
   return [...take("main", 5, x => evKey(x.ev)), ...take("ou", 3, x => evKey(x.ev)), ...take("pl", 3, x => x.prop.key.split("|").pop() || x.n)];
 }
 let sureShown = [];
+const sportIco = ev => { const lg = leagueOf(ev); if (/^(nhl|liiga|shl)$/.test(lg)) return "🏒"; if (lg === "nba") return "🏀"; if (lg !== "muut") return "⚽";
+  return ({ jalkapallo: "⚽", jaakiekko: "🏒", koripallo: "🏀", tennis: "🎾" }[sportOf(ev)] || (/american|nfl/i.test(ev.sport_key || "") ? "🏈" : /baseball/i.test(ev.sport_key || "") ? "⚾" : /hockey|jää/i.test(ev.sport_title || "") ? "🏒" : "⚽")); };
+function openSure(x){
+  const lg0 = TIP_LEAGUES.find(l => l.id === leagueOf(x.ev)), lg = lg0 && lg0.id !== "muut" ? lg0 : null, pick = x.prop ? x.prop.outcome : ocLabel(x.n);
+  showSheet(`<div class="when">${sportIco(x.ev)} ${esc(lg ? lg.label : x.ev.sport_title || "")} · ${esc(fmtTime(x.ev.commence_time))}</div>
+    <h4 id="shT" style="font:700 24px/1.15 var(--f);margin:6px 0 2px">${esc(pick)}</h4><div class="when">${x.prop ? esc(x.prop.market) + " · " : ""}${esc(x.ev.home_team)} – ${esc(x.ev.away_team)}</div>
+    <div class="ptiles" style="--n:3;margin-top:12px"><div class="hi"><span>Kerroin</span><b>${x.odds.toFixed(2)}</b></div><div><span>Todennäköisyys</span><b>${(x.p * 100).toFixed(0)} %</b></div><div><span>Arvo</span><b style="color:${x.evv >= 0 ? "var(--ok-ink)" : "var(--no-ink)"}">${x.evv >= 0 ? "+" : ""}${(x.evv * 100).toFixed(1)} %</b></div></div>
+    <div class="when" style="margin:-2px 0 8px">Paras kerroin: ${esc(x.title)}</div>
+    <div class="btns" style="margin:6px 0 4px"><button class="btn pri" id="sBet">Kirjaa veto${x.stake ? " · " + eur(x.stake) : ""}</button>${x.prop ? "" : `<button class="btn" id="sMatch">Otteluanalyysi</button>`}</div>
+    <div class="panel"><div class="ph"><span>✦ Miksi tämä on varmimpien joukossa</span></div><ul class="chk">${x.why.map(w => `<li class="${/^(Huom|Markkina on liikkunut vastaan|Omalta)/.test(w) ? "w" : ""}">${esc(w)}</li>`).join("")}</ul></div>
+    <p class="hint">Varmin ≠ varma: todennäköisyys ${(x.p * 100).toFixed(0)} % tarkoittaa, että veto häviää keskimäärin ${100 - Math.round(x.p * 100)} kertaa sadasta.</p>`);
+  $("#sBet").onclick = () => x.prop ? openBetForm({ event: x.prop.event, home: x.prop.home, away: x.prop.away, start: x.prop.start, league: x.ev.sport_title, outcome: `${x.prop.outcome} (${x.prop.market})`, book: x.title, odds: x.odds, fair: x.prop.fair, kind: "varmin" })
+    : openBetForm({ event: `${x.ev.home_team} – ${x.ev.away_team}`, home: x.ev.home_team, away: x.ev.away_team, start: x.ev.commence_time, league: x.ev.sport_title, outcome: ocLabel(x.n), book: x.title, odds: x.odds, fair: 1 / x.p, stake: x.stake, n: x.n, mk: x.A && x.A.g.market, kind: "varmin" });
+  const m = $("#sMatch"); if (m) m.onclick = () => openMatch(x.ev);
+}
 function renderSure(){
   const el = $("#hSure"); if (!el) return;
   if (sureTab === "lock"){ renderLocked(); return; }
@@ -2092,13 +2177,14 @@ function renderSure(){
   el.innerHTML = L.length ? L.map((x, i) => {
     const g = x.grp || "main", head = i === 0 || (L[i - 1].grp || "main") !== g ? `<div class="lsh">${GH[g]}</div>` : ""; if (head) gi = 0; gi++;
     const lg0 = TIP_LEAGUES.find(l => l.id === leagueOf(x.ev)), lg = lg0 && lg0.id !== "muut" ? lg0 : null;
-    return head + `<div class="hlc sure${i === 0 ? " top1" : ""}" data-s="${i}"><i class="rk">${gi}</i><div><span style="margin:0 0 2px">${x.weak ? '<span class="tag y" style="margin-right:6px">Alakanttiin</span>' : ""}${x.why.some(w => /^Uutinen vastustajasta/.test(w)) ? '<span class="tag no" style="margin-right:6px">📰 Uutinen</span>' : ""}${esc(lg ? lg.label : x.ev.sport_title || "")} · ${esc(fmtTime(x.ev.commence_time))}</span><b>${esc(x.prop ? x.prop.outcome : ocLabel(x.n))}</b><span>${x.prop ? esc(x.prop.market) + " · " : ""}${esc(x.ev.home_team)} – ${esc(x.ev.away_team)} · ${esc(x.title)}</span>
-      <ul class="sw">${x.why.slice(0, 4).map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
-      <div class="r num">${x.odds.toFixed(2)}<small>${(x.p * 100).toFixed(0)} %</small></div></div>`; }).join("")
+    const tags = (x.weak ? '<em class="tg y">Alakanttiin</em>' : "") + (x.why.some(w => /^Uutinen vastustajasta/.test(w)) ? '<em class="tg n">📰 Uutinen</em>' : "");
+    return head + `<div class="hlc sure${i === 0 ? " top1" : ""}" data-s="${i}" role="button" tabindex="0"><i class="sic">${sportIco(x.ev)}<u>${gi}</u></i><div><span class="lgt">${esc(lg ? lg.label : x.ev.sport_title || "")} · ${esc(fmtTime(x.ev.commence_time))}${tags}</span><b>${esc(x.prop ? x.prop.outcome : ocLabel(x.n))}</b><span>${x.prop ? esc(x.prop.market) + " · " : ""}${esc(x.ev.home_team)} – ${esc(x.ev.away_team)}</span></div>
+      <div class="r num">${x.odds.toFixed(2)}<small class="pp">${(x.p * 100).toFixed(0)} %</small></div></div>`; }).join("")
     + `<p class="hint" style="margin:4px 4px 0">Kaikki lajit ja sarjat. 1X2 kertoimilla 1.60–2.50, yli/alle ja pelaajat 1.50–2.80. Varmin ≠ varma: näillä kertoimilla noin joka toinen veto häviää.</p>`
     : `<div class="empty" style="padding:18px"><b>Ei sopivia kohteita ${cfg.day && cfg.day !== "all" ? "(" + dayLabel() + ")" : "seuraavan 2 vrk aikana"}${sureF !== "all" ? " tästä lajista" : ""}</b>Kertoimilla 1.60–2.50 ei löytynyt kohteita, joista olisi luotettava todennäköisyysarvio (terävä vertailuhinta tai vähintään 4 vedonvälittäjää).</div>`;
 }
 $("#hSure").addEventListener("click", e => { const c = e.target.closest("[data-s]"); if (!c) return; const x = sureShown[+c.dataset.s]; if (!x) return;
+  if (!e.target.closest("[data-sx]")) return openSure(x);
   if (x.prop){ openBetForm({ event: x.prop.event, home: x.prop.home, away: x.prop.away, start: x.prop.start, league: x.ev.sport_title, outcome: `${x.prop.outcome} (${x.prop.market})`, book: x.title, odds: x.odds, fair: x.prop.fair, kind: "varmin" }); return; }
   const v = valList.find(v => v.evo === x.ev && v.n === x.n);
   if (v) openVal(v); else openMatch(x.ev); });
@@ -2805,7 +2891,7 @@ function renderStatsBest(){
     const names = A ? A.names : [], lab = n => n === ev.home_team ? "1" : n === ev.away_team ? "2" : "X";
     const order = names.slice().sort((a, b) => "1X2".indexOf(lab(a)) - "1X2".indexOf(lab(b)));
     const best = n => { let o = 0; if (A) Object.keys(A.g.books).forEach(bk => { if (!VALUE.SHARP[bk]){ const x = A.g.books[bk].outs[n]; if (x && x.raw > o) o = x.raw; } }); return o; };
-    return `<div class="mc" data-bi="${i}" role="button" tabindex="0"><div class="hd"><span class="lg">${esc(lg ? lg.label : v.sport)} · ${esc(fmtTime(v.start))}</span><span class="evb">EV +${(v.ev * 100).toFixed(1)} %</span></div>
+    return `<div class="mc" data-bi="${i}" role="button" tabindex="0"><div class="hd"><span class="lg"><i class="sic sm">${sportIco(ev)}</i>${esc(lg ? lg.label : v.sport)} · ${esc(fmtTime(v.start))}</span><span class="evb">EV +${(v.ev * 100).toFixed(1)} %</span></div>
       <h5>${esc(ev.home_team)} – ${esc(ev.away_team)}</h5>
       <div class="ox" style="--n:${order.length || 1}">${order.map(n => `<div class="${n === v.n ? "hi" : ""}"><span>${lab(n)}</span><b>${best(n) ? best(n).toFixed(2) : "–"}</b></div>`).join("")}</div></div>`;
   }).join("") : `<div class="empty" style="padding:18px"><b>Ei arvokohteita juuri nyt</b>Lista päivittyy, kun kertoimet liikkuvat.</div>`;
@@ -2982,8 +3068,8 @@ function renderChat(){
   const mentions = t => { if (!valUpdated) return ""; const low = String(t).toLowerCase(), seen = new Set();
     const hits = buildAllBets().filter(b => { const [h, a] = String(b.event).split(" – "); const ok = [h, a].some(x => x && x.length > 3 && low.includes(x.toLowerCase().split(" ")[0])) && !seen.has(b.event); if (ok) seen.add(b.event); return ok; }).slice(0, 4);
     return hits.length ? `<div class="mrows">${hits.map(b => `<div class="mrow" data-mb="${esc(b.event)}|${esc(b.pick)}"><i>${/jää|nhl|liiga|hockey/i.test(b.sub + b.event) ? "🏒" : "⚽"}</i><div><b>${esc(b.event)}</b><span>${esc(b.pick)}${b.odds ? " (" + b.odds.toFixed(2) + ")" : ""}</span></div><span class="evb g">EV ${esc(b.tag)}</span></div>`).join("")}</div>` : ""; };
-  log.innerHTML = chat.length ? chat.map(m => `<div class="msg ${m.role === "user" ? "u" : "a"}${m.err ? " err" : ""}">${esc(m.content)}${m.role !== "user" && !m.err && !m.pending ? mentions(m.content) : ""}</div>`).join("")
-    : `<div class="msg a">Hei! Kysy minulta päivän vedoista. Vastaan sovelluksen ajantasaisen datan perusteella: arvovedot, päivän varmimmat, buustit ja erikoisvedot.</div>`;
+  log.innerHTML = chat.length ? chat.map(m => `<div class="msg ${m.role === "user" ? "u" : "a"}${m.err ? " err" : ""}">${m.role === "user" ? "" : '<i class="av">✦</i>'}${esc(m.content)}${m.role !== "user" && !m.err && !m.pending ? mentions(m.content) : ""}</div>`).join("")
+    : `<div class="msg a"><i class="av">✦</i>Hei! Kysy minulta päivän vedoista. Vastaan sovelluksen ajantasaisen datan perusteella: arvovedot, päivän varmimmat, buustit ja erikoisvedot.</div>`;
   $("#chatEx").innerHTML = CHAT_EX.map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("");
   const ap = document.querySelector(".app"); if (ap) ap.scrollTop = ap.scrollHeight;
 }
@@ -3247,15 +3333,15 @@ function openMatch(ev){
     const hh = oddsHist[evKey(ev)]; if (hh && hh.pts.length > 1){ const a0 = hh.pts[0].f[top], z0 = hh.pts[hh.pts.length - 1].f[top]; if (a0 && z0 && Math.abs(z0 - a0) >= 0.01) L.push(`Markkina on liikkunut: ${esc(ocLabel(top))} ${(a0 * 100).toFixed(0)} % → ${(z0 * 100).toFixed(0)} %.`); }
     if (bv && bv.e > 0) L.push(`Paras arvo: ${esc(ocLabel(bv.n))} ${bv.o.raw.toFixed(2)} (${esc(bv.t.split(", ")[0])}) on reilua hintaa ${(1 / A.fair[bv.n]).toFixed(2)} parempi.`);
     else W.push("Yksikään kerroin ei ole reilua hintaa parempi – tässä ottelussa ei ole arvoa juuri nyt.");
-    est = `<div class="panel"><div class="ph"><span>Arvio</span><em>markkina + malli</em></div>
+    est = `<div class="panel"><div class="ph"><span>✦ Arvio</span><em>markkina + malli</em></div>
       <div class="ptiles" style="--n:${order.length}">${order.map(n => `<div class="${n === top ? "hi" : ""}"><span>${lab(n)}</span><b>${(P[n] * 100).toFixed(0)} %</b></div>`).join("")}</div>
       ${bv ? `<div class="mvrow"><span>Paras kerroin: <b style="font-size:17px">${bv.o.raw.toFixed(2)}</b> <span class="hint">${esc(ocLabel(bv.n))} · ${esc(bv.t.split(", ")[0])}</span></span><span class="evb ${bv.e > 0 ? "g" : ""}">${bv.e > 0 ? "↑ EV +" : "EV "}${(bv.e * 100).toFixed(1)} %</span></div>` : ""}</div>
       <div class="panel" id="aiSum"><div class="ph"><span>✦ Tekoälyn yhteenveto</span><em>datasta</em></div><p class="aiw hint">Kirjoitetaan…</p></div>
-      <div class="panel"><div class="ph"><span>Yhteenveto</span><em>datasta</em></div><ul class="chk">${L.map(x => `<li>${x}</li>`).join("")}${W.map(x => `<li class="w">${x}</li>`).join("")}</ul></div>`;
+      <div class="panel"><div class="ph"><span>☰ Yhteenveto</span><em>datasta</em></div><ul class="chk">${L.map(x => `<li>${x}</li>`).join("")}${W.map(x => `<li class="w">${x}</li>`).join("")}</ul></div>`;
   }
   const badge = n => { let h = 7; for (const c of String(n)) h = (h * 131 + c.charCodeAt(0) * 17) % 360; const ini = String(n).split(/\s+/).filter(w => w.length > 1).slice(0, 2).map(w => w[0]).join("").toUpperCase(); return `<div class="bd" style="background:linear-gradient(135deg,hsl(${h} 55% 45%),hsl(${(h + 40) % 360} 60% 30%))">${esc(ini || "?")}</div>`; };
   const mk = A ? ({ h2h: "Voittaja", h2h_3_way: "1X2 varsinainen peliaika" }[A.g.market] || A.g.market) : "";
-  showSheet(`<div class="pgbar"><button id="shBack" aria-label="Takaisin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><b id="shT">Otteluanalyysi</b><span></span></div>
+  showSheet(`<div class="pgbar"><button id="shBack" aria-label="Takaisin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><b id="shT">Otteluanalyysi</b><button id="shStar" aria-label="Seuraa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>
     <div class="when">${esc(lg ? lg.label : ev.sport_title || "")} · ${esc(fmtTime(ev.commence_time))}</div>
     <div class="teams"><div>${badge(ev.home_team)}<b>${esc(ev.home_team)}</b></div><i>–</i><div>${badge(ev.away_team)}<b>${esc(ev.away_team)}</b></div></div>
     <div class="btns" style="margin:6px 0 2px;justify-content:center">${watchBtnHtml({ home: ev.home_team, away: ev.away_team, start: ev.commence_time, league: lg ? lg.label : ev.sport_title })}</div>
@@ -3267,6 +3353,7 @@ function openMatch(ev){
     <div data-pane="t" hidden>${matchAnalysis(ev, A).replace("<h3>Analyysi</h3>", "")}</div>
     <div data-pane="u" hidden><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div></div></div>`, true);
   if (A) fillAiSummary(ev);
+  const st = $("#shStar"); if (st) st.onclick = () => { const w = $("#sheet [data-watch]") || $("#sheet .btns .btn"); if (w) w.click(); st.style.color = "#A78BFA"; };
   $("#mTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("#mTabs button").forEach(x => x.classList.toggle("on", x === b)); $$("#sheet [data-pane]").forEach(x => { x.hidden = x.dataset.pane !== b.dataset.p; }); });
   loadNews(ev.home_team, ev.away_team, () => sheetBet === ev, leagueOf(ev));
 }
