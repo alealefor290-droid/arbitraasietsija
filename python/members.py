@@ -45,6 +45,8 @@ def recipients():
                 seen.add(r["endpoint"])
         except Exception as e:
             print(f"  Supabase: tilausten haku epäonnistui ({e})")
+    else:
+        print("  Supabase: SUPABASE_URL tai SUPABASE_SERVICE_KEY puuttuu GitHubin salaisuuksista")
     raw = os.environ.get("PUSH_SUBSCRIPTION")
     if raw:
         try:
