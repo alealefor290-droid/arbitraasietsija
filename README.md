@@ -31,14 +31,15 @@ Avaa Vercelin antama osoite puhelimella ja lisää sovellus kotinäytölle (iPho
 
 Ilmainen The Odds API -taso antaa 500 krediittiä kuukaudessa. Yksi haku maksaa sarjat × markkinat × alueet krediittiä.
 
-### 3. Automaattinen haku ja Telegram-hälytykset
+### 3. Automaattinen haku
 
-GitHub Actions ajaa `python/arb_finder.py`:n kahden tunnin välein ja lähettää uudet arbitraasit Telegramiin.
+GitHub Actions ajaa `python/arb_finder.py`:n kahden tunnin välein. Jokaisesta uudesta arbitraasista tehdään issue (tunniste `arbitraasi`), josta GitHub-sovellus lähettää ilmoituksen puhelimeen.
 
-1. Luo Telegramissa botti: avaa **@BotFather**, kirjoita `/newbot` ja kopioi token.
-2. Lähetä botillesi mikä tahansa viesti. Avaa sitten `https://api.telegram.org/bot<TOKEN>/getUpdates` ja kopioi `chat` → `id`.
-3. Lisää GitHubissa **Settings → Secrets and variables → Actions → New repository secret** kolme salaisuutta: `ODDS_API_KEY`, `TELEGRAM_TOKEN` ja `TELEGRAM_CHAT_ID`.
-4. Kokeile: **Actions → Arbitraasihaku → Run workflow**.
+1. Lisää GitHubissa **Settings → Secrets and variables → Actions → New repository secret**: `ODDS_API_KEY`.
+2. Kokeile: **Actions → Arbitraasihaku → Run workflow**.
+3. Asenna puhelimeen GitHub-sovellus ja salli sen ilmoitukset.
+
+Hälytykset myös Telegramiin (valinnainen): luo botti **@BotFather**illa, lähetä sille viesti, hae chat id osoitteesta `https://api.telegram.org/bot<TOKEN>/getUpdates` ja lisää salaisuudet `TELEGRAM_TOKEN` ja `TELEGRAM_CHAT_ID`.
 
 Sarjat, markkinat ja vedonvälittäjät muutetaan tiedostossa `python/config.ci.json`, hakuväli tiedostossa `.github/workflows/haku.yml` (`cron`).
 

@@ -348,6 +348,33 @@ def arb_text(a):
     return "\n".join(lines)
 
 
+# ================================================================ GitHub-issue-hälytys
+
+def send_github_issue(a):
+    """
+    GitHub Actionsissa: tekee uudesta arbitraasista issuen, josta GitHub-sovellus
+    lähettää ilmoituksen puhelimeen. Käytössä kun GITHUB_TOKEN, GITHUB_REPOSITORY ja
+    ARB_GITHUB_ISSUES=1 on asetettu.
+    """
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo and os.environ.get("ARB_GITHUB_ISSUES") == "1"):
+        return False
+    title = f"{'⚠️ ' if a['suspicious'] else ''}+{a['worst_pct']:.2f} % · {a['event']} · {a['market']}"
+    body = arb_text(a) + "\n\n_Tarkista kertoimet vedonvälittäjien sivuilta ennen pelaamista._"
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/issues",
+        data=json.dumps({"title": title, "body": body, "labels": ["arbitraasi"]}).encode(),
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                 "Content-Type": "application/json"},
+        method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.status == 201
+    except Exception as e:
+        print(f"  GitHub-issue-virhe: {e}")
+        return False
+
+
 # ================================================================ pääsilmukka
 
 def run_once(cfg, db, demo_file=None):
@@ -376,6 +403,7 @@ def run_once(cfg, db, demo_file=None):
         print("\n" + tag + arb_text(a))
     for a in new:
         send_telegram(cfg, arb_text(a))
+        send_github_issue(a)
 
 
 def main():

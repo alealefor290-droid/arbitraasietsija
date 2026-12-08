@@ -1,9 +1,11 @@
 # Automaattinen arbitraasihaku: GitHub ajaa python/arb_finder.py:n ajastetusti ja lähettää uudet arbitraasit Telegramiin.
 #
-# Tarvittavat salaisuudet (Settings → Secrets and variables → Actions → New repository secret):
-#   ODDS_API_KEY       The Odds API -avain
-#   TELEGRAM_TOKEN     botin token (@BotFather)
-#   TELEGRAM_CHAT_ID   oma chat id
+# Uusista arbitraaseista tehdään issue (tunniste "arbitraasi"), josta GitHub-sovellus ilmoittaa puhelimeen.
+#
+# Salaisuudet (Settings → Secrets and variables → Actions → New repository secret):
+#   ODDS_API_KEY       The Odds API -avain (pakollinen)
+#   TELEGRAM_TOKEN     botin token (@BotFather) – valinnainen, jos haluat hälytykset myös Telegramiin
+#   TELEGRAM_CHAT_ID   oma chat id – valinnainen
 #
 # Asetukset (sarjat, markkinat, vedonvälittäjät, panos) ovat tiedostossa python/config.ci.json.
 # Ajot näkyvät GitHubissa: Actions → Arbitraasihaku. Voit ajaa myös käsin: Run workflow.
@@ -20,6 +22,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: arbitraasihaku
@@ -50,9 +53,10 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ARB_GITHUB_ISSUES: '1'
         run: |
           if [ -z "$ODDS_API_KEY" ]; then echo "::error::Salaisuus ODDS_API_KEY puuttuu."; exit 1; fi
-          if [ -z "$TELEGRAM_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "::warning::Telegram-salaisuudet puuttuvat, hälytyksiä ei lähetetä."; fi
           python3 arb_finder.py --config config.ci.json
           echo "::group::Tilastot"
           python3 arb_finder.py --config config.ci.json --stats
