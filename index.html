@@ -209,6 +209,8 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   <h3 id="hNewsH" hidden>Uutisvinkit</h3>
   <div class="hl" id="hNews" hidden></div>
   <div class="qtiles" id="hQuick"></div>
+  <h3>Markkinakatsaus</h3>
+  <div id="hMarket"></div>
   <h3>Parhaat nyt</h3>
   <div class="hl" id="hTop"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
   <h3 id="hPropsH" hidden>Muut vedot</h3>
@@ -385,6 +387,7 @@ details.flt[open] summary::after{content:"–"}
 <section id="v-kassa" data-title="Kassa" hidden>
   <div class="stats" id="kStats"></div>
   <div id="kChart" style="margin:-2px 0 12px"></div>
+  <div id="kBreak"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
     <label class="f">Aloituskassa €<input type="number" id="k0" min="0" step="10" inputmode="decimal" placeholder="esim. 500"></label>
     <label class="f">Kelly-osuus<select id="kKelly"><option value="0.125">⅛ (varovainen)</option><option value="0.25">¼ (suositus)</option><option value="0.5">½ (rohkea)</option></select></label>
@@ -728,6 +731,70 @@ nav button.on{background:none!important}
 nav button.on::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:2px;background:var(--sun);box-shadow:0 0 12px var(--sun)}
 main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .sheet{border-radius:18px 18px 0 0}
+/* ===== Futuristinen kerros: HUD-kulmat, skannausviiva, hehkureunat, analyysipaneelit ===== */
+:root{--c1:#6FAE12;--c2:#9D7BF5;--c3:#C78A0A;--c4:#2E9BD6}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+/* sivun väliotsikot numeroidaan kuin ohjauspaneelissa */
+#v-koti{counter-reset:sec}
+#v-koti h3:not([hidden]){counter-increment:sec}
+#v-koti h3:not([hidden])::before{content:counter(sec,decimal-leading-zero);width:auto;height:auto;background:none;box-shadow:none;color:var(--sun);margin-right:10px;font:700 11px var(--mono);vertical-align:0;text-shadow:0 0 10px color-mix(in srgb,var(--sun) 60%,transparent)}
+#v-koti h3:not([hidden])::after{content:"";display:inline-block;width:40px;height:1px;margin-left:10px;vertical-align:3px;background:linear-gradient(90deg,var(--line),transparent)}
+/* hero: pyörivä hehkureuna + skannausviiva */
+.hero{overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1px;background:conic-gradient(from var(--ang),transparent 0 60%,color-mix(in srgb,var(--sun) 80%,transparent) 75%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
+.hero::after{content:"";position:absolute;left:0;right:0;top:-40%;height:40%;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--sun) 7%,transparent),transparent);animation:scan 5s ease-in-out infinite}
+@keyframes spin{to{--ang:360deg}}
+@keyframes scan{0%{top:-40%}60%,100%{top:110%}}
+/* HUD-kulmat paneeleihin ja tulostauluun */
+.panel,.board,.gm{position:relative}
+.panel::before,.panel::after,.board::before{content:"";position:absolute;width:10px;height:10px;pointer-events:none;border-color:color-mix(in srgb,var(--sun) 70%,transparent);border-style:solid;border-width:0}
+.panel::before,.board::before{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px;border-top-left-radius:6px}
+.panel::after{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:6px}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));box-shadow:var(--edge);border-radius:12px;padding:12px 14px 14px;margin-bottom:10px;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.ph span{font:700 11.5px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink)}
+.ph em{font:12px var(--f);font-style:normal;color:var(--mut);text-align:right}
+.insight{margin:10px 0 0;font-size:13.5px;color:var(--mut);line-height:1.45;border-left:2px solid var(--sun);padding-left:10px}.insight b{color:var(--ink)}
+/* vaakapalkit */
+.hb{display:grid;gap:7px}
+.hbr{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;cursor:default}
+.hbl{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbt{height:10px;border-radius:2px;background:rgba(255,255,255,.04);overflow:hidden}
+.hbt i{display:block;height:100%;border-radius:0 4px 4px 0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hbr b{font:700 12.5px var(--mono);color:var(--ink);min-width:52px;text-align:right}
+.hbr:hover .hbt{background:rgba(255,255,255,.08)}
+/* todennäköisyyspalkki */
+.pbar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden}
+.pbar i{display:block;min-width:2px;cursor:default}
+.plg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--mut)}
+.plg em,.ctip em{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.plg b{color:var(--ink);font:700 12.5px var(--mono);margin-left:2px}
+/* viivakaavio */
+.lc svg{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y}
+.lc .gl{stroke:rgba(255,255,255,.06);stroke-width:1}
+.lc .zl{stroke:rgba(255,255,255,.22);stroke-width:1;stroke-dasharray:3 3}
+.lc .ax{fill:var(--mut);font:10px var(--mono)}
+.lc .el{fill:var(--ink);font:700 10px var(--mono)}
+.lc .xh{stroke:rgba(255,255,255,.35);stroke-width:1}
+.ctip{position:fixed;z-index:200;pointer-events:none;background:rgba(8,11,19,.96);box-shadow:inset 0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.5);border-radius:8px;padding:7px 10px;font:12px var(--f);color:var(--ink);max-width:260px}
+.ctip .th{display:block;font:700 10.5px var(--mono);color:var(--mut);margin-bottom:3px}
+.ctip b{font-family:var(--mono)}
+/* datataulukot */
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{font:700 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.dt th:first-child,.dt td:first-child{text-align:left}
+.dt td{text-align:right;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.05);font-family:var(--mono)}
+.dt td:first-child{font-family:var(--f);color:var(--ink)}
+.dt tr:hover td{background:rgba(255,255,255,.03)}
+/* korttien hehku ja syöttö */
+.hlc,.mt,.val,.gm,.panel{transition:transform .15s,box-shadow .2s}
+.hlc:active,.mt:active,.val:active{transform:scale(.985)}
+.qt{position:relative;overflow:hidden}
+.qt::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--sun),transparent);opacity:.55}
+.qt.mm::after{background:linear-gradient(90deg,transparent,var(--meme),transparent)}
+.badge{animation:bp 2.4s ease-in-out infinite}
+@keyframes bp{50%{box-shadow:0 0 22px color-mix(in srgb,var(--sun) 70%,transparent)}}
+@media (prefers-reduced-motion:reduce){.hero::before,.hero::after,.badge{animation:none}}
 </style>
 <script src="/lib/oddsmerge.js"></script>
 <script id="core">
@@ -1495,6 +1562,7 @@ function renderKassa(){
     const d = pts.map((v, i) => `${i ? "L" : "M"}${(i / (pts.length - 1) * W).toFixed(1)},${(H - 4 - (v - mn) / r * (H - 8)).toFixed(1)}`).join("");
     $("#kChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:70px;display:block" aria-label="Kassan kehitys"><path d="${d}" fill="none" stroke="var(--sun)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
   } else $("#kChart").innerHTML = "";
+  $("#kBreak").innerHTML = kassaBreakdown();
   const row = b => { const pr = betProfit(b), c = b.close ? b.odds / b.close - 1 : null;
     return `<article class="mt" style="cursor:default" data-bid="${b.id}"><div class="hd"><span>${esc(b.league || b.book)}${b.start ? " · " + esc(fmtTime(b.start)) : ""}</span><span class="tag ${b.st === "won" ? "ok" : b.st === "lost" ? "no" : "y"}">${b.st === "open" ? "Auki" : b.st === "won" ? "+" + eur(pr) : b.st === "lost" ? eur(pr) : "Mitätön"}</span></div>
       <h4>${esc(b.outcome)}</h4>
@@ -1934,7 +2002,7 @@ function lockedRow(p, i){
 function renderLocked(){
   const el = $("#hSure"); if (!el) return;
   const d = sureLock && sureLock.days && sureLock.days[todayKey()];
-  el.innerHTML = d && d.picks.length ? d.picks.map(lockedRow).join("") + `<p class="hint" style="margin:4px 4px 0">Lukittu ${new Date(d.locked * 1000).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })} – tämä lista ei enää muutu. Tulokset päivittyvät pelien jälkeen.</p>`
+  el.innerHTML = d && d.picks.length ? d.picks.map(lockedRow).join("") + `<p class="hint" style="margin:4px 4px 0">Lukittu ${new Date(d.locked * 1000).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })} – tämä lista ei enää muutu. Tulokset päivittyvät pelien jälkeen. Mukana vain sarjat, joiden tulos saadaan haettua automaattisesti.</p>`
     : `<div class="empty" style="padding:18px"><b>${sureLock ? "Tämän päivän listaa ei ole vielä lukittu" : "Haetaan…"}</b>Taustahaku lukitsee päivän top 5:n klo 10 alkaen ensimmäisellä ajollaan.</div>`;
 }
 function openSureHist(){
@@ -1944,6 +2012,8 @@ function openSureHist(){
     <div class="stats">${[[s.done ? (hit * 100).toFixed(0) + " %" : "–", `osumat ${s.won}/${s.done}`], [s.done ? (s.exp / s.done * 100).toFixed(0) + " %" : "–", "odotettu osuma"],
       [s.done ? (s.profit >= 0 ? "+" : "") + s.profit.toFixed(2) + " u" : "–", "tulos 1 u panoksilla"], [s.done ? ((s.profit / s.done) * 100).toFixed(1) + " %" : "–", "ROI"]]
       .map(([v, l]) => `<div class="stat"><b class="num">${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
+    <p class="note" style="margin:0 0 10px">Lukittuun listaan valitaan vain sarjoista, joiden lopputulos saadaan haettua automaattisesti (NHL, NBA, NCAA, Liiga, suuret jalkapallosarjat ja Englannin sarjat National Leagueen asti). Siksi lukittu lista voi erota Nyt-listasta.</p>
+    ${histCharts()}
     <p class="hint" style="margin:0 0 10px">Jos osumaprosentti pysyy pitkään odotetun yläpuolella, valinta toimii. Muutama päivä on vielä tuuria – luotettava kuva vaatii satoja kohteita.${s.open ? ` ${s.open} kohdetta odottaa tulosta.` : ""}</p>
     ${days.length ? days.map(([d, x]) => { const w = x.picks.filter(p => p.result === "won").length, l = x.picks.filter(p => p.result === "lost").length;
       return `<h3>${esc(new Date(d + "T12:00:00").toLocaleDateString("fi-FI", { weekday: "short", day: "numeric", month: "numeric" }))} · ${w}–${l}</h3>${x.picks.map(lockedRow).join("")}`; }).join("")
@@ -2028,6 +2098,156 @@ $("#memList").addEventListener("toggle", async e => {
 }, true);
 $("#memOut").addEventListener("click", () => { LS.set("member", null); member = null; renderMember(); showGate(); });
 
+
+/* ================= analyysikaaviot (SVG, ei kirjastoja) =================
+   Väripaletti tarkistettu värisokeusvalidaattorilla tummalle pinnalle: --c1..--c4.
+   Ohuet merkit, 2 px viivat, hover-tooltip, suorat nimiöt, aina myös taulukkonäkymä. */
+const CC = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)"];
+let tipEl = null;
+function chartTip(html, x, y){
+  if (!tipEl){ tipEl = document.createElement("div"); tipEl.className = "ctip"; document.body.appendChild(tipEl); }
+  if (!html){ tipEl.hidden = true; return; }
+  tipEl.hidden = false; tipEl.innerHTML = html;
+  const w = tipEl.offsetWidth; tipEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, x - w / 2)) + "px"; tipEl.style.top = (y - tipEl.offsetHeight - 12) + "px";
+}
+document.addEventListener("pointermove", e => { const t = e.target.closest("[data-tip]"); if (t) chartTip(t.dataset.tip, e.clientX, e.clientY); else if (tipEl && !tipEl.hidden && !e.target.closest(".lc")) chartTip(""); }, { passive: true });
+document.addEventListener("pointerdown", e => { const t = e.target.closest("[data-tip]"); if (t) chartTip(t.dataset.tip, e.clientX, e.clientY); });
+// Vaakapalkit: rows = [{label, value, sub, tip}] – yksi sarja, ei selitettä
+function hBars(rows, o = {}){
+  if (!rows.length) return "";
+  const max = o.max || Math.max(...rows.map(r => Math.abs(r.value)), 1e-9);
+  return `<div class="hb">${rows.map(r => `<div class="hbr" data-tip="${esc(r.tip || `${r.label}: ${o.fmt ? o.fmt(r.value) : r.value}`)}"><span class="hbl">${esc(r.label)}</span><span class="hbt"><i style="width:${Math.max(1.5, Math.abs(r.value) / max * 100).toFixed(1)}%;background:${r.color || o.color || "var(--c1)"}"></i></span><b class="num">${o.fmt ? o.fmt(r.value) : r.value}</b></div>`).join("")}</div>`;
+}
+// Pinottu todennäköisyyspalkki: parts = [{label, p}]
+function probBar(parts){
+  return `<div class="pbar">${parts.map((x, i) => `<i style="flex:${x.p};background:${CC[i % 4]}" data-tip="${esc(x.label)}: ${(x.p * 100).toFixed(1)} %"></i>`).join("")}</div>
+    <div class="plg">${parts.map((x, i) => `<span><em style="background:${CC[i % 4]}"></em>${esc(x.label)} <b class="num">${(x.p * 100).toFixed(0)} %</b></span>`).join("")}</div>`;
+}
+// Viivakaavio: series = [{name, pts:[[t,v]]}], hiusristikko + tooltip, nimet viivojen päissä
+let lcId = 0;
+function lineChart(series, o = {}){
+  series = series.filter(s => s.pts.length > 1); if (!series.length) return "";
+  const W = 320, H = o.h || 150, P = { l: 34, r: 64, t: 10, b: 22 };
+  const xs = series.flatMap(s => s.pts.map(p => p[0])), ys = series.flatMap(s => s.pts.map(p => p[1]));
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 === x0) x1 = x0 + 1;
+  let y0 = o.y0 ?? Math.min(...ys), y1 = o.y1 ?? Math.max(...ys); if (y1 - y0 < 1e-9){ y0 -= 1; y1 += 1; } const pad = (y1 - y0) * 0.12; if (o.y0 == null) y0 -= pad; if (o.y1 == null) y1 += pad;
+  const X = t => P.l + (t - x0) / (x1 - x0) * (W - P.l - P.r), Y = v => P.t + (1 - (v - y0) / (y1 - y0)) * (H - P.t - P.b);
+  const fmt = o.fmt || (v => v.toFixed(2)), tf = o.tf || (t => new Date(t).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }));
+  const ticks = [y0 + (y1 - y0) * 0.15, (y0 + y1) / 2, y1 - (y1 - y0) * 0.15];
+  const id = "lc" + (++lcId);
+  const ends = series.map((s, i) => ({ s, i, y: Y(s.pts[s.pts.length - 1][1]) })).sort((a, b) => a.y - b.y);
+  for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 13) ends[k].y = ends[k - 1].y + 13;
+  const data = JSON.stringify(series.map(s => ({ n: s.name, p: s.pts })));
+  return `<div class="lc" id="${id}" data-x0="${x0}" data-x1="${x1}" data-pl="${P.l}" data-pr="${P.r}" data-w="${W}" data-ser='${esc(data)}' data-fmt="${o.pct ? "pct" : o.eur ? "eur" : "num"}">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "Kaavio")}">
+      ${o.zero != null ? `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(o.zero)}" y2="${Y(o.zero)}" class="zl"/>` : ""}
+      ${ticks.map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${P.l - 6}" y="${Y(v) + 3.5}" class="ax" text-anchor="end">${fmt(v)}</text>`).join("")}
+      <text x="${P.l}" y="${H - 5}" class="ax">${esc(tf(x0))}</text><text x="${W - P.r}" y="${H - 5}" class="ax" text-anchor="end">${esc(tf(x1))}</text>
+      ${series.map((s, i) => `<path d="${s.pts.map((p, k) => `${k ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("")}" fill="none" stroke="${CC[i % 4]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <circle cx="${X(s.pts[s.pts.length - 1][0])}" cy="${Y(s.pts[s.pts.length - 1][1])}" r="3.5" fill="${CC[i % 4]}" stroke="var(--bg)" stroke-width="2"/>`).join("")}
+      ${ends.map(e => `<text x="${W - P.r + 8}" y="${e.y + 3.5}" class="el">${esc(e.s.name.length > 9 ? e.s.name.slice(0, 8) + "…" : e.s.name)} ${fmt(e.s.pts[e.s.pts.length - 1][1])}</text>`).join("")}
+      <line class="xh" y1="${P.t}" y2="${H - P.b}" x1="-10" x2="-10"/>
+    </svg></div>`;
+}
+// hiusristikko: lähin aikapiste kaikista sarjoista
+document.addEventListener("pointermove", e => {
+  const c = e.target.closest(".lc"); if (!c) return;
+  const svg = c.querySelector("svg"), r = svg.getBoundingClientRect(), W = +c.dataset.w, pl = +c.dataset.pl, pr = +c.dataset.pr;
+  const sx = (e.clientX - r.left) / r.width * W; if (sx < pl || sx > W - pr){ c.querySelector(".xh").setAttribute("x1", -10); c.querySelector(".xh").setAttribute("x2", -10); chartTip(""); return; }
+  const x0 = +c.dataset.x0, x1 = +c.dataset.x1, t = x0 + (sx - pl) / (W - pl - pr) * (x1 - x0);
+  const ser = JSON.parse(c.dataset.ser), f = c.dataset.fmt, F = v => f === "pct" ? (v * 100).toFixed(1) + " %" : f === "eur" ? eur(v) : v.toFixed(2);
+  let best = null; ser.forEach(s => s.p.forEach(p => { if (!best || Math.abs(p[0] - t) < Math.abs(best - t)) best = p[0]; }));
+  const lx = pl + (best - x0) / (x1 - x0) * (W - pl - pr); c.querySelector(".xh").setAttribute("x1", lx); c.querySelector(".xh").setAttribute("x2", lx);
+  const rows = ser.map((s, i) => { let q = null; s.p.forEach(p => { if (p[0] <= best) q = p; }); return q ? `<div><em style="background:${CC[i % 4]}"></em>${esc(s.n)} <b>${F(q[1])}</b></div>` : ""; }).join("");
+  chartTip(`<span class="th">${new Date(best).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</span>${rows}`, e.clientX, e.clientY);
+}, { passive: true });
+
+/* --- markkina-analyysi: vedonvälittäjien kate ja parhaat hinnat --- */
+function marketStats(){
+  const now = Date.now(), M = {}, B = {};
+  lastEvents.forEach(ev => {
+    const t = Date.parse(ev.commence_time); if (!(t > now) || t - now > 72 * 3600e3) return;
+    const A = mainGroup(ev, now); if (!A) return;
+    const names = A.names;
+    Object.entries(A.g.books).forEach(([k, b]) => {
+      if (!names.every(n => b.outs[n] && b.outs[n].raw > 1)) return;
+      const over = names.reduce((s, n) => s + 1 / b.outs[n].raw, 0) - 1;
+      if (over < -0.02 || over > 0.25) return;
+      const m = M[b.title] || (M[b.title] = { n: 0, s: 0, sharp: !!VALUE.SHARP[k] }); m.n++; m.s += over;
+    });
+    names.forEach(n => { let best = null; Object.entries(A.g.books).forEach(([k, b]) => { if (VALUE.SHARP[k]) return; const o = b.outs[n]; if (o && (!best || o.raw > best.raw)) best = { raw: o.raw, t: b.title }; });
+      if (best){ const x = B[best.t] || (B[best.t] = 0); B[best.t] = x + 1; } });
+  });
+  const margins = Object.entries(M).filter(([, m]) => m.n >= 5).map(([t, m]) => ({ t, v: m.s / m.n, n: m.n, sharp: m.sharp })).sort((a, b) => a.v - b.v);
+  const totalBest = Object.values(B).reduce((s, x) => s + x, 0);
+  const best = Object.entries(B).map(([t, n]) => ({ t, v: n / (totalBest || 1), n })).sort((a, b) => b.v - a.v).slice(0, 8);
+  const bySport = {}; lastEvents.forEach(ev => { const s = sportOf(ev); bySport[s] = (bySport[s] || 0) + 1; });
+  const vBySport = {}; valList.filter(v => !v.susp).forEach(v => { const s = sportOf(v.evo); vBySport[s] = (vBySport[s] || 0) + 1; });
+  return { margins, best, bySport, vBySport };
+}
+const SPORT_FI = { jalkapallo: "Jalkapallo", jaakiekko: "Jääkiekko", koripallo: "Koripallo", tennis: "Tennis", muut: "Muut" };
+function renderMarket(){
+  const el = $("#hMarket"); if (!el) return;
+  if (!valUpdated || !lastEvents.length){ el.innerHTML = ""; return; }
+  const S = marketStats();
+  const vk = S.margins.find(m => /veikkaus/i.test(m.t)), sm = S.margins.find(m => m.sharp);
+  el.innerHTML = (S.margins.length < 2 ? "" : `<div class="panel">
+    <div class="ph"><span>Vedonvälittäjien kate</span><em>pienempi = parempi pelaajalle</em></div>
+    ${hBars(S.margins.slice(0, 9).map(m => ({ label: m.t, value: m.v, color: m.sharp ? "var(--c4)" : /veikkaus/i.test(m.t) ? "var(--c3)" : "var(--c1)", tip: `${m.t}: keskimäärin ${(m.v * 100).toFixed(1)} % kate · ${m.n} ottelua` })), { fmt: v => (v * 100).toFixed(1) + " %" })}
+    ${vk && sm ? `<p class="insight">Veikkaus pitää voittajavedoissa keskimäärin <b>${(vk.v * 100).toFixed(1)} %</b> katetta, ${esc(sm.t)} vain <b>${(sm.v * 100).toFixed(1)} %</b>. Siksi Veikkauksen kertoimet ovat harvoin parhaita – paitsi buusteissa.</p>` : ""}
+  </div>`) + `
+  <div class="panel">
+    <div class="ph"><span>Kuka maksaa parhaiten</span><em>osuus lopputuloksista, joissa paras kerroin</em></div>
+    ${hBars(S.best.map(b => ({ label: b.t, value: b.v, tip: `${b.t}: paras kerroin ${b.n} lopputuloksessa` })), { fmt: v => Math.round(v * 100) + " %", color: "var(--c2)" })}
+  </div>
+  <div class="panel">
+    <div class="ph"><span>Ottelut ja arvovedot lajeittain</span><em>seuraavat 3 vrk</em></div>
+    <table class="dt num"><thead><tr><th>Laji</th><th>Ottelut</th><th>Arvovedot</th><th>Osuus</th></tr></thead><tbody>
+    ${Object.entries(S.bySport).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<tr><td>${SPORT_FI[k] || k}</td><td>${n}</td><td>${S.vBySport[k] || 0}</td><td>${((S.vBySport[k] || 0) / n * 100).toFixed(1)} %</td></tr>`).join("")}
+    </tbody></table>
+  </div>`;
+}
+
+/* --- ottelun analyysi (ottelukortin sisällä) --- */
+function matchAnalysis(ev, A){
+  if (!A) return "";
+  const now = Date.now(), names = A.names;
+  const parts = names.map(n => ({ label: ocLabel(n), p: A.fair[n] }));
+  const rows = Object.entries(A.g.books).map(([k, b]) => { const ok = names.every(n => b.outs[n]); const over = ok ? names.reduce((s, n) => s + 1 / b.outs[n].raw, 0) - 1 : null; return { t: b.title, over, sharp: !!VALUE.SHARP[k] }; }).filter(r => r.over != null).sort((a, b) => a.over - b.over);
+  const h = oddsHist[evKey(ev)];
+  const lc = h && h.pts.length > 1 ? lineChart(names.map(n => ({ name: ocLabel(n), pts: h.pts.filter(p => p.f[n] != null).map(p => [p.t, p.f[n]]) })), { pct: true, fmt: v => (v * 100).toFixed(0) + " %", label: "Oikean todennäköisyyden kehitys" }) : "";
+  // arvo: paras kerroin vs oikea hinta
+  const ev2 = names.map(n => { let best = null; Object.entries(A.g.books).forEach(([k, b]) => { if (VALUE.SHARP[k] || A.refKeys.has(k)) return; const o = b.outs[n]; if (o && (!best || o.eff > best.eff)) best = { ...o, t: b.title }; }); return best ? { n, best, e: A.fair[n] * best.eff - 1 } : null; }).filter(Boolean);
+  return `<h3>Analyysi</h3>
+    <div class="panel"><div class="ph"><span>Oikea todennäköisyys</span><em>${esc(A.ref)}</em></div>${probBar(parts)}</div>
+    <div class="panel"><div class="ph"><span>Paras kerroin vs oikea hinta</span><em>odotettu tuotto</em></div>
+      ${hBars(ev2.map(x => ({ label: `${ocLabel(x.n)} ${x.best.raw.toFixed(2)}`, value: x.e, color: x.e >= 0 ? "var(--c1)" : "var(--mut)", tip: `${ocLabel(x.n)}: ${x.best.raw.toFixed(2)} @ ${x.best.t} · oikea ${(1 / A.fair[x.n]).toFixed(2)} · ${(x.e * 100).toFixed(1)} %` })), { fmt: v => (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + " %", max: Math.max(0.05, ...ev2.map(x => Math.abs(x.e))) })}</div>
+    <div class="panel"><div class="ph"><span>Kate vedonvälittäjittäin</span><em>tässä ottelussa</em></div>
+      ${hBars(rows.map(r => ({ label: r.t, value: r.over, color: r.sharp ? "var(--c4)" : /veikkaus/i.test(r.t) ? "var(--c3)" : "var(--c1)" })), { fmt: v => (v * 100).toFixed(1) + " %" })}</div>
+    ${lc ? `<div class="panel"><div class="ph"><span>Markkinan liike</span><em>${h.pts.length} havaintoa</em></div>${lc}</div>` : ""}`;
+}
+
+/* --- historian kaaviot --- */
+function histCharts(){
+  const days = Object.entries(sureLock && sureLock.days || {}).sort((a, b) => a[0].localeCompare(b[0]));
+  let cum = 0, exp = 0; const pts = [], ept = [];
+  days.forEach(([d, x]) => x.picks.filter(p => p.result === "won" || p.result === "lost").sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).forEach(p => {
+    cum += p.result === "won" ? p.odds - 1 : -1; exp += p.p * p.odds - 1; const t = Date.parse(p.start); pts.push([t, cum]); ept.push([t, exp]); }));
+  const bySport = {}; days.forEach(([, x]) => x.picks.forEach(p => { if (p.result !== "won" && p.result !== "lost") return; const s = sportOf({ sport_key: p.sport, sport_title: p.league }); const o = bySport[s] || (bySport[s] = { n: 0, w: 0, u: 0 }); o.n++; if (p.result === "won") o.w++; o.u += p.result === "won" ? p.odds - 1 : -1; }));
+  return (pts.length > 1 ? `<div class="panel"><div class="ph"><span>Tulos yksiköissä</span><em>1 u jokaiseen kohteeseen</em></div>${lineChart([{ name: "Toteutunut", pts }, { name: "Odotettu", pts: ept }], { fmt: v => (v >= 0 ? "+" : "") + v.toFixed(1), zero: 0, tf: t => new Date(t).toLocaleDateString("fi-FI", { day: "numeric", month: "numeric" }), label: "Kumulatiivinen tulos" })}</div>` : "")
+    + (Object.keys(bySport).length ? `<div class="panel"><div class="ph"><span>Lajeittain</span></div><table class="dt num"><thead><tr><th>Laji</th><th>Kohteet</th><th>Osumat</th><th>Tulos</th></tr></thead><tbody>${Object.entries(bySport).map(([k, o]) => `<tr><td>${SPORT_FI[k] || k}</td><td>${o.n}</td><td>${(o.w / o.n * 100).toFixed(0)} %</td><td>${o.u >= 0 ? "+" : ""}${o.u.toFixed(2)} u</td></tr>`).join("")}</tbody></table></div>` : "");
+}
+
+/* --- Kassan erittely --- */
+function kassaBreakdown(){
+  const done = bets.filter(b => b.st === "won" || b.st === "lost"); if (!done.length) return "";
+  const K = {}; done.forEach(b => { const k = { arvo: "Arvovedot", buusti: "Buustit", erikois: "Muut vedot", varmin: "Varmimmat" }[b.kind] || "Omat"; const o = K[k] || (K[k] = { n: 0, st: 0, pr: 0, clv: [] }); o.n++; o.st += b.stake; o.pr += betProfit(b); if (b.close) o.clv.push(b.odds / b.close - 1); });
+  const pts = []; let c = 0; done.slice().sort((a, b) => a.t - b.t).forEach(b => { c += betProfit(b); pts.push([b.t, c]); });
+  return `${pts.length > 1 ? `<div class="panel"><div class="ph"><span>Tuloksen kehitys</span></div>${lineChart([{ name: "Tulos", pts }], { eur: true, fmt: v => (v >= 0 ? "+" : "") + v.toFixed(0) + " €", zero: 0, tf: t => new Date(t).toLocaleDateString("fi-FI", { day: "numeric", month: "numeric" }) })}</div>` : ""}
+    <div class="panel"><div class="ph"><span>Erittely vetotyypeittäin</span></div><table class="dt num"><thead><tr><th>Tyyppi</th><th>Vedot</th><th>ROI</th><th>CLV</th></tr></thead><tbody>
+    ${Object.entries(K).map(([k, o]) => `<tr><td>${k}</td><td>${o.n}</td><td>${o.st ? ((o.pr / o.st) * 100).toFixed(1) + " %" : "–"}</td><td>${o.clv.length ? ((o.clv.reduce((s, x) => s + x, 0) / o.clv.length) * 100).toFixed(1) + " %" : "–"}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
 /* --- kerrointaulu: juokseva rivi parhaista kohteista --- */
 function renderTicker(){
   const T = [];
@@ -2046,7 +2266,7 @@ let homeEvents = [];
 function renderHome(){
   if (!$("#hTop")) return;
   const now = Date.now();
-  renderSure(); renderNewsTips(); renderTicker(); renderSureChips(); renderQuick(); renderHomeProps(); renderHomeMeme();
+  renderSure(); renderNewsTips(); renderTicker(); renderSureChips(); renderQuick(); renderMarket(); renderHomeProps(); renderHomeMeme();
   if (!valUpdated){ return; }
   // Päivän vinkit: parhaat arvovedot + liikkeet, joissa vedonvälittäjä ei ole seurannut
   const vals = valList.filter(v => v.ev >= 0.03 && !v.susp && inTipLeagues(v.lg) && inDay(v.start)).sort((a, b) => valScore(b) - valScore(a)).slice(0, 3);
@@ -2163,6 +2383,7 @@ function openMatch(ev){
     <div class="when">${esc(A ? ({ h2h: "Voittaja", h2h_3_way: "1X2 varsinainen peliaika" }[A.g.market] || A.g.market) : "")}</div>
     <h3>Kertoimet</h3>${table || `<p class="note" style="margin:0">Liian vähän kertoimia.</p>`}
     <p class="hint" style="margin-top:8px">Vihreä = paras kerroin; prosentti = odotettu tuotto oikeaan hintaan verrattuna.</p>
+    ${matchAnalysis(ev, A)}
     ${mv ? `<h3>Kertoimien liike</h3><div class="ai" style="background:var(--surface);border-radius:16px;padding:6px 14px">${mv}</div><p class="hint" style="margin-top:6px">${h.pts.length} havaintoa · ${fmtDur(h.pts[h.pts.length - 1].t - h.pts[0].t)}</p>` : ""}
     <h3>Uutiset ja loukkaantumiset</h3><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div></div>`);
   loadNews(ev.home_team, ev.away_team, () => sheetBet === ev, leagueOf(ev));
