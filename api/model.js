@@ -25,6 +25,28 @@ async function espnInjuries(sport) {
   });
 }
 
+// ---------- peliohjelma (ESPN): pelatut päivät (väsymys) ja NHL:n aloittavat maalivahdit ----------
+const etDate = t => new Date(t - 5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+async function espnSchedule(sport) {
+  return memo('sch-' + sport, 20 * 60e3, async () => {
+    const now = Date.now(), days = [-3, -2, -1, 0, 1, 2].map(d => etDate(now + d * 864e5));
+    const played = {}, goalies = {};
+    await pool(days, 3, async day => {
+      const d = await get(`https://site.api.espn.com/apis/site/v2/sports/${sport}/scoreboard?dates=${day}&limit=100`);
+      for (const e of d.events || []) {
+        const c = (e.competitions || [])[0] || {};
+        for (const t of c.competitors || []) {
+          const nm = (t.team || {}).displayName; if (!nm) continue;
+          (played[nm] = played[nm] || []).push(day);
+          const g = (t.probables || []).find(x => /goalie/i.test(x.name || ''));
+          if (g && g.athlete) (goalies[nm] = goalies[nm] || {})[day] = { name: g.athlete.displayName, confirmed: /confirm/i.test((g.status || {}).type || '') };
+        }
+      }
+    });
+    return { played, goalies };
+  });
+}
+
 // ---------- NHL ----------
 async function nhl() {
   return memo('nhl', 3 * 3600e3, async () => {
@@ -35,15 +57,19 @@ async function nhl() {
       teams[name] = { ab, gp: t.gamesPlayed, gf: t.goalFor, ga: t.goalAgainst, hgp: t.homeGamesPlayed, hgf: t.homeGoalsFor, hga: t.homeGoalsAgainst, rgp: t.roadGamesPlayed, rgf: t.roadGoalsFor, rga: t.roadGoalsAgainst, l10gf: t.l10GoalsFor, l10ga: t.l10GoalsAgainst };
       gf += t.goalFor; gp += t.gamesPlayed;
     }
-    const players = {};
+    const players = {}, gk = {};
     await pool(Object.entries(teams), 6, async ([name, t]) => {
       const c = await get(`https://api-web.nhle.com/v1/club-stats/${t.ab}/now`);
       for (const p of c.skaters || []) {
         const nm = `${(p.firstName || {}).default} ${(p.lastName || {}).default}`;
         players[pkey(nm)] = { name: nm, team: name, pos: p.positionCode, gp: p.gamesPlayed, g: p.goals, a: p.assists, pts: p.points, s: p.shots, toi: Math.round(p.avgTimeOnIcePerGame || 0) };
       }
+      for (const p of c.goalies || []) {
+        const nm = `${(p.firstName || {}).default} ${(p.lastName || {}).default}`;
+        gk[pkey(nm)] = { name: nm, team: name, gs: p.gamesStarted || 0, sa: p.shotsAgainst || 0, ga: p.goalsAgainst || 0 };
+      }
     });
-    return { league: 'nhl', avg: gp ? gf / gp : 3, home: 1.04, teams, players };
+    return { league: 'nhl', avg: gp ? gf / gp : 3, home: 1.04, teams, players, gk };
   });
 }
 
@@ -76,7 +102,13 @@ async function liiga() {
     }
     const injuries = {};
     Object.values(players).forEach(p => { if (p.injured || p.suspended) (injuries[p.team] = injuries[p.team] || []).push({ name: p.name, pos: p.pos, status: p.injured ? 'Loukkaantunut' : 'Pelikielto', pts: p.pts }); });
-    return { league: 'liiga', avg: gp ? gf / gp : 2.8, home: 1.06, teams, players, injuries };
+    const played = {}, now2 = Date.now();
+    for (const g of games || []) {
+      const t = Date.parse(g.start); if (!(t > now2 - 4 * 864e5 && t < now2 + 3 * 864e5)) continue;
+      const day = new Date(t + 2 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+      for (const tm of [g.homeTeam, g.awayTeam]) if (tm && tm.teamName) (played[tm.teamName] = played[tm.teamName] || []).push(day);
+    }
+    return { league: 'liiga', avg: gp ? gf / gp : 2.8, home: 1.06, teams, players, injuries, played };
   });
 }
 
@@ -106,6 +138,7 @@ function ratings(ms, at) {
   }
   return { teams: out, hAvg: hs / w, aAvg: as / w };
 }
+const ELO_HFA = 60;
 const pois = (l, k) => { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; };
 function probs(lh, la) {
   let H = 0, D = 0, A = 0, o25 = 0, btts = 0;
@@ -117,7 +150,7 @@ async function football() {
   return memo('football', 6 * 3600e3, async () => {
     const now = new Date(), y = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
     const cur = `${String(y).slice(2)}${String(y + 1).slice(2)}`, prev = `${String(y - 1).slice(2)}${String(y).slice(2)}`;
-    const leagues = {}; const bt = { n: 0, llModel: 0, llMarket: 0, llBlend: 0, bets: 0, profit: 0 };
+    const leagues = {}; const bt = { n: 0, llModel: 0, llMarket: 0, llBlend: 0, llPois: 0, llElo: 0, bets: 0, profit: 0 };
     await pool(Object.keys(DIVS), 5, async div => {
       const [c, p] = await Promise.all([get(`https://www.football-data.co.uk/mmz4281/${cur}/${div}.csv`, 20000, true).catch(() => ''), get(`https://www.football-data.co.uk/mmz4281/${prev}/${div}.csv`, 20000, true).catch(() => '')]);
       const rows = [...parseCsv(p).map(r => ({ ...r, prev: true })), ...parseCsv(c)].filter(r => r.HomeTeam && r.FTHG !== undefined && r.FTHG !== '');
@@ -125,6 +158,14 @@ async function football() {
         oc: [+r.BFECH || +r.PSCH || +r.AvgCH, +r.BFECD || +r.PSCD || +r.AvgCD, +r.BFECA || +r.PSCA || +r.AvgCA] })).filter(m => isFinite(m.t));
       ms.sort((a, b) => a.t - b.t);
       const R = ratings(ms, Date.now() + 864e5); if (!R) return;
+      // oma Elo-luku: kaikki ottelut aikajärjestyksessä, ottelua edeltävä luku talteen testiä varten
+      const elo = {};
+      for (const m of ms) {
+        const rh = elo[m.h] ?? 1500, ra = elo[m.a] ?? 1500; m.eh = rh; m.ea = ra;
+        const E = 1 / (1 + 10 ** (-(rh + ELO_HFA - ra) / 400)), S = m.hg > m.ag ? 1 : m.hg === m.ag ? 0.5 : 0;
+        const k = 20 * Math.max(1, Math.log2(Math.abs(m.hg - m.ag) + 1));
+        elo[m.h] = rh + k * (S - E); elo[m.a] = ra - k * (S - E);
+      }
       // takautuva testi: tämän kauden ottelut, ennuste vain aiemmista otteluista
       const cs = ms.filter(m => !m.prev);
       cs.forEach((m, i) => {
@@ -132,15 +173,34 @@ async function football() {
         const r = ratings(ms, m.t); if (!r || !r.teams[m.h] || !r.teams[m.a]) return;
         const lh = r.hAvg * r.teams[m.h].att * r.teams[m.a].def, la = r.aAvg * r.teams[m.a].att * r.teams[m.h].def, P = probs(lh, la);
         const inv = m.oc.map(o => 1 / o), s = inv[0] + inv[1] + inv[2], mk = inv.map(x => x / s);
-        const res = m.hg > m.ag ? 0 : m.hg === m.ag ? 1 : 2, pm = [P.H, P.D, P.A];
+        const res = m.hg > m.ag ? 0 : m.hg === m.ag ? 1 : 2, pp = [P.H, P.D, P.A];
+        const E = 1 / (1 + 10 ** (-(m.eh + ELO_HFA - m.ea) / 400)), pe = [(1 - P.D) * E, P.D, (1 - P.D) * (1 - E)];
+        const pm = pp.map((x, k) => (x + pe[k]) / 2);
+        bt.llPois -= Math.log(Math.max(1e-6, pp[res])); bt.llElo -= Math.log(Math.max(1e-6, pe[res]));
         const blend = pm.map((x, k) => 0.35 * x + 0.65 * mk[k]);
         bt.n++; bt.llModel -= Math.log(Math.max(1e-6, pm[res])); bt.llMarket -= Math.log(mk[res]); bt.llBlend -= Math.log(blend[res]);
         // simuloitu veto loppukertoimella, kun yhdistelmä näkee yli 4 % edun
         [0, 1, 2].forEach(k => { const e = blend[k] * m.oc[k] - 1; if (e > 0.04) { bt.bets++; bt.profit += res === k ? m.oc[k] - 1 : -1; } });
       });
+      Object.keys(R.teams).forEach(n => { R.teams[n].elo = Math.round(elo[n] ?? 1500); });
       leagues[div] = { name: DIVS[div], hAvg: R.hAvg, aAvg: R.aAvg, teams: R.teams, games: cs.length };
     });
-    return { league: 'football', leagues, backtest: { matches: bt.n, logLossModel: bt.n ? bt.llModel / bt.n : null, logLossMarket: bt.n ? bt.llMarket / bt.n : null, logLossBlend: bt.n ? bt.llBlend / bt.n : null, bets: bt.bets, roi: bt.bets ? bt.profit / bt.bets : null } };
+    return { league: 'football', leagues, backtest: { matches: bt.n, logLossModel: bt.n ? bt.llModel / bt.n : null, logLossMarket: bt.n ? bt.llMarket / bt.n : null, logLossBlend: bt.n ? bt.llBlend / bt.n : null, logLossPoisson: bt.n ? bt.llPois / bt.n : null, logLossElo: bt.n ? bt.llElo / bt.n : null, bets: bt.bets, roi: bt.bets ? bt.profit / bt.bets : null } };
+  });
+}
+
+// ---------- tennis: ATP/WTA-rankingpisteet (ESPN) ----------
+async function tennis() {
+  return memo('tennis', 12 * 3600e3, async () => {
+    const players = {};
+    for (const tour of ['atp', 'wta']) {
+      const d = await get(`https://site.api.espn.com/apis/site/v2/sports/tennis/${tour}/rankings`).catch(() => ({}));
+      for (const r of ((d.rankings || [])[0] || {}).ranks || []) {
+        const a = r.athlete || {}; if (!a.displayName) continue;
+        players[pkey(a.displayName)] = { name: a.displayName, rank: r.current, pts: r.points, tour };
+      }
+    }
+    return { league: 'tennis', players };
   });
 }
 
@@ -148,12 +208,13 @@ module.exports = async (req, res) => {
   const lg = String((req.query || {}).league || 'nhl');
   try {
     let d;
-    if (lg === 'nhl') { d = await nhl(); d.injuries = await espnInjuries('hockey/nhl').catch(() => ({})); }
+    if (lg === 'nhl') { d = { ...(await nhl()) }; d.injuries = await espnInjuries('hockey/nhl').catch(() => ({})); Object.assign(d, await espnSchedule('hockey/nhl').catch(() => ({}))); }
     else if (lg === 'liiga') d = await liiga();
+    else if (lg === 'tennis') d = await tennis();
     else if (lg === 'football') d = await football();
-    else if (lg === 'nba') d = { league: 'nba', injuries: await espnInjuries('basketball/nba').catch(() => ({})) };
+    else if (lg === 'nba') d = { league: 'nba', injuries: await espnInjuries('basketball/nba').catch(() => ({})), ...(await espnSchedule('basketball/nba').catch(() => ({}))) };
     else return res.status(400).json({ error: 'tuntematon' });
-    res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=21600');
+    res.setHeader('Cache-Control', `s-maxage=${lg === 'nhl' || lg === 'nba' ? 900 : 3600}, stale-while-revalidate=21600`);
     res.status(200).json({ updated: Date.now(), ...d });
   } catch (e) { res.status(200).json({ error: e.message }); }
 };

@@ -1803,6 +1803,9 @@ function sureBets(){
     if (inj){ const opp = inj[side === "home" ? "away" : "home"].filter(x => (x.pts || 0) >= 8), own = inj[side].filter(x => (x.pts || 0) >= 8);
       if (opp.length){ sc += Math.min(0.02, opp.length * 0.008); why.push(`Vastustajalta poissa: ${opp.slice(0, 2).map(x => `${x.name} (${x.pts} p)`).join(", ")}`); }
       if (own.length){ sc -= Math.min(0.03, own.length * 0.012); why.push(`Omalta joukkueelta poissa: ${own.slice(0, 2).map(x => `${x.name} (${x.pts} p)`).join(", ")}`); } }
+    // väsymys ja maalivahdit (NHL, Liiga, NBA)
+    const fx = side ? factors(ev) : null;
+    if (fx) fx.notes.filter(x => /eilen|heikompi|vahvempi/.test(x)).slice(0, 2).forEach(x => why.push(x));
     // uutiset: vastustajan poissaolot plussaa, omat miinusta
     const nw = newsFor(ev);
     if (side){ const own = nw[side], opp = nw[side === "home" ? "away" : "home"];
@@ -2330,7 +2333,7 @@ let MODELS = {}, modelsBusy = false;
 async function loadModels(){
   if (modelsBusy || MODELS._t && Date.now() - MODELS._t < 3 * 3600e3) return;
   modelsBusy = true;
-  await Promise.all(["football", "nhl", "liiga", "nba"].map(async l => { try { const r = await fetch(`/api/model?league=${l}`); if (r.ok){ const d = await r.json(); if (!d.error) MODELS[l] = d; } } catch {} }));
+  await Promise.all(["football", "nhl", "liiga", "nba", "tennis"].map(async l => { try { const r = await fetch(`/api/model?league=${l}`); if (r.ok){ const d = await r.json(); if (!d.error) MODELS[l] = d; } } catch {} }));
   MODELS._t = Date.now(); modelsBusy = false;
   if (view === "koti") renderHome();
 }
@@ -2343,6 +2346,31 @@ function grid(lh, la, dc){
   const over = line => Object.entries(tot).reduce((s, [g, p]) => s + (+g > line ? p : 0), 0);
   return { H, D, A, over };
 }
+// ottelun lisätekijät: väsymys (pelasi eilen) ja NHL:n aloittavat maalivahdit
+const dayKey = (t, off) => new Date(t + off * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
+function factors(ev){
+  const lg = leagueOf(ev), M = MODELS[lg]; if (!M || !M.played || !/^(nhl|liiga|nba)$/.test(lg)) return null;
+  const t = Date.parse(ev.commence_time), off = lg === "liiga" ? 2 : -5, f = { notes: [], adj: { H: 1, A: 1 } };
+  const side = (team, k) => {
+    const tk = findTeam(M.played, team);
+    if (tk && M.played[tk].includes(dayKey(t - 864e5, off))){ f.notes.push(`${team} pelasi eilen (väsymys)`); f.adj[k] *= 0.95; f.adj[k === "H" ? "A" : "H"] *= 1.04; }
+    const gk = M.goalies && findTeam(M.goalies, team), g = gk && M.goalies[gk][dayKey(t, off)];
+    if (g && M.gk){
+      const st = M.gk[pkeyJs(g.name)], mates = Object.values(M.gk).filter(x => x.team === (st ? st.team : ""));
+      const tsa = mates.reduce((s, x) => s + x.sa, 0), tga = mates.reduce((s, x) => s + x.ga, 0);
+      let txt = `${team}: maalissa ${g.name} (${g.confirmed ? "vahvistettu" : "arvio"})`;
+      if (st && st.sa && tsa){
+        const svT = 1 - tga / tsa, svG = 1 - ((st.ga + (1 - svT) * 300) / (st.sa + 300));
+        const fx = Math.min(1.15, Math.max(0.85, (1 - svG) / (1 - svT)));
+        f.adj[k === "H" ? "A" : "H"] *= fx;
+        txt += ` · torjunta ${(1 - st.ga / st.sa).toFixed(3).slice(1)}` + (fx > 1.03 ? " – heikompi kuin joukkueen muut" : fx < 0.97 ? " – vahvempi kuin joukkueen muut" : "");
+      }
+      f.notes.push(txt);
+    }
+  };
+  side(ev.home_team, "H"); side(ev.away_team, "A");
+  return f;
+}
 // ottelun ennuste: odotetut maalit ja todennäköisyydet
 function matchModel(ev){
   const sp = sportOf(ev), lg = leagueOf(ev);
@@ -2350,14 +2378,24 @@ function matchModel(ev){
     for (const L of Object.values(MODELS.football.leagues)){
       const h = findTeam(L.teams, ev.home_team), a = findTeam(L.teams, ev.away_team); if (!h || !a) continue;
       const lh = L.hAvg * L.teams[h].att * L.teams[a].def, la = L.aAvg * L.teams[a].att * L.teams[h].def;
-      const g = grid(lh, la, 1.06); return { src: `Maalimalli · ${L.name}`, lh, la, ...g, draws: true };
+      const g = grid(lh, la, 1.06);
+      // Elo-luku toisena arviona (puolet painosta)
+      const eh = L.teams[h].elo, ea = L.teams[a].elo;
+      if (eh && ea){ const E = 1 / (1 + 10 ** (-(eh + 60 - ea) / 400)); g.H = (g.H + (1 - g.D) * E) / 2; g.A = (g.A + (1 - g.D) * (1 - E)) / 2; }
+      return { src: `Maalimalli + Elo · ${L.name}`, lh, la, ...g, draws: true, notes: eh && ea ? [`Elo-luvut ${eh} – ${ea}`] : [] };
     }
   }
   if (sp === "jaakiekko" && (lg === "nhl" || lg === "liiga") && MODELS[lg]){
     const M = MODELS[lg], h = findTeam(M.teams, ev.home_team), a = findTeam(M.teams, ev.away_team); if (!h || !a) return null;
     const T = M.teams, half = M.avg, att = t => (T[t].gf / T[t].gp) / half, def = t => (T[t].ga / T[t].gp) / half;
-    const lh = half * att(h) * def(a) * M.home, la = half * att(a) * def(h) / M.home;
-    const g = grid(lh, la); return { src: `Maalimalli · ${lg === "nhl" ? "NHL" : "Liiga"}`, lh, la, ...g, draws: true, hockey: true };
+    const f = factors(ev) || { notes: [], adj: { H: 1, A: 1 } };
+    const lh = half * att(h) * def(a) * M.home * f.adj.H, la = half * att(a) * def(h) / M.home * f.adj.A;
+    const g = grid(lh, la); return { src: `Maalimalli · ${lg === "nhl" ? "NHL" : "Liiga"}`, lh, la, ...g, draws: true, hockey: true, notes: f.notes };
+  }
+  if (sp === "tennis" && MODELS.tennis){
+    const P = MODELS.tennis.players, h = P[pkeyJs(ev.home_team)], a = P[pkeyJs(ev.away_team)]; if (!h || !a || !h.pts || !a.pts) return null;
+    const pH = 1 / (1 + a.pts / h.pts);
+    return { src: `Rankingmalli · ${h.tour.toUpperCase()}`, H: pH, A: 1 - pH, D: 0, twoWay: true, notes: [`Ranking ${h.rank}. (${h.pts} p) – ${a.rank}. (${a.pts} p)`] };
   }
   return null;
 }
@@ -2365,6 +2403,7 @@ function matchModel(ev){
 function modelP(ev, mk, name){
   const m = matchModel(ev); if (!m) return null;
   const side = name === ev.home_team ? "H" : name === ev.away_team ? "A" : name === "Draw" ? "D" : null; if (!side) return null;
+  if (m.twoWay) return side === "D" ? null : m[side];
   if (m.hockey && mk === "h2h"){ const share = m.H / (m.H + m.A); return side === "H" ? m.H + m.D * share : side === "A" ? m.A + m.D * (1 - share) : null; }
   return { H: m.H, D: m.D, A: m.A }[side];
 }
@@ -2381,18 +2420,46 @@ function modelPanel(ev, A){
   let html = "";
   if (m){
     const fair = A ? A.fair : {}, nm = { H: ev.home_team, D: "Draw", A: ev.away_team };
-    const rows = (A && A.g.market === "h2h" && m.hockey ? ["H", "A"] : ["H", "D", "A"]).map(k => { const mp = modelP(ev, A ? A.g.market : "h2h_3_way", nm[k]); const fp = fair[nm[k]]; return `<tr><td>${esc(ocLabel(nm[k]))}</td><td>${mp != null ? (mp * 100).toFixed(0) + " %" : "–"}</td><td>${fp ? (fp * 100).toFixed(0) + " %" : "–"}</td><td>${mp != null && fp ? ((mp - fp) * 100 >= 0 ? "+" : "") + ((mp - fp) * 100).toFixed(0) + " %-yks" : "–"}</td></tr>`; }).join("");
+    const rows = (m.twoWay || (A && A.g.market === "h2h" && m.hockey) ? ["H", "A"] : ["H", "D", "A"]).map(k => { const mp = modelP(ev, A ? A.g.market : "h2h_3_way", nm[k]); const fp = fair[nm[k]]; return `<tr><td>${esc(ocLabel(nm[k]))}</td><td>${mp != null ? (mp * 100).toFixed(0) + " %" : "–"}</td><td>${fp ? (fp * 100).toFixed(0) + " %" : "–"}</td><td>${mp != null && fp ? ((mp - fp) * 100 >= 0 ? "+" : "") + ((mp - fp) * 100).toFixed(0) + " %-yks" : "–"}</td></tr>`; }).join("");
     const lines = m.hockey ? [4.5, 5.5, 6.5] : [1.5, 2.5, 3.5];
     html += `<div class="panel"><div class="ph"><span>Tilastomalli</span><em>${esc(m.src)}</em></div>
       <table class="dt num"><thead><tr><th>Lopputulos</th><th>Malli</th><th>Markkina</th><th>Ero</th></tr></thead><tbody>${rows}</tbody></table>
-      <p class="insight">Odotetut maalit <b>${m.lh.toFixed(2)} – ${m.la.toFixed(2)}</b> · ${lines.map(l => `yli ${l}: <b>${(m.over(l) * 100).toFixed(0)} %</b>`).join(" · ")}${m.hockey ? " (varsinainen peliaika)" : ""}</p>
+      ${m.over ? `<p class="insight">Odotetut maalit <b>${m.lh.toFixed(2)} – ${m.la.toFixed(2)}</b> · ${lines.map(l => `yli ${l}: <b>${(m.over(l) * 100).toFixed(0)} %</b>`).join(" · ")}${m.hockey ? " (varsinainen peliaika)" : ""}</p>` : ""}
+      ${(m.notes || []).length ? `<p class="hint" style="margin:6px 0 0">${m.notes.map(esc).join("<br>")}</p>` : ""}
       ${!m.hockey && MODELS.football && MODELS.football.backtest ? `<p class="hint" style="margin:6px 0 0">Malli on testattu ${MODELS.football.backtest.matches} ottelulla: yksinään se on markkinaa epätarkempi, joten se on toinen mielipide – ei syy pelata markkinaa vastaan.</p>` : ""}</div>`;
+  }
+  const fx = !m && factors(ev);
+  if (fx && fx.notes.length) html += `<div class="panel"><div class="ph"><span>Tekijät</span><em>peliohjelma</em></div><p class="hint" style="margin:0">${fx.notes.map(esc).join("<br>")}</p></div>`;
+  const cp = ESPN_PATH[leagueOf(ev)];
+  if (cp && Date.parse(ev.commence_time) > Date.now() - 3 * 3600e3){
+    const id = "ctx" + Math.random().toString(36).slice(2, 8);
+    html += `<div id="${id}"></div>`;
+    setTimeout(() => loadCtx(id, cp, ev), 0);
   }
   if (inj && (inj.home.length || inj.away.length)){
     const L = (t, xs) => xs.length ? `<div class="mvrow" style="align-items:start"><span><b>${esc(t)}</b></span><span style="text-align:right">${xs.slice(0, 6).map(x => `${esc(x.name)}${x.pts != null ? ` <span class="hint">(${x.pts} p${x.gp ? "/" + x.gp + " o" : ""})</span>` : ""} <span class="tag ${/out|loukkaant|reserve|\bir\b|pelikielto|suspen/i.test(x.status) ? "no" : "y"}" style="font-size:10.5px">${esc(x.status)}</span>`).join("<br>")}</span></div>` : "";
     html += `<div class="panel"><div class="ph"><span>Poissaolot</span><em>${leagueOf(ev) === "liiga" ? "Liigan tilasto" : "ESPN"}</em></div>${L(ev.home_team, inj.home)}${L(ev.away_team, inj.away)}</div>`;
   }
   return html;
+}
+// kokoonpanot ja sää (haetaan vasta kun ottelu avataan)
+const ESPN_PATH = { epl: "soccer/eng.1", laliga: "soccer/esp.1", bundesliga: "soccer/ger.1", seriea: "soccer/ita.1", ligue1: "soccer/fra.1", ucl: "soccer/uefa.champions", uel: "soccer/uefa.europa", veikkausliiga: "soccer/fin.1" };
+async function loadCtx(id, path, ev){
+  try {
+    const r = await fetch(`/api/context?path=${path}&home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}&start=${encodeURIComponent(ev.commence_time)}`);
+    const d = r.ok ? await r.json() : null, el = document.getElementById(id); if (!d || !el) return;
+    const L = [];
+    if (d.lineups){
+      for (const [k, t] of [["home", ev.home_team], ["away", ev.away_team]]){
+        const x = d.lineups[k]; if (!x) continue;
+        if (!x.published) continue;
+        L.push(x.missing.length ? `<b>${esc(t)}</b>: ${x.missing.map(m => `${esc(m.name)} (${m.goals} maalia) ${m.status}`).join(", ")}` : `<b>${esc(t)}</b>: kokoonpano julkaistu, maalintekijät mukana`);
+      }
+      if (!L.length) L.push("Kokoonpanot julkaistaan noin tunti ennen ottelua.");
+    }
+    if (d.weather){ const w = d.weather; L.push(`Sää (${esc(w.city)}): ${w.temp} °C, tuuli ${w.wind} m/s, sade ${w.rain} mm${w.rough ? " – <b>vaikeat olosuhteet, maaleja yleensä vähemmän</b>" : ""}`); }
+    if (L.length) el.innerHTML = `<div class="panel"><div class="ph"><span>Ennen ottelua</span><em>ESPN · Open-Meteo</em></div><p class="hint" style="margin:0">${L.join("<br>")}</p></div>`;
+  } catch {}
 }
 function backtestPanel(){
   const b = MODELS.football && MODELS.football.backtest; if (!b || !b.matches) return "";
