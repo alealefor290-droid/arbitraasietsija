@@ -139,9 +139,13 @@ def _espn_day(day):
             if not h or not a or not st.get("completed"):
                 continue
             det = st.get("shortDetail") or ""
+            nreg = 3 if lg.startswith("hockey") else 4 if lg.startswith("basketball") else 2
+            def reg(c):
+                ls = [float(x.get("value") or 0) for x in (c.get("linescores") or [])]
+                return int(sum(ls[:nreg])) if len(ls) >= nreg else None
             res.append({"home_team": h["team"]["displayName"], "away_team": a["team"]["displayName"], "commence_time": e.get("date"),
                         "hs": int(h.get("score") or 0), "as": int(a.get("score") or 0), "extra": bool(re.search(r"OT|SO|AET|Pen", det)),
-                        "detail": det, "src": "ESPN"})
+                        "rh": reg(h), "ra": reg(a), "id": e.get("id"), "lg": lg, "detail": det, "src": "ESPN"})
     return res
 
 
@@ -161,13 +165,126 @@ def _liiga():
                 if not g.get("ended"):
                     continue
                 h, a = g.get("homeTeam") or {}, g.get("awayTeam") or {}
+                per = [x for x in (g.get("periods") or []) if x.get("category") == "NORMAL"]
+                pl = {}
+                for tm in (h, a):
+                    for ge in tm.get("goalEvents") or []:
+                        if (ge.get("period") or 0) > 4:
+                            continue   # voittolaukauskilpailu ei ole maali tilastoissa
+                        sp = ge.get("scorerPlayer") or {}
+                        k = pkey(f"{sp.get('firstName', '')} {sp.get('lastName', '')}")
+                        pl.setdefault(k, {"g": 0, "a": 0})["g"] += 1
+                        for ap in ge.get("assistantPlayers") or []:
+                            pl.setdefault(pkey(f"{ap.get('firstName', '')} {ap.get('lastName', '')}"), {"g": 0, "a": 0})["a"] += 1
                 out.append({"home_team": h.get("teamName"), "away_team": a.get("teamName"), "commence_time": g.get("start"),
-                            "hs": int(h.get("goals") or 0), "as": int(a.get("goals") or 0),
+                            "hs": int(h.get("goals") or 0), "as": int(a.get("goals") or 0), "players": pl, "shots": False,
+                            "rh": sum(int(x.get("homeTeamGoals") or 0) for x in per) if per else None,
+                            "ra": sum(int(x.get("awayTeamGoals") or 0) for x in per) if per else None,
                             "extra": (g.get("finishedType") or "") != "ENDED_DURING_REGULAR_GAME_TIME", "detail": g.get("finishedType") or "", "src": "Liiga"})
         except Exception:
             pass
     _liiga_cache = out
     return out
+
+
+def pkey(n):
+    import unicodedata
+    s = unicodedata.normalize("NFD", str(n or "")).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[^a-z0-9, -]", "", s).strip()
+    if "," in s:
+        l, f = [x.strip() for x in s.split(",", 1)]
+        s = f"{f} {l}"
+    w = [x for x in re.split(r"[\s-]+", s) if x]
+    return f"{w[-1]} {w[0][0]}" if len(w) >= 2 else (w[0] if w else "")
+
+
+_espn_players = {}
+
+
+def _espn_box(g):
+    """Pelaajatilastot ESPN:n otteluraportista: {pkey: {g, a, s}}."""
+    k = (g.get("lg"), g.get("id"))
+    if k in _espn_players:
+        return _espn_players[k]
+    out = {}
+    try:
+        d = _http(f"https://site.api.espn.com/apis/site/v2/sports/{g['lg']}/summary?event={g['id']}", timeout=20)
+        for team in (d.get("boxscore") or {}).get("players") or []:
+            for st in team.get("statistics") or []:
+                labels = [str(x).upper() for x in (st.get("labels") or [])]
+                keys = [str(x).lower() for x in (st.get("keys") or [])]
+                def ix(*names):
+                    for n in names:
+                        if n.upper() in labels:
+                            return labels.index(n.upper())
+                        if n.lower() in keys:
+                            return keys.index(n.lower())
+                    return None
+                ig, ia, isg = ix("G", "goals"), ix("A", "assists"), ix("S", "SOG", "shotsTotal", "shots")
+                for at in st.get("athletes") or []:
+                    vals = at.get("stats") or []
+                    nm = pkey((at.get("athlete") or {}).get("displayName"))
+                    num = lambda i: int(float(vals[i])) if i is not None and i < len(vals) and str(vals[i]).replace(".", "", 1).isdigit() else None
+                    o = out.setdefault(nm, {"g": 0, "a": 0, "s": None})
+                    if num(ig) is not None: o["g"] = num(ig)
+                    if num(ia) is not None: o["a"] = num(ia)
+                    if num(isg) is not None: o["s"] = num(isg)
+        # jalkapallo: maalit tapahtumista
+        for ev in d.get("keyEvents") or []:
+            if "goal" in str((ev.get("type") or {}).get("text", "")).lower() and not ev.get("ownGoal"):
+                for pa in (ev.get("participants") or [])[:1]:
+                    nm = pkey((pa.get("athlete") or {}).get("displayName"))
+                    out.setdefault(nm, {"g": 0, "a": 0, "s": None})["g"] += 1
+    except Exception:
+        pass
+    _espn_players[k] = out
+    return out
+
+
+def settle_special(p, g):
+    """Yli/alle, tasoitus, joukkueen maalit, molemmat tekevät maalin, pelaajavedot -> 'won' / 'lost' / None (ei tiedetä)."""
+    parts = p["key"].split("|")
+    k = parts[0]
+    if k in ("total", "hcap", "btts") or k.startswith("tt-"):
+        per = parts[1]
+        hs, as_ = (g["hs"], g["as"]) if per in ("ot", "ft") else (g.get("rh"), g.get("ra"))
+        if hs is None or as_ is None:
+            return None, ""
+        line = float(parts[2]) if len(parts) > 2 and parts[2] not in ("",) else None
+        if k == "btts":
+            ok = (hs > 0 and as_ > 0) == (p["sel"] == "yes")
+        elif k == "total" or k.startswith("tt-"):
+            v = hs + as_ if k == "total" else hs if k == "tt-home" else as_
+            if v == line:
+                return "void", f"{v}"
+            ok = (v > line) == (p["sel"] == "over")
+        else:  # tasoitus kotijoukkueen linjalla
+            diff = hs - as_ + line
+            if diff == 0:
+                return "void", f"{hs}–{as_}"
+            ok = (diff > 0) == (p["sel"] == "home")
+        return ("won" if ok else "lost"), f"{hs}–{as_}" + (" (vp)" if per == "rt" else "")
+    if k in ("score", "pts", "ast", "sog"):
+        players = g.get("players")
+        if players is None and g.get("src") == "ESPN":
+            players = _espn_box(g)
+        if not players:
+            return None, ""
+        pk = parts[3] if k != "sog" else parts[3]
+        st = players.get(pk)
+        if st is None:
+            return None, ""   # ei pelannut tai nimi ei täsmää -> odotetaan, lopulta "ei tulosta"
+        if k == "sog":
+            if st.get("s") is None:
+                return None, ""
+            v, line = st["s"], float(parts[2])
+            return ("won" if (v > line) == (p["sel"] == "over") else "lost"), f"{v} laukausta"
+        n = int(parts[1])
+        v = st["g"] if k == "score" else st["a"] if k == "ast" else st["g"] + st["a"]
+        hit = v >= n
+        unit = "maalia" if k == "score" else "syöttöä" if k == "ast" else "pistettä"
+        return ("won" if hit == (p["sel"] == "yes") else "lost"), f"{v} {unit}"
+    return None, ""
 
 
 def settle(day_picks, now):
@@ -192,6 +309,15 @@ def settle(day_picks, now):
                 p["result"], p["note"] = "void", "tulosta ei löytynyt"
                 n += 1
             continue
+        if p.get("key"):
+            r, txt = settle_special(p, g)
+            if r:
+                p["result"], p["final"], p["src"] = r, txt, g["src"]
+                n += 1
+            elif now > valmod._ts(p["start"]) + 3 * 86400:
+                p["result"], p["note"] = "void", "tulosta ei löytynyt"
+                n += 1
+            continue
         hs, as_ = g["hs"], g["as"]
         if p["market"] == "h2h_3_way" and g["extra"]:
             win = "Draw"                         # varsinainen peliaika päättyi tasan
@@ -206,6 +332,42 @@ def settle(day_picks, now):
         p["src"] = g["src"]
         n += 1
     return n
+
+
+LG_LABEL = {"liiga": "Liiga", "nhl": "NHL", "shl": "SHL", "epl": "Premier League", "laliga": "La Liga", "bundesliga": "Bundesliga",
+            "seriea": "Serie A", "ligue1": "Ligue 1", "ucl": "Champions League", "uel": "Europa League", "veikkausliiga": "Veikkausliiga", "nba": "NBA"}
+
+
+def pick_props(props, now):
+    """Erikoisvedot (yli/alle, tasoitukset, joukkueen maalit) ja pelaajavedot lukitukseen – kumpaakin 3."""
+    def mk(p, kind):
+        return {"event": p["event"], "home": p["home"], "away": p["away"], "start": p["start"], "league": LG_LABEL.get(p.get("league"), p.get("league", "")),
+                "key": p["key"], "sel": p.get("sel"), "market": p.get("market", ""), "pick": p.get("outcome", ""), "odds": round(p["odds"], 2),
+                "book": (p.get("title") or "").split(", ")[0], "p": round(1 / p["fair"], 4) if p.get("fair") else None, "ev": round(p.get("ev") or 0, 4),
+                "ref": " + ".join(p.get("refs") or []) or ("arvio muiden kertoimista" if p.get("kind") == "diff" else ""), "kind": kind,
+                "est": p.get("kind") == "diff", "result": None}
+    out = {"specials": [], "players": []}
+    for hours in (24, 48):
+        fut = [p for p in props if p.get("kind") in ("value", "diff") and valmod._ts(p["start"]) and now + 600 < valmod._ts(p["start"]) < now + hours * 3600]
+        sp = sorted([p for p in fut if p["kind"] == "value" and not p.get("player") and 1.6 <= p["odds"] <= 3.2],
+                    key=lambda p: -(p["ev"] * (1.5 if p.get("sharpRef") else 1)))
+        pl = sorted([p for p in fut if p.get("player") and p["odds"] <= 6 and re.match(r"^(score|pts|ast|sog)\|", p["key"])],
+                    key=lambda p: -((p["ev"] if p["kind"] == "value" else (p.get("ratio", 1) - 1) * 0.2)))
+        seen, a = set(), []
+        for p in sp:
+            if p["event"] in seen: continue
+            seen.add(p["event"]); a.append(mk(p, "special"))
+            if len(a) == 3: break
+        seen, b = set(), []
+        for p in pl:
+            k = p["key"].split("|")[-1]
+            if k in seen: continue
+            seen.add(k); b.append(mk(p, "player"))
+            if len(b) == 3: break
+        out = {"specials": a, "players": b}
+        if len(a) >= 3 and len(b) >= 3:
+            break
+    return out
 
 
 def run(events, cfg, now):
@@ -227,15 +389,25 @@ def run(events, cfg, now):
         if len(picks) < 5:   # täytetään parhailla hieman alakanttiin hinnoitelluilla (merkitään)
             have = {(p["home"], p["away"]) for p in picks}
             picks += [p for p in pick_top5(events, cfg, now, -0.06) if (p["home"], p["away"]) not in have][: 5 - len(picks)]
-        data["days"][today] = {"locked": int(now), "picks": picks, "v": 3}
+        data["days"][today] = {"locked": int(now), "picks": picks, "v": 3, **pick_props(cfg.get("_props") or [], now)}
         if relock:
             data["days"][today]["note"] = "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
         changed = True
         msg.append(f"lukittu {len(picks)}")
         print(f"  Varmimmat lukittu {today} klo {local.strftime('%H.%M')}: " + "; ".join(f"{p['pick']} {p['odds']:.2f} ({p['event']})" for p in picks))
+    # erikois- ja pelaajavedot lisätään myös jo lukittuun päivään, jos niitä ei vielä ole (eikä mikään ole alkanut)
+    cur = data["days"].get(today)
+    if cur is not None and "specials" not in cur and cfg.get("_props"):
+        extra = pick_props(cfg["_props"], now)
+        if extra["specials"] or extra["players"]:
+            cur.update(extra)
+            changed = True
+            msg.append(f"erikois {len(extra['specials'])}, pelaaja {len(extra['players'])}")
+            print("  Varmimmat: erikois- ja pelaajavedot lisätty: " + "; ".join(f"{p['pick']} {p['odds']:.2f}" for p in extra["specials"] + extra["players"]))
     n = 0
     for d in sorted(data["days"])[-5:]:
-        n += settle(data["days"][d]["picks"], now)
+        for sec in ("picks", "specials", "players"):
+            n += settle(data["days"][d].get(sec) or [], now)
     if n:
         changed = True
         msg.append(f"{n} tulosta")

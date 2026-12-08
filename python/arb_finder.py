@@ -562,6 +562,7 @@ def run_once(cfg, db, demo_file=None):
     if cfg.get("props_leagues") and not demo_file:
         import sources
         picks, perr = sources.fetch_props(cfg["props_leagues"])
+        cfg["_props"] = picks   # myös Päivän varmimpien lukitukseen
         db.execute("CREATE TABLE IF NOT EXISTS props_sent (key TEXT PRIMARY KEY, t REAL)")
         good = [p for p in picks if (p["kind"] == "arb" and p["pct"] >= cfg.get("props_min_arb", 0.8))
                 or (p["kind"] == "value" and p["ev"] * 100 >= (cfg.get("props_min_ev_sharp", 3) if p.get("sharpRef") else cfg.get("props_min_ev", 7)))]
