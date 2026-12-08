@@ -199,7 +199,8 @@ function analyze(ev, books) {
         const refs = sharp.length ? sharp : full.filter(x => x !== b && books[x].family !== books[b].family);
         if (!refs.length) continue;
         const p = med(refs.map(x => nv[x][s])), odds = m.by[b][s], evv = p * odds - 1;
-        if (evv >= (sharp.length ? 0.02 : 0.04) && odds <= 6 && p > 0.12) picks.push({ kind: 'value', key: m.key, sel: s, book: b, odds, fair: 1 / p, ev: evv, sharpRef: !!sharp.length, refs: refs.map(x => books[x].title), others: full.filter(x => x !== b).map(x => ({ book: books[x].title, odds: m.by[x][s] })), ...label(m.key, s, ev) });
+        // Ilman pörssiä vertailu on kahden vedonvälittäjän välinen: iso ero johtuu usein eri säännöistä (esim. jatkoaika), ei arvosta
+        if (evv >= (sharp.length ? 0.02 : 0.04) && evv <= (sharp.length ? 0.2 : 0.12) && odds <= (sharp.length ? 6 : 4) && p > 0.15) picks.push({ kind: 'value', key: m.key, sel: s, book: b, odds, fair: 1 / p, ev: evv, sharpRef: !!sharp.length, refs: refs.map(x => books[x].title), others: full.filter(x => x !== b).map(x => ({ book: books[x].title, odds: m.by[x][s] })), ...label(m.key, s, ev) });
       }
     } else {
       // Pelaajavedot ovat yksipuolisia: arvio muiden mediaanista ~8 % marginaalilla
