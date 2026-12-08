@@ -10,5 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sS --compressed --max-time 90 -o out.txt -w 'HTTP %{http_code} %{size_download}\n' "https://arbitraasietsija.vercel.app${{ inputs.url }}" || true
+          U="${{ inputs.url }}"; case "$U" in http*) ;; *) U="https://arbitraasietsija.vercel.app$U";; esac
+          curl -sS --compressed --max-time 90 -o out.txt -w 'HTTP %{http_code} %{size_download}\n' "$U" || true
           head -c 600000 out.txt; echo
