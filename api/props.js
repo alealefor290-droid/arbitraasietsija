@@ -192,6 +192,9 @@ function playerModel(M, key, sel, game) {
   const pl = M.players[k === 'sog' ? c : key.split('|')[3]];
   if (!pl || pl.gp < 5) return null;
   if (pl.injured || pl.suspended) return { p: 0, why: pl.injured ? 'loukkaantunut' : 'pelikielto', pl };
+  // ESPN:n poissaolot (NHL): pois = ei pelaa, päivä kerrallaan = epävarma
+  let dtd = false;
+  for (const L of Object.values(M.injuries || {})) for (const x of L) if (pkey(x.name) === pkey(pl.name)) { if (/out|ir|injured reserve|suspen/i.test(x.status)) return { p: 0, why: `poissa (${x.status})`, pl }; if (/day/i.test(x.status)) dtd = true; }
   const own = OM.sim(pl.team, game.home) >= OM.sim(pl.team, game.away) ? 'home' : 'away';
   const opp = M.teams && M.teams[Object.keys(M.teams).find(t => OM.sim(t, own === 'home' ? game.away : game.home) >= 0.8)];
   const oppF = opp && opp.gp ? Math.sqrt((opp.ga / opp.gp) / (M.avg / 2)) : 1;   // vahvempi vastustajan puolustus -> vähemmän
@@ -205,8 +208,9 @@ function playerModel(M, key, sel, game) {
   let rate = (stat + prior * K) / (pl.gp + K), n;
   if (k === 'sog') n = Math.floor(+b) + 1; else { rate *= oppF; n = +a; }
   if (!(rate > 0)) return null;
-  const pOver = 1 - poisCdf(rate, n - 1);
-  return { p: sel === 'yes' || sel === 'over' ? pOver : 1 - pOver, rate, pl };
+  // kalibrointi: malli on vertailussa ollut ~12 % markkinaa optimistisempi (vaihtelu > Poisson), epävarma pelaaja -30 %
+  const pOver = (1 - poisCdf(rate, n - 1)) * 0.88 * (dtd ? 0.7 : 1);
+  return { p: sel === 'yes' || sel === 'over' ? pOver : 1 - pOver, rate, pl, dtd };
 }
 const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
@@ -352,7 +356,7 @@ module.exports = async (req, res) => {
         const m = playerModel(MODEL, p.key, p.sel, g);
         if (m) {
           p.model = +m.p.toFixed(4); p.modelEv = +(m.p * p.odds - 1).toFixed(4);
-          if (m.why) p.modelNote = m.why; else p.modelNote = `${m.pl.name}: ${m.pl.gp} ottelua, ${p.key.startsWith('sog') ? (m.pl.s / m.pl.gp).toFixed(1) + ' laukausta' : p.key.startsWith('ast') ? (m.pl.a / m.pl.gp).toFixed(2) + ' syöttöä' : p.key.startsWith('pts') ? (m.pl.pts / m.pl.gp).toFixed(2) + ' pistettä' : (m.pl.g / m.pl.gp).toFixed(2) + ' maalia'}/ottelu`;
+          if (m.why) p.modelNote = m.why; else p.modelNote = `${m.dtd ? 'epävarma (päivä kerrallaan) · ' : ''}${m.pl.name}: ${m.pl.gp} ottelua, ${p.key.startsWith('sog') ? (m.pl.s / m.pl.gp).toFixed(1) + ' laukausta' : p.key.startsWith('ast') ? (m.pl.a / m.pl.gp).toFixed(2) + ' syöttöä' : p.key.startsWith('pts') ? (m.pl.pts / m.pl.gp).toFixed(2) + ' pistettä' : (m.pl.g / m.pl.gp).toFixed(2) + ' maalia'}/ottelu`;
           if (m.why) continue;                                    // pelaaja ei pelaa -> pois
           const mkt = p.fair ? 1 / p.fair : null;                // markkinan (tai arvion) todennäköisyys
           if (p.kind === 'diff' && p.modelEv < -0.05) continue;   // malli ei tue poikkeamaa -> pois
