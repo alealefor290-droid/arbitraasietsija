@@ -57,7 +57,7 @@ module.exports = async (req, res) => {
   const ctx = String(b.context || '').slice(0, 9000);
   const messages = [{ role: 'system', content: SYSTEM }];
   if (b.mode === 'match') {
-    messages.push({ role: 'user', content: `Ottelun data:\n${ctx}\n\nKirjoita 3–5 lauseen yhteenveto: kumpi on todennäköisempi voittaja ja miksi, mitkä tekijät (poissaolot, maalivahdit, väsymys, malli, kertoimien liike, uutiset) vaikuttavat, ja onko jossain kertoimessa arvoa. Älä toista kaikkia numeroita.` });
+    messages.push({ role: 'user', content: `Ottelun data:\n${ctx}\n\nKirjoita 4–6 lauseen yhteenveto (enintään 120 sanaa): kumpi on todennäköisempi voittaja ja miksi, mitkä tekijät (poissaolot, maalivahdit, väsymys, malli, kertoimien liike, uutiset) vaikuttavat, ja onko jossain kertoimessa arvoa. Älä toista kaikkia numeroita.` });
   } else {
     messages.push({ role: 'user', content: `Sovelluksen ajantasainen data (${new Date().toLocaleString('fi-FI', { timeZone: 'Europe/Helsinki' })}):\n${ctx}` });
     messages.push({ role: 'assistant', content: 'Selvä, vastaan vain tämän datan perusteella.' });
@@ -66,14 +66,16 @@ module.exports = async (req, res) => {
   }
   const call = async m => fetch(`${GROQ}/chat/completions`, {
     method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: m, messages, temperature: 0.3, max_tokens: b.mode === 'match' ? 350 : 600 }), signal: AbortSignal.timeout(25000),
+    // päättelevät mallit (gpt-oss, Gemini 2.5+) kuluttavat osan tokeneista ajatteluun -> reilu raja ja kevyt päättely
+    body: JSON.stringify({ model: m, messages, temperature: 0.3, max_tokens: b.mode === 'match' ? 1200 : 1800, ...(/gpt-oss|gemini-(2\.5|[3-9])/i.test(m) ? { reasoning_effort: 'low' } : {}) }), signal: AbortSignal.timeout(28000),
   });
   try {
     let m = await pickModel(key), r = await call(m);
     if (r.status === 404 || r.status === 400) { m = await pickModel(key, true); r = await call(m); }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return res.status(200).json({ error: r.status === 429 ? 'Ilmainen kiintiö täynnä hetkeksi – yritä myöhemmin.' : (d.error && d.error.message) || `HTTP ${r.status}` });
-    const text = (((d.choices || [])[0] || {}).message || {}).content || '';
-    res.status(200).json({ text: text.replace(/<think>[\s\S]*?<\/think>/g, '').trim(), model: m, provider: PROV.name });
+    const ch = (d.choices || [])[0] || {}, text = (ch.message || {}).content || '';
+    if (!text.trim()) return res.status(200).json({ error: 'Tekoäly ei antanut vastausta – yritä uudelleen.' });
+    res.status(200).json({ text: text.replace(/<think>[\s\S]*?<\/think>/g, '').trim() + (ch.finish_reason === 'length' ? ' …' : ''), model: m, provider: PROV.name });
   } catch (e) { res.status(200).json({ error: e.message }); }
 };

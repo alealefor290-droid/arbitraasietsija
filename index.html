@@ -2764,12 +2764,27 @@ function matchCtx(ev){
   const nw = tipNews[evKey(ev)]; if (nw && nw.items) nw.items.slice(0, 5).forEach(it => L.push(`Uutinen: ${it.title}`));
   return L.join("\n");
 }
+// uutiset ja niiden tiivistelmät mukaan ennen yhteenvetoa
+async function newsCtx(ev){
+  const k = evKey(ev); let items = tipNews[k] && tipNews[k].items;
+  if (!items){
+    try { const r = await fetch(`/api/news?home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}&lg=${encodeURIComponent(leagueOf(ev))}`); const d = r.ok ? await r.json() : {}; items = (d.items || []).filter(n => Date.parse(n.date) > Date.now() - 96 * 3600e3).slice(0, 6); } catch { items = []; }
+  }
+  const L = [], top = items.slice().sort((a, b) => (b.injury ? 1 : 0) - (a.injury ? 1 : 0)).slice(0, 2);
+  await Promise.all(top.map(async it => { try { const r = await fetch(`/api/article?url=${encodeURIComponent(it.url)}&home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}`); const d = r.ok ? await r.json() : {}; it._pts = (d.points || []).map(p => p.text).slice(0, 4).join(" "); } catch {} }));
+  items.forEach(it => L.push(`Uutinen (${it.source || ""}, ${it.date ? new Date(it.date).toLocaleDateString("fi-FI") : ""}): ${it.title}${it._pts ? ` – tiivistelmä: ${it._pts}` : ""}`));
+  return { text: L.join("\n"), n: items.length, art: top.filter(x => x._pts).length };
+}
 function fillAiSummary(ev){
   const el = document.getElementById("aiSum"); if (!el) return;
-  const k = evKey(ev), out = el.querySelector(".aiw");
-  if (aiCache[k]){ out.textContent = aiCache[k]; return; }
-  aiCall({ mode: "match", context: matchCtx(ev) }).then(t => { aiCache[k] = t; if (document.body.contains(out)) out.textContent = t; })
-    .catch(e => { if (document.body.contains(el)) { if (/avain puuttuu/.test(e.message)) el.remove(); else out.textContent = "Yhteenvetoa ei saatu: " + e.message; } });
+  const k = evKey(ev), out = el.querySelector(".aiw"), src = el.querySelector(".ph em");
+  if (aiCache[k]){ out.textContent = aiCache[k].t; src.textContent = aiCache[k].s; return; }
+  out.textContent = "Luetaan uutiset ja data…";
+  newsCtx(ev).then(nc => {
+    const s = `kertoimet · malli · ${nc.n} uutista${nc.art ? ` (${nc.art} luettu)` : ""}`;
+    if (document.body.contains(out)) out.textContent = "Kirjoitetaan…";
+    return aiCall({ mode: "match", context: matchCtx(ev).replace(/^Uutinen: .*$/gm, "").trim() + "\n" + nc.text }).then(t => { aiCache[k] = { t, s }; if (document.body.contains(out)){ out.textContent = t; src.textContent = s; } });
+  }).catch(e => { if (document.body.contains(el)) { if (/avain puuttuu/.test(e.message)) el.remove(); else out.textContent = "Yhteenvetoa ei saatu: " + e.message; } });
 }
 let chat = []; try { chat = JSON.parse(sessionStorage.getItem("arbit_chat") || "[]"); } catch {}
 const CHAT_EX = ["Mitkä ovat tämän päivän parhaat kohteet ja miksi?", "Mikä on päivän varmin veto?", "Onko tänään hyviä buusteja?", "Selitä mitä EV tarkoittaa"];
@@ -2779,6 +2794,11 @@ function chatCtx(){
   if (sb.length){ L.push("Päivän varmimmat (kerroin 1.8–2.2, suurin todennäköisyys):"); sb.forEach((b, i) => { const e = b.ev && b.ev.home_team ? b.ev : null; L.push(`${i + 1}. ${b.prop ? (b.outcome || b.pick || "") : ocLabel(b.n)} @ ${(+b.odds).toFixed(2)} – ${e ? e.home_team + " – " + e.away_team : b.event || ""} (${fmtTime(e ? e.commence_time : b.start)}), todennäköisyys ${(b.p * 100).toFixed(0)} %. Perusteet: ${(b.why || []).slice(0, 3).join("; ")}`); }); }
   const all = valUpdated ? buildAllBets().slice(0, 25) : [];
   if (all.length){ L.push("Kaikki vedot parhaasta alkaen (tyyppi: kohde, kerroin, EV, ottelu, aika, lisätieto):"); all.forEach(b => L.push(`- ${BET_LABEL[b.t]}: ${b.pick}${b.odds ? " " + b.odds.toFixed(2) : ""}, EV ${b.tag}, ${b.event}, ${fmtTime(b.start)}, ${b.sub}`)); }
+  const nt = valUpdated ? newsTips().slice(0, 6) : [];
+  if (nt.length){ L.push("Uutisvinkit (uutinen voi vaikuttaa peliin):"); nt.forEach(x => L.push(`- ${x.ev.home_team} – ${x.ev.away_team}: ${x.it.title} → ehdotus ${x.opp} voittaa @ ${x.odds.toFixed(2)}`)); }
+  const evs = [...new Set([...sb.map(b => b.ev), ...all.map(b => b.x && (b.x.evo || b.x.ev)).filter(Boolean)])].filter(e => e && e.home_team).slice(0, 12);
+  const nl = []; evs.forEach(e => { const n = tipNews[evKey(e)]; if (n && n.items) n.items.slice(0, 2).forEach(it => nl.push(`- ${e.home_team} – ${e.away_team}: ${it.title}`)); });
+  if (nl.length){ L.push("Tuoreita uutisia näistä otteluista:"); L.push(...nl.slice(0, 20)); }
   L.push(`Otteluita analysoitu: ${lastEvents.length}. Kassa: ${eur(cfg.bank || 100)}, panokset ¼ Kelly.`);
   return L.join("\n");
 }
