@@ -129,6 +129,20 @@ def resolve_sports(cfg):
     return chosen[: cfg["auto_max_sports"]]
 
 
+def fetch_odds_shared(cfg, sport):
+    """Ensin sovelluksen jaettu välimuisti (sama haku palvelee sovellusta ja taustahakua), muuten suoraan The Odds API:sta."""
+    import sources
+    try:
+        req = urllib.request.Request(f"{sources.APP_URL}/api/odds?src=oa&sport={sport}", headers={"x-arbit-token": cfg["api_key"], "User-Agent": "arbitraasietsija-ci"})
+        with urllib.request.urlopen(req, timeout=25) as r:
+            d = json.loads(r.read().decode())
+        if not d.get("error"):
+            return d.get("events") or [], d.get("remaining")
+    except Exception:
+        pass
+    return fetch_odds(cfg, sport)
+
+
 def fetch_odds(cfg, sport):
     params = {
         "apiKey": cfg["api_key"],
@@ -348,7 +362,7 @@ def oa_markets(rem):
 
 def oa_plan(db, cfg, now):
     """Valitsee tämän ajon The Odds API -sarjat. Kuukauden jäljellä olevat krediitit jaetaan tasan jäljellä oleville päiville.
-    Tahti: 10 min välein, kun sarjan ottelu alkaa 3 h sisällä; muuten kerran tunnissa (jos budjetti riittää)."""
+    Tahti: 10 min välein, kun sarjan ottelu alkaa 3 h sisällä; muuten 2 h välein (jos budjetti riittää)."""
     import calendar
     lt = time.localtime(now)
     day = time.strftime("%Y-%m-%d", lt)
@@ -370,7 +384,7 @@ def oa_plan(db, cfg, now):
         if nxt < now + 3 * 3600:
             if age > 8 * 60:
                 near.append((nxt, sp))
-        elif nxt < now + 24 * 3600 and age > 58 * 60 and budget > 150:
+        elif nxt < now + 24 * 3600 and age > 118 * 60 and budget > 150:
             far.append((nxt, sp))
     near.sort(); far.sort()
     plan = []
@@ -602,7 +616,7 @@ def run_once(cfg, db, demo_file=None):
         oa_cfg = {**cfg, "markets": oa_markets(rem0)}
         for sport in plan:
             try:
-                ev, rem = fetch_odds(oa_cfg, sport)
+                ev, rem = fetch_odds_shared(oa_cfg, sport)
                 events.extend(ev)
                 fetched.append(sport)
                 pin = sum(1 for e in ev if any(b.get("key") == "pinnacle" for b in e.get("bookmakers") or []))

@@ -66,8 +66,10 @@ function convert(row, op, sport, nowIso) {
   };
 }
 
+const oddsApi = require('../lib/oddsapi.js');
 module.exports = async (req, res) => {
   const q = req.query || {};
+  if (q.src === 'oa') return oddsApi(req, res);
   const ops = String(q.ops || 'ub,paf,leo').split(',').filter(x => OK.test(x)).slice(0, 6);
   const extra = String(q.leagues || '').split(',').map(k => LEAGUES[k]).filter(Boolean);
   const sports = [...new Set(String(q.sports || SPORTS.join(',')).split(',').filter(x => PATH.test(x)).concat(extra))].slice(0, 24);

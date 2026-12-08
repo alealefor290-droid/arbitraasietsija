@@ -1382,6 +1382,14 @@ async function run(demo, wide, opts){
     if (sm && sm.events){ events = OddsMerge.merge(events, sm.events); srcInfo += ` · Smarkets ${sm.count}`; }
     if (mb && mb.events){ events = OddsMerge.merge(events, mb.events); srcInfo += ` · Matchbook ${mb.count}`; }
     if (pm && pm.events){ events = OddsMerge.merge(events, pm.events); pmMatched = events.matched; }
+    // Pinnacle ja muut The Odds API -vedonvälittäjät sarjoihin, joiden ottelu alkaa 3 h sisällä (jaettu välimuisti taustahaun kanssa)
+    const OA = { epl: "soccer_epl", laliga: "soccer_spain_la_liga", bundesliga: "soccer_germany_bundesliga", seriea: "soccer_italy_serie_a", ligue1: "soccer_france_ligue_one", ucl: "soccer_uefa_champs_league", uel: "soccer_uefa_europa_league", nhl: "icehockey_nhl", nba: "basketball_nba" };
+    const nowT = Date.now(), near = [...new Set(events.filter(e => { const t = Date.parse(e.commence_time); return t > nowT - 600e3 && t < nowT + 3 * 3600e3; }).map(e => OA[leagueOf(e)]).filter(Boolean))];
+    if (near.length && member){
+      const oa = await Promise.all(near.map(sp => fetch(`/api/odds?src=oa&sport=${sp}`, { headers: { "x-arbit-token": member.token } }).then(r => r.ok ? r.json() : null).catch(() => null)));
+      let n = 0; oa.forEach(d => { if (d && d.events && d.events.length){ events = OddsMerge.merge(events, d.events); n += d.events.length; } });
+      if (n) srcInfo += ` · Pinnacle ym. ${n}`;
+    }
   }
   events.forEach(ev => (ev.bookmakers || []).forEach(b => { seenBooks[b.key] = b.title || b.key; }));
   if (!demo) LS.set("arb_books", seenBooks);
