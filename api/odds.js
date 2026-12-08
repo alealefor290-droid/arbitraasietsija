@@ -57,8 +57,34 @@ function convert(row, op, sport, nowIso) {
   };
 }
 
+// Vianmääritys: /api/odds?probe=1 kokeilee osoitevaihtoehtoja ja palauttaa tilakoodit
+async function probe(res) {
+  const hosts = ['https://eu-offering-api.kambicdn.com', 'https://eu1.offering-api.kambicdn.com', 'https://eu-offering.kambicdn.org', 'https://eu.offering-api.kambicdn.com'];
+  const paths = [
+    'offering/v2018/ub/listView/football/all/all/all.json?lang=en_GB&market=FI&client_id=2&channel_id=1&useCombined=true',
+    'offering/v2018/ub/listView/football/all/all/all/matches.json?lang=en_GB&market=FI&client_id=2&channel_id=1&useCombined=true',
+    'offering/v2018/ub/listView/football.json?lang=en_GB&market=GB&client_id=2&channel_id=1&useCombined=true',
+    'offering/v2018/ubse/listView/football/all/all/all.json?lang=sv_SE&market=SE&client_id=2&channel_id=1&useCombined=true',
+    'offering/v2018/paf/listView/football/all/all/all.json?lang=fi_FI&market=FI&client_id=2&channel_id=1&useCombined=true',
+    'offering/v2018/ub/group.json?lang=en_GB&market=FI',
+  ];
+  const tries = [];
+  for (const h of hosts) for (const p of paths) tries.push(`${h}/${p}`);
+  const out = await Promise.all(tries.map(async u => {
+    try {
+      const r = await fetch(u, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (arbitraasietsija)' }, signal: AbortSignal.timeout(8000) });
+      let n = null, body = '';
+      if (r.ok) { const j = await r.json().catch(() => null); n = j && j.events ? j.events.length : j ? Object.keys(j).slice(0, 5).join(',') : null; }
+      else body = (await r.text().catch(() => '')).slice(0, 120);
+      return { u, s: r.status, n, body };
+    } catch (e) { return { u, s: 'ERR ' + e.message }; }
+  }));
+  res.status(200).json(out);
+}
+
 module.exports = async (req, res) => {
   const q = req.query || {};
+  if (q.probe) return probe(res);
   const ops = String(q.ops || 'ub,paf').split(',').filter(x => OK.test(x)).slice(0, 6);
   const sports = String(q.sports || SPORTS.join(',')).split(',').filter(x => OK.test(x)).slice(0, 8);
   const market = /^[A-Z]{2}$/.test(q.market || '') ? q.market : 'FI';
