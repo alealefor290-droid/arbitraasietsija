@@ -565,7 +565,8 @@ def run_once(cfg, db, demo_file=None):
         cfg["_props"] = picks   # myös Päivän varmimpien lukitukseen
         db.execute("CREATE TABLE IF NOT EXISTS props_sent (key TEXT PRIMARY KEY, t REAL)")
         good = [p for p in picks if (p["kind"] == "arb" and p["pct"] >= cfg.get("props_min_arb", 0.8))
-                or (p["kind"] == "value" and p["ev"] * 100 >= (cfg.get("props_min_ev_sharp", 3) if p.get("sharpRef") else cfg.get("props_min_ev", 7)))]
+                or (p["kind"] == "value" and p["ev"] * 100 >= (cfg.get("props_min_ev_sharp", 3) if p.get("sharpRef") else cfg.get("props_min_ev", 7))
+                    and not any("Pelaajamalli" in r for r in (p.get("refs") or [])))]   # mallipohjaiset pelaajavedot vain sovelluksessa
         fresh = []
         for p in good:
             k = f"{p['event']}|{p['key']}|{p.get('sel', '')}|{round(p.get('odds') or p.get('pct'), 2)}"
