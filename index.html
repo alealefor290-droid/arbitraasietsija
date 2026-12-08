@@ -525,7 +525,7 @@ async function fetchSport(sport){
   return r.json();
 }
 async function fetchKambi(){
-  const p = new URLSearchParams({ ops: cfg.kambiOps.join(","), sports: cfg.kambiSports.join(","), market: "FI" });
+  const p = new URLSearchParams({ ops: cfg.kambiOps.join(","), sports: cfg.kambiSports.join(","), leagues: cfg.key ? cfg.sports.join(",") : "", market: "FI" });
   const r = await fetch("/api/odds?" + p, { cache: "no-store" });
   if (!r.ok) throw new Error(r.status === 404 ? "palvelinfunktio puuttuu (toimii vain julkaistussa sovelluksessa)" : "HTTP " + r.status);
   return r.json();

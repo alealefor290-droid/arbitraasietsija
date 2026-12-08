@@ -14,6 +14,18 @@ BASE = "https://eu-offering-api.kambicdn.com/offering/v2018"
 TITLES = {"ub": "Unibet", "paf": "Paf", "ubse": "Unibet SE", "ubnl": "Unibet NL", "ubuk": "Unibet UK",
           "svenskaspel": "Svenska Spel", "atg": "ATG", "leo": "LeoVegas", "rsnj": "BetRivers"}
 OK = re.compile(r"^[a-z0-9_]{2,20}$")
+PATH = re.compile(r"^[a-z0-9_]{2,30}(/[a-z0-9_]{2,40}){0,3}$")
+# The Odds API -sarja -> Kambi-polku, jotta samat ottelut löytyvät molemmista
+LEAGUES = {"soccer_epl": "football/england/premier_league", "soccer_spain_la_liga": "football/spain/la_liga",
+           "soccer_germany_bundesliga": "football/germany/bundesliga", "soccer_italy_serie_a": "football/italy/serie_a",
+           "soccer_france_ligue_one": "football/france/ligue_1", "soccer_uefa_champs_league": "football/champions_league",
+           "soccer_uefa_europa_league": "football/europa_league", "icehockey_nhl": "ice_hockey/nhl",
+           "icehockey_liiga": "ice_hockey/finland/liiga", "basketball_nba": "basketball/nba", "basketball_euroleague": "basketball/euroleague"}
+
+
+def kpath(p):
+    a = p.split("/")
+    return "/".join(a + ["all"] * (4 - len(a)))
 
 
 # ================================================================ Kambi
@@ -65,13 +77,14 @@ def convert(row, op, sport, now_iso):
             "bookmakers": [{"key": f"kambi_{op}", "title": TITLES.get(op, op), "last_update": now_iso, "markets": markets}]}
 
 
-def fetch_kambi(ops, sports, market="FI", hours=240):
+def fetch_kambi(ops, sports, market="FI", hours=240, leagues=()):
     now = time.time()
     now_iso = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     events, errors = [], []
     for op in [o for o in ops if OK.match(o)]:
-        for sport in [s for s in sports if OK.match(s)]:
-            url = (f"{BASE}/{op}/listView/{sport}/all/all/all.json?lang=en_GB&market={market}"
+        paths = list(dict.fromkeys([s for s in sports if PATH.match(s)] + [LEAGUES[k] for k in leagues if k in LEAGUES]))
+        for sport in paths:
+            url = (f"{BASE}/{op}/listView/{kpath(sport)}.json?lang=en_GB&market={market}"
                    f"&client_id=2&channel_id=1&useCombined=true")
             try:
                 data = _get(url)
@@ -86,7 +99,7 @@ def fetch_kambi(ops, sports, market="FI", hours=240):
                     continue
                 if t <= now or t > now + hours * 3600:
                     continue
-                e = convert(row, op, sport, now_iso)
+                e = convert(row, op, sport.split("/")[0], now_iso)
                 if e:
                     events.append(e)
     return events, errors

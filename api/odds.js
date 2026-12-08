@@ -13,6 +13,10 @@ const BASE = 'https://eu-offering-api.kambicdn.com/offering/v2018';
 const TITLES = { ub: 'Unibet', paf: 'Paf', ubse: 'Unibet SE', ubnl: 'Unibet NL', ubuk: 'Unibet UK', svenskaspel: 'Svenska Spel', atg: 'ATG', leo: 'LeoVegas', rsnj: 'BetRivers' };
 const SPORTS = ['football', 'ice_hockey', 'basketball', 'tennis'];
 const OK = /^[a-z0-9_]{2,20}$/;
+const PATH = /^[a-z0-9_]{2,30}(\/[a-z0-9_]{2,40}){0,3}$/;
+// The Odds API -sarja -> Kambi-polku, jotta samat ottelut löytyvät molemmista
+const LEAGUES = { soccer_epl: 'football/england/premier_league', soccer_spain_la_liga: 'football/spain/la_liga', soccer_germany_bundesliga: 'football/germany/bundesliga', soccer_italy_serie_a: 'football/italy/serie_a', soccer_france_ligue_one: 'football/france/ligue_1', soccer_uefa_champs_league: 'football/champions_league', soccer_uefa_europa_league: 'football/europa_league', icehockey_nhl: 'ice_hockey/nhl', icehockey_liiga: 'ice_hockey/finland/liiga', basketball_nba: 'basketball/nba', basketball_euroleague: 'basketball/euroleague' };
+const kpath = p => { const a = p.split('/'); while (a.length < 4) a.push('all'); return a.join('/'); };
 
 async function getJson(url, ms = 12000) {
   const ctl = new AbortController();
@@ -63,7 +67,8 @@ function convert(row, op, sport, nowIso) {
 module.exports = async (req, res) => {
   const q = req.query || {};
   const ops = String(q.ops || 'ub,paf').split(',').filter(x => OK.test(x)).slice(0, 6);
-  const sports = String(q.sports || SPORTS.join(',')).split(',').filter(x => OK.test(x)).slice(0, 8);
+  const extra = String(q.leagues || '').split(',').map(k => LEAGUES[k]).filter(Boolean);
+  const sports = [...new Set(String(q.sports || SPORTS.join(',')).split(',').filter(x => PATH.test(x)).concat(extra))].slice(0, 16);
   const market = /^[A-Z]{2}$/.test(q.market || '') ? q.market : 'FI';
   const hours = Math.min(336, Math.max(1, +q.hours || 240));
   const now = Date.now(), nowIso = new Date(now).toISOString(), until = now + hours * 3600e3;
@@ -71,14 +76,14 @@ module.exports = async (req, res) => {
   for (const op of ops) for (const sport of sports) jobs.push({ op, sport });
   const errors = [], events = [];
   const res2 = await Promise.allSettled(jobs.map(j =>
-    getJson(`${BASE}/${j.op}/listView/${j.sport}/all/all/all.json?lang=en_GB&market=${market}&client_id=2&channel_id=1&useCombined=true`)));
+    getJson(`${BASE}/${j.op}/listView/${kpath(j.sport)}.json?lang=en_GB&market=${market}&client_id=2&channel_id=1&useCombined=true`)));
   res2.forEach((r, i) => {
     const { op, sport } = jobs[i];
     if (r.status === 'rejected') { errors.push(`${op}/${sport}: ${r.reason && r.reason.message}`); return; }
     for (const row of (r.value && r.value.events) || []) {
       const t = Date.parse((row.event || {}).start);
       if (!t || t <= now || t > until) continue;
-      const e = convert(row, op, sport, nowIso);
+      const e = convert(row, op, sport.split('/')[0], nowIso);
       if (e) events.push(e);
     }
   });

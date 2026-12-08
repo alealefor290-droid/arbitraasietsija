@@ -437,7 +437,8 @@ def run_once(cfg, db, demo_file=None):
 
     if cfg.get("kambi_operators") and not demo_file:
         import sources
-        kev, kerr = sources.fetch_kambi(cfg["kambi_operators"], cfg["kambi_sports"], cfg.get("kambi_market", "FI"))
+        oa_sports = resolve_sports(cfg) if cfg["api_key"] and cfg["sports"] != "auto" else []
+        kev, kerr = sources.fetch_kambi(cfg["kambi_operators"], cfg["kambi_sports"], cfg.get("kambi_market", "FI"), leagues=oa_sports)
         n_base = len(events)
         events, matched = sources.merge(events, kev)
         with_k = sum(1 for e in events[:n_base] if any(b["key"].startswith("kambi_") for b in e["bookmakers"]))
