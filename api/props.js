@@ -184,6 +184,7 @@ function label(key, sel, ev, player) {
   return { market: key, outcome: sel };
 }
 // --- pelaajamalli: kauden tahti otteluittain (Poisson), vastustajan puolustus huomioiden ---
+const CAL = 1;   // kalibrointikerroin (tarkistettu markkinaa vasten)
 const poisCdf = (l, k) => { let p = Math.exp(-l), s = p; for (let i = 1; i <= k; i++) { p *= l / i; s += p; } return s; };
 function playerModel(M, key, sel, game) {
   if (!M || !M.players) return null;
@@ -197,7 +198,7 @@ function playerModel(M, key, sel, game) {
   for (const L of Object.values(M.injuries || {})) for (const x of L) if (pkey(x.name) === pkey(pl.name)) { if (/out|ir|injured reserve|suspen/i.test(x.status)) return { p: 0, why: `poissa (${x.status})`, pl }; if (/day/i.test(x.status)) dtd = true; }
   const own = OM.sim(pl.team, game.home) >= OM.sim(pl.team, game.away) ? 'home' : 'away';
   const opp = M.teams && M.teams[Object.keys(M.teams).find(t => OM.sim(t, own === 'home' ? game.away : game.home) >= 0.8)];
-  const oppF = opp && opp.gp ? Math.sqrt((opp.ga / opp.gp) / (M.avg / 2)) : 1;   // vahvempi vastustajan puolustus -> vähemmän
+  const oppF = opp && opp.gp ? Math.sqrt((opp.ga / opp.gp) / M.avg) : 1;   // vahvempi vastustajan puolustus -> vähemmän
   // Bayes-kutistus: pelaajan oma tahti yhdistetään peliaikaan perustuvaan liigatason oletukseen (20 ottelun painolla).
   // Maaliprosentit vaihtelevat paljon sattumalta – ilman tätä muutaman hyvän illan pelaaja näyttäisi tähdeltä.
   const D = /^(D|P)$/i.test(pl.pos || ''), toiH = pl.toi ? pl.toi / 3600 : (D ? 0.33 : 0.27);
@@ -209,7 +210,7 @@ function playerModel(M, key, sel, game) {
   if (k === 'sog') n = Math.floor(+b) + 1; else { rate *= oppF; n = +a; }
   if (!(rate > 0)) return null;
   // kalibrointi: malli on vertailussa ollut ~12 % markkinaa optimistisempi (vaihtelu > Poisson), epävarma pelaaja -30 %
-  const pOver = (1 - poisCdf(rate, n - 1)) * 0.88 * (dtd ? 0.7 : 1);
+  const pOver = (1 - poisCdf(rate, n - 1)) * CAL * (dtd ? 0.7 : 1);
   return { p: sel === 'yes' || sel === 'over' ? pOver : 1 - pOver, rate, pl, dtd };
 }
 const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };

@@ -2353,7 +2353,7 @@ function matchModel(ev){
   }
   if (sp === "jaakiekko" && (lg === "nhl" || lg === "liiga") && MODELS[lg]){
     const M = MODELS[lg], h = findTeam(M.teams, ev.home_team), a = findTeam(M.teams, ev.away_team); if (!h || !a) return null;
-    const T = M.teams, half = M.avg / 2, att = t => (T[t].gf / T[t].gp) / half, def = t => (T[t].ga / T[t].gp) / half;
+    const T = M.teams, half = M.avg, att = t => (T[t].gf / T[t].gp) / half, def = t => (T[t].ga / T[t].gp) / half;
     const lh = half * att(h) * def(a) * M.home, la = half * att(a) * def(h) / M.home;
     const g = grid(lh, la); return { src: `Maalimalli · ${lg === "nhl" ? "NHL" : "Liiga"}`, lh, la, ...g, draws: true, hockey: true };
   }
