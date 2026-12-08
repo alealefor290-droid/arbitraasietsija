@@ -197,5 +197,41 @@
    ]
   }
  },
- "updated": 1796748028
+ "updated": 1796761994,
+ "tipstats": {
+  "value:ennustemarkkina": {
+   "label": "Arvoveto · ennustemarkkina",
+   "n": 1,
+   "sent": 0,
+   "nclv": 0,
+   "clv": null,
+   "settled": 0,
+   "hit": null,
+   "roi": null,
+   "muted": false
+  },
+  "value:konsensus": {
+   "label": "Arvoveto · konsensus",
+   "n": 1,
+   "sent": 0,
+   "nclv": 0,
+   "clv": null,
+   "settled": 0,
+   "hit": null,
+   "roi": null,
+   "muted": false
+  },
+  "value:pörssi": {
+   "label": "Arvoveto · pörssi",
+   "n": 1,
+   "sent": 0,
+   "nclv": 0,
+   "clv": null,
+   "settled": 0,
+   "hit": null,
+   "roi": null,
+   "muted": false
+  }
+ },
+ "tipstats_t": 1796761994
 }
