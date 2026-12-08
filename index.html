@@ -1969,7 +1969,7 @@ function showGate(msg){
 $("#gForm").addEventListener("submit", async e => {
   e.preventDefault(); const b = $("#gGo"); b.disabled = true; $("#gErr").textContent = "";
   try {
-    const d = await sbRpc("join_with_code", { p_code: $("#gCode").value.trim(), p_name: $("#gName").value.trim() });
+    const d = await sbRpc("arbit_join_with_code", { p_code: $("#gCode").value.trim(), p_name: $("#gName").value.trim() });
     member = { token: d.token, name: d.name, is_admin: d.is_admin, prefs: {} }; LS.set("member", member);
     $("#gate").hidden = true; history.replaceState(null, "", location.pathname + location.hash);
     renderMember(); syncSub();
@@ -1979,13 +1979,13 @@ $("#gForm").addEventListener("submit", async e => {
 async function initMember(){
   if (!SB_ON) return;
   if (!member){ showGate(); return; }
-  try { const d = await sbRpc("me", { p_token: member.token }); member = { ...member, name: d.name, is_admin: d.is_admin, prefs: d.prefs || {} }; LS.set("member", member); renderMember(); syncSub(); }
+  try { const d = await sbRpc("arbit_me", { p_token: member.token }); member = { ...member, name: d.name, is_admin: d.is_admin, prefs: d.prefs || {} }; LS.set("member", member); renderMember(); syncSub(); }
   catch (x){ if (/kelpaa/.test(x.message)){ LS.set("member", null); member = null; showGate("Käyttöoikeutesi on poistettu. Pyydä uusi kutsukoodi."); } }
 }
 // tilaus tallentuu automaattisesti – ei kopiointia
 async function syncSub(){
   if (!SB_ON || !member || !("serviceWorker" in navigator) || typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  try { const reg = await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription(); if (s) await sbRpc("save_sub", { p_token: member.token, p_sub: s.toJSON(), p_ua: navigator.userAgent }); $("#pushOut").hidden = true; } catch {}
+  try { const reg = await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription(); if (s) await sbRpc("arbit_save_sub", { p_token: member.token, p_sub: s.toJSON(), p_ua: navigator.userAgent }); $("#pushOut").hidden = true; } catch {}
 }
 const PREF_TYPES = [["arb", "Arbitraasit"], ["value", "Arvovedot"], ["move", "Kertoimien liikkeet"], ["boost", "Buustit"], ["props", "Muut vedot"], ["meme", "Meemikolikot"]];
 const defPrefs = () => ({ types: Object.fromEntries(PREF_TYPES.map(([k]) => [k, true])), minEv: 4, leagues: [] });
@@ -2005,12 +2005,12 @@ function savePrefs(){
   if (!member) return;
   const p = { types: Object.fromEntries($$("[data-pt]").map(x => [x.dataset.pt, x.checked])), minEv: +$("#prefEv").value, leagues: $("#prefOwn").checked ? cfg.tipLeagues.filter(l => l !== "muut") : [] };
   member.prefs = p; LS.set("member", member);
-  clearTimeout(prefTimer); prefTimer = setTimeout(() => sbRpc("save_prefs", { p_token: member.token, p_prefs: p }).then(() => { $("#prefOk").textContent = "Tallennettu ✓"; setTimeout(() => $("#prefOk").textContent = "", 2000); }).catch(x => { $("#prefOk").textContent = "Tallennus epäonnistui: " + x.message; }), 600);
+  clearTimeout(prefTimer); prefTimer = setTimeout(() => sbRpc("arbit_save_prefs", { p_token: member.token, p_prefs: p }).then(() => { $("#prefOk").textContent = "Tallennettu ✓"; setTimeout(() => $("#prefOk").textContent = "", 2000); }).catch(x => { $("#prefOk").textContent = "Tallennus epäonnistui: " + x.message; }), 600);
 }
 $("#memBox").addEventListener("change", e => { if (e.target.closest("#prefTypes") || e.target.id === "prefEv" || e.target.id === "prefOwn") savePrefs(); });
 $("#invNew").addEventListener("click", async () => {
   try {
-    const code = await sbRpc("create_invite", { p_token: member.token, p_uses: 1 });
+    const code = await sbRpc("arbit_create_invite", { p_token: member.token, p_uses: 1 });
     const link = `${location.origin}/?koodi=${encodeURIComponent(code)}`;
     $("#invOut").innerHTML = `<p style="margin:8px 0 4px">Kutsukoodi: <b class="num" style="font:400 22px var(--d);letter-spacing:.06em">${esc(code)}</b></p><p class="hint" style="margin:0 0 8px">Kertakäyttöinen, voimassa 14 päivää. Linkki täyttää koodin valmiiksi.</p><button class="btn sm" id="invShare">Jaa kaverille</button>`;
     $("#invShare").onclick = async () => { const text = `Liity Arbitiin: ${link}\nKutsukoodi: ${code}\n(iPhonessa: avaa Safarissa → Jaa → Lisää Koti-valikkoon)`;
@@ -2019,7 +2019,7 @@ $("#invNew").addEventListener("click", async () => {
 });
 $("#memList").addEventListener("toggle", async e => {
   if (!e.target.open) return;
-  try { const L = await sbRpc("members", { p_token: member.token });
+  try { const L = await sbRpc("arbit_members", { p_token: member.token });
     $("#memRows").innerHTML = L.map(m => `<div class="row"><div><b>${esc(m.name)}${m.admin ? " · ylläpitäjä" : ""}</b><span>Viimeksi ${esc(new Date(m.last_seen).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))} · ${m.devices} laitetta ilmoituksissa</span></div></div>`).join(""); }
   catch (x){ $("#memRows").textContent = x.message; }
 }, true);
@@ -2396,7 +2396,7 @@ $("#pushOn").addEventListener("click", async e => {
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
     showSub(sub.toJSON());
-    if (SB_ON && member){ await sbRpc("save_sub", { p_token: member.token, p_sub: sub.toJSON(), p_ua: navigator.userAgent }); $("#pushOut").hidden = true; $("#pushHint").textContent = "Ilmoitukset tulevat nyt myös, kun sovellus on kiinni. Valitse alta, mistä haluat ilmoitukset."; }
+    if (SB_ON && member){ await sbRpc("arbit_save_sub", { p_token: member.token, p_sub: sub.toJSON(), p_ua: navigator.userAgent }); $("#pushOut").hidden = true; $("#pushHint").textContent = "Ilmoitukset tulevat nyt myös, kun sovellus on kiinni. Valitse alta, mistä haluat ilmoitukset."; }
   } catch (x){ $("#pushHint").textContent = "Käyttöönotto epäonnistui: " + x.message; }
   b.disabled = false;
 });

@@ -36,9 +36,9 @@ def recipients():
     out, seen = [], set()
     if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_KEY"):
         try:
-            for r in _sb("push_subs?select=endpoint,sub,users(prefs,name)") or []:
+            for r in _sb("arbit_push_subs?select=endpoint,sub,arbit_users(prefs,name)") or []:
                 p = dict(DEFAULT)
-                up = ((r.get("users") or {}).get("prefs")) or {}
+                up = ((r.get("arbit_users") or {}).get("prefs")) or {}
                 p.update({k: v for k, v in up.items() if v is not None})
                 p["types"] = {**DEFAULT["types"], **(up.get("types") or {})}
                 out.append((r["sub"], p))
@@ -76,7 +76,7 @@ def wants(prefs, kind, league="", ev=None):
 
 def drop(endpoint):
     try:
-        _sb("push_subs?endpoint=eq." + urllib.request.quote(endpoint, safe=""), method="DELETE")
+        _sb("arbit_push_subs?endpoint=eq." + urllib.request.quote(endpoint, safe=""), method="DELETE")
         print("  Vanhentunut tilaus poistettu")
     except Exception:
         pass
