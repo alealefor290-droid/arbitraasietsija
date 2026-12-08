@@ -6,9 +6,11 @@
 const SB_URL = 'https://accutsjtymtgmwmlaqii.supabase.co';
 const SB_KEY = 'sb_publishable_lj_L9CcqwB5My5bKuEcVVw_y2DW2g1R';
 // Palveluntarjoaja: Groq (GROQ_API_KEY) tai Google Gemini (GEMINI_API_KEY) – molemmissa ilmainen taso, OpenAI-yhteensopiva rajapinta
-const PROV = process.env.GROQ_API_KEY
-  ? { name: 'Groq', base: 'https://api.groq.com/openai/v1', key: process.env.GROQ_API_KEY, prefer: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'], ok: id => /llama|gpt-oss|qwen|mistral/i.test(id) && !/guard|whisper|tts|vision/i.test(id) }
-  : { name: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', key: process.env.GEMINI_API_KEY, prefer: ['gemini-2.5-flash', 'gemini-2.0-flash'], ok: id => /flash/i.test(id) && !/image|tts|live|audio|embedding|thinking|exp/i.test(id) };
+// avaimen muoto ratkaisee palvelun (Groqin avaimet alkavat gsk_), vaikka muuttujan nimi olisi toinen
+const KEY = process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY || '';
+const PROV = /^gsk_/.test(KEY.trim())
+  ? { name: 'Groq', base: 'https://api.groq.com/openai/v1', key: KEY.trim(), prefer: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'], ok: id => /llama|gpt-oss|qwen|mistral/i.test(id) && !/guard|whisper|tts|vision/i.test(id) }
+  : { name: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', key: KEY.trim(), prefer: ['gemini-2.5-flash', 'gemini-2.0-flash'], ok: id => /flash/i.test(id) && !/image|tts|live|audio|embedding|thinking|exp/i.test(id) };
 const GROQ = PROV.base;
 const okTokens = new Map(), hits = new Map();
 let model = process.env.GROQ_MODEL || null, modelT = 0;
