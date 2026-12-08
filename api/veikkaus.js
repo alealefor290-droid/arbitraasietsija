@@ -109,7 +109,9 @@ module.exports = async (req, res) => {
       const txt = JSON.stringify(evs); const hits = []; const re = /oost/gi; let m;
       while ((m = re.exec(txt)) && hits.length < 5) hits.push(txt.slice(Math.max(0, m.index - 150), m.index + 150));
       const nb = (txt.match(/"hasBoostedOutcome":true/g) || []).length;
-      return res.status(200).json({ sports: sp, events: evs.length, keys: evs[0] && Object.keys(evs[0]), boostedTrue: nb, hits, bytes: txt.length });
+      const mcK = {}; evs.forEach(e => JSON.stringify(e.marketCounts || {}).match(/"[A-Za-z_]+"/g)?.forEach(k => { mcK[k] = (mcK[k] || 0) + 1; }));
+      const withBldr = evs.filter(e => /BLDR|FAST_TRACK|BOOST/i.test(JSON.stringify(e.marketCounts || ''))).length;
+      return res.status(200).json({ mcSample: evs.slice(0, 2).map(e => ({ n: e.name, marketCount: e.marketCount, marketCounts: e.marketCounts })), mcKeys: mcK, withBldr, sports: sp.length, events: evs.length, keys: evs[0] && Object.keys(evs[0]), boostedTrue: nb, hits, bytes: txt.length });
     } catch (e) { return res.status(200).json({ error: e.message, sports: sp }); }
   }
   if (q.boosts) {   // Buustit: kertoimet, joilla on sekä buustattu (LP) että alkuperäinen (LP_BASE) hinta
