@@ -2387,7 +2387,7 @@ function modelPanel(ev, A){
       ${!m.hockey && MODELS.football && MODELS.football.backtest ? `<p class="hint" style="margin:6px 0 0">Malli on testattu ${MODELS.football.backtest.matches} ottelulla: yksinään se on markkinaa epätarkempi, joten se on toinen mielipide – ei syy pelata markkinaa vastaan.</p>` : ""}</div>`;
   }
   if (inj && (inj.home.length || inj.away.length)){
-    const L = (t, xs) => xs.length ? `<div class="mvrow" style="align-items:start"><span><b>${esc(t)}</b></span><span style="text-align:right">${xs.slice(0, 6).map(x => `${esc(x.name)}${x.pts != null ? ` <span class="hint">(${x.pts} p${x.gp ? "/" + x.gp + " o" : ""})</span>` : ""} <span class="tag ${/out|loukkaant|ir|pelikielto/i.test(x.status) ? "no" : "y"}" style="font-size:10.5px">${esc(x.status)}</span>`).join("<br>")}</span></div>` : "";
+    const L = (t, xs) => xs.length ? `<div class="mvrow" style="align-items:start"><span><b>${esc(t)}</b></span><span style="text-align:right">${xs.slice(0, 6).map(x => `${esc(x.name)}${x.pts != null ? ` <span class="hint">(${x.pts} p${x.gp ? "/" + x.gp + " o" : ""})</span>` : ""} <span class="tag ${/out|loukkaant|reserve|\bir\b|pelikielto|suspen/i.test(x.status) ? "no" : "y"}" style="font-size:10.5px">${esc(x.status)}</span>`).join("<br>")}</span></div>` : "";
     html += `<div class="panel"><div class="ph"><span>Poissaolot</span><em>${leagueOf(ev) === "liiga" ? "Liigan tilasto" : "ESPN"}</em></div>${L(ev.home_team, inj.home)}${L(ev.away_team, inj.away)}</div>`;
   }
   return html;
