@@ -99,6 +99,65 @@ function veikkausMarkets(e, sport) {
   return out;
 }
 
+// --- Smarkets-pörssi: terävä vertailuhinta yli/alle- ja tasoitusmarkkinoille ---
+const SM = 'https://api.smarkets.com/v3';
+const SMTYPE = { ice_hockey: 'ice_hockey_match', football: 'football_match', basketball: 'basketball_match' };
+async function smarkets(games, sport, until, errors) {
+  const type = SMTYPE[sport]; if (!type) return;
+  try {
+    const evs = [];
+    let url = `${SM}/events/?type=${type}&state=upcoming&sort=start_datetime,id&limit=200`;
+    for (let i = 0; i < 3 && url; i++) {
+      const d = await getJson(url); evs.push(...(d.events || []));
+      const last = (d.events || []).slice(-1)[0];
+      url = d.pagination && d.pagination.next_page && last && Date.parse(last.start_datetime) < until ? `${SM}/events/${d.pagination.next_page}` : null;
+    }
+    const hit = [];
+    for (const e of evs) {
+      if (!/ vs /.test(e.name)) continue;
+      const [h, a] = e.name.split(' vs ');
+      const g = games.find(x => OM.sameEvent({ commence_time: x.start, home_team: x.home, away_team: x.away }, { commence_time: e.start_datetime, home_team: h, away_team: a }) === 1);
+      if (g) hit.push({ g, e, h, a });
+    }
+    if (!hit.length) return;
+    const mk = [];
+    for (let i = 0; i < hit.length; i += 40) {
+      const d = await getJson(`${SM}/events/${hit.slice(i, i + 40).map(x => x.e.id).join(',')}/markets/?limit_by_event=80`);
+      for (const m of d.markets || []) { const x = hit.find(y => String(y.e.id) === String(m.event_id)); if (x) mk.push({ ...x, m }); }
+    }
+    const want = mk.filter(x => /over\/under|handicap| [-+][\d.]+ \/ /i.test(x.m.name) && !/period|half|quarter|corners|cards|booking/i.test(x.m.name));
+    const C = {}, Qt = {};
+    for (let i = 0; i < want.length; i += 50) {
+      const ids = want.slice(i, i + 50).map(x => x.m.id).join(',');
+      const [c, q] = await Promise.all([getJson(`${SM}/markets/${ids}/contracts/`), getJson(`${SM}/markets/${ids}/quotes/`)]);
+      for (const k of c.contracts || []) (C[k.market_id] = C[k.market_id] || []).push(k);
+      Object.assign(Qt, q);
+    }
+    const back = id => { const o = ((Qt[id] || {}).offers || []).filter(x => x.price > 0 && x.quantity * x.price / 1e8 >= 5); return o.length ? 10000 / Math.min(...o.map(x => x.price)) : 0; };
+    for (const { g, m, h, a } of want) {
+      const cs = C[m.id] || []; if (cs.length !== 2) continue;
+      const rt = /regular time/i.test(m.name), p = sport === 'football' ? 'ft' : rt ? 'rt' : 'ot';
+      const nm = m.name.replace(/^regular time /i, '');
+      const list = (g.books.smarkets = g.books.smarkets || { title: 'Smarkets', family: 'exchange', sharp: true, list: [] }).list;
+      let t;
+      if ((t = nm.match(/^(?:(.+?) )?over\/under ([\d.]+)(?: goals| points)?$/i))) {
+        const line = +t[2]; let who = 'match';
+        if (t[1]) { const sh = OM.sim(t[1], g.home), sa = OM.sim(t[1], g.away); who = sh > sa && sh >= 0.5 ? 'home' : sa > sh && sa >= 0.5 ? 'away' : null; }
+        if (!who) continue;
+        for (const c of cs) { const pr = back(c.id); if (pr > 1) list.push({ key: `${who === 'match' ? 'total' : 'tt-' + who}|${p}|${line}`, sel: /^over/i.test(c.name) ? 'over' : 'under', price: pr, line, per: p }); }
+      } else if ((t = nm.match(/^(.+?) ([-+]?[\d.]+) \/ (.+?) ([-+]?[\d.]+)$/))) {
+        const homeFirst = OM.sim(t[1], g.home) >= OM.sim(t[1], g.away);
+        const line = +(homeFirst ? t[2] : t[4]);
+        for (const c of cs) {
+          const pr = back(c.id); if (!(pr > 1)) continue;
+          const isHome = OM.sim(c.name, g.home) > OM.sim(c.name, g.away) || /^home$/i.test(c.slug || '');
+          list.push({ key: `hcap|${p}|${line}`, sel: isHome ? 'home' : 'away', price: pr, line, per: p });
+        }
+      }
+    }
+  } catch (e) { errors.push('Smarkets: ' + e.message); }
+}
+
 const PER = { rt: 'varsinainen peliaika', ot: 'sis. jatkoajan', ft: '' };
 function label(key, sel, ev, player) {
   const [k, a, b] = key.split('|');
@@ -131,15 +190,16 @@ function analyze(ev, books) {
       if (full.length < 2) continue;
       const nv = {}; full.forEach(b => { const inv = sels.map(s => 1 / m.by[b][s]), t = inv[0] + inv[1]; nv[b] = { [sels[0]]: inv[0] / t, [sels[1]]: inv[1] / t }; });
       // Arbitraasi: paras kerroin kummallekin puolelle
-      const best = sels.map(s => full.reduce((acc, b) => m.by[b][s] > acc.p ? { p: m.by[b][s], b } : acc, { p: 0, b: null }));
+      const best = sels.map(s => full.filter(b => !books[b].sharp).reduce((acc, b) => m.by[b][s] > acc.p ? { p: m.by[b][s], b } : acc, { p: 0, b: null }));
       const inv = 1 / best[0].p + 1 / best[1].p;
-      if (inv < 0.995 && best[0].b !== best[1].b) picks.push({ kind: 'arb', key: m.key, pct: (1 / inv - 1) * 100, legs: sels.map((s, i) => ({ sel: s, odds: best[i].p, book: best[i].b, ...label(m.key, s, ev) })) });
+      if (best[0].b && best[1].b && inv < 0.995 && books[best[0].b].family !== books[best[1].b].family) picks.push({ kind: 'arb', key: m.key, pct: (1 / inv - 1) * 100, legs: sels.map((s, i) => ({ sel: s, odds: best[i].p, book: best[i].b, ...label(m.key, s, ev) })) });
       for (const b of full) for (const s of sels) {
-        const others = full.filter(x => x !== b && books[x].family !== books[b].family);
-        const refs = others.length ? others : full.filter(x => x !== b);
+        if (books[b].sharp) continue;   // pörssi on vertailukohta, ei pelattava kohde
+        const sharp = full.filter(x => books[x].sharp);
+        const refs = sharp.length ? sharp : full.filter(x => x !== b && books[x].family !== books[b].family);
         if (!refs.length) continue;
         const p = med(refs.map(x => nv[x][s])), odds = m.by[b][s], evv = p * odds - 1;
-        if (evv >= 0.03 && odds <= 6 && p > 0.12) picks.push({ kind: 'value', key: m.key, sel: s, book: b, odds, fair: 1 / p, ev: evv, refs: refs.map(x => books[x].title), others: full.filter(x => x !== b).map(x => ({ book: books[x].title, odds: m.by[x][s] })), ...label(m.key, s, ev) });
+        if (evv >= (sharp.length ? 0.02 : 0.04) && odds <= 6 && p > 0.12) picks.push({ kind: 'value', key: m.key, sel: s, book: b, odds, fair: 1 / p, ev: evv, sharpRef: !!sharp.length, refs: refs.map(x => books[x].title), others: full.filter(x => x !== b).map(x => ({ book: books[x].title, odds: m.by[x][s] })), ...label(m.key, s, ev) });
       }
     } else {
       // Pelaajavedot ovat yksipuolisia: arvio muiden mediaanista ~8 % marginaalilla
@@ -148,8 +208,8 @@ function analyze(ev, books) {
       for (const x of pr) {
         const oth = pr.filter(y => y.b !== x.b && books[y.b].family !== books[x.b].family); if (!oth.length) continue;
         const mo = med(oth.map(y => y.p)), ratio = x.p / mo;
-        if (ratio < 1.12 || x.p > 15) continue;
-        const pEst = (1 / mo) * 0.92;
+        if (ratio < 1.15 || x.p > 10) continue;
+        const pEst = (1 / mo) * Math.max(0.75, 0.95 - 0.015 * mo); // pitkissä kertoimissa marginaali on suurempi
         picks.push({ kind: 'diff', key: m.key, sel: 'yes', book: x.b, odds: x.p, fair: 1 / pEst, ev: pEst * x.p - 1, ratio, est: true, others: pr.filter(y => y.b !== x.b).map(y => ({ book: books[y.b].title, odds: y.p })), ...label(m.key, 'yes', ev, m.player) });
       }
     }
@@ -196,7 +256,7 @@ module.exports = async (req, res) => {
   await pool(jobs, 10, async ({ g, op }) => {
     const d = await getJson(`${KB}/${op}/betoffer/event/${g.kid}.json?${KQ}&includeParticipants=true`);
     const ev = (d.events || [])[0] || { homeName: g.home, awayName: g.away };
-    g.books['kambi_' + op] = { title: OPS[op], family: op === 'leo' ? 'leo' : 'kambi', list: kambiMarkets(d, ev, sport) };
+    g.books['kambi_' + op] = { title: OPS[op], family: 'kambi', list: kambiMarkets(d, ev, sport) };
   });
   const vids = games.filter(g => g.vid).map(g => g.vid), chunks = [];
   for (let i = 0; i < vids.length; i += 3) chunks.push(vids.slice(i, i + 3));
@@ -204,6 +264,7 @@ module.exports = async (req, res) => {
     const d = await getJson(`${VB}/event-list?eventIds=${c.join(',')}&eventSortsIncluded=MTCH&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=1&includeChildMarkets=true&${VQ}`, 25000);
     for (const e of (d.data && d.data.events) || []) { const g = games.find(x => String(x.vid) === String(e.id)); if (g) g.books.veikkaus = { title: 'Veikkaus', family: 'veikkaus', list: veikkausMarkets(e, sport) }; }
   });
+  await smarkets(games, sport, until, errors);
   // 5) analyysi
   const picks = [];
   for (const g of games) {
@@ -214,7 +275,16 @@ module.exports = async (req, res) => {
       picks.push({ ...p, event: `${g.home} – ${g.away}`, home: g.home, away: g.away, start: g.start, league: lg });
     }
   }
-  picks.sort((a, b) => (b.kind === 'arb') - (a.kind === 'arb') || (b.ev || b.pct / 100) - (a.ev || a.pct / 100));
+  const seen = {}, uniq = [];
+  for (const p of picks) {
+    if (p.kind === 'arb'){ uniq.push(p); continue; }
+    const k = `${p.event}|${p.key}|${p.sel}|${p.odds}`;
+    if (seen[k]) { if (!seen[k].title.includes(p.title)) seen[k].title += ', ' + p.title; seen[k].others = seen[k].others.filter(o => !p.title.includes(o.book)); continue; }
+    seen[k] = p; uniq.push(p);
+  }
+  picks.length = 0; picks.push(...uniq.map(p => p.kind === 'value' || p.kind === 'diff' ? { ...p, others: p.others.filter(o => !p.title.split(', ').includes(o.book)) } : p));
+  const rank = p => p.kind === 'arb' ? 10 + p.pct : p.kind === 'value' ? p.ev * (p.sharpRef ? 1.5 : 1) : (p.ratio - 1) * 0.25;
+  picks.sort((a, b) => rank(b) - rank(a));
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
   res.status(200).json({ updated: now, league: lg, games: games.map(g => ({ home: g.home, away: g.away, start: g.start, books: Object.keys(g.books), markets: Object.values(g.books).reduce((s, b) => s + b.list.length, 0) })), errors, count: picks.length, picks: picks.slice(0, 150) });
 };
