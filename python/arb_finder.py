@@ -72,6 +72,9 @@ DEFAULTS = {
     "move_min_pp": 4.0,                # liikehälytys, kun oikea todennäköisyys noussut vähintään näin monta %-yksikköä
     "move_min_ev": 2.0,
     "move_notify_max": 4,
+    "boost_min_ev": 0.0,               # voittajavedon buusti ilmoitetaan, kun odotettu tuotto ≥ tämä %
+    "boost_min_pct": 20,               # yhdistelmäbuusti ilmoitetaan, kun buusti ≥ tämä %
+    "boost_notify_max": 3,
     "value_notify_max": 5,             # enintään näin monta arvovetoilmoitusta per ajo
     "veikkaus": False,                 # Veikkauksen kertoimet (Liiga, NHL, SHL, NBA, suuret jalkapallosarjat)
     "prediction_markets": False,       # Polymarket + Kalshi arvovetojen vertailukohdaksi
@@ -520,6 +523,41 @@ def run_once(cfg, db, demo_file=None):
             "title": f"📈 {mv['outcome']} {mv['p0'] * 100:.0f} → {mv['p'] * 100:.0f} % · {mv['title']} yhä {mv['raw']:.2f}",
             "body": f"{mv['event']} · +{mv['ev'] * 100:.1f} % EV · viite {mv['ref']}", "tag": mv["key"][:120], "url": "/#arvo"}})
     valmod.mark_moves_sent(db, moves[: cfg.get("move_notify_max", 4)], now)
+
+    # Veikkauksen buustit: ilmoitus uusista (voittajavedoille odotettu tuotto oikeaa hintaa vasten)
+    if cfg.get("veikkaus") and not demo_file:
+        import sources
+        boosts, berr = sources.fetch_boosts()
+        db.execute("CREATE TABLE IF NOT EXISTS boosts_sent (key TEXT PRIMARY KEY, t REAL)")
+        fresh = []
+        for bo in boosts:
+            if db.execute("SELECT 1 FROM boosts_sent WHERE key=?", (bo["id"],)).fetchone():
+                continue
+            evv = None
+            if bo.get("main") and bo.get("side"):
+                ref_ev = {"commence_time": bo["start"], "home_team": bo.get("home"), "away_team": bo.get("away")}
+                hit = next((e for e in events if sources.same_event(e, ref_ev) == 1), None)
+                r = valmod.main_fair(hit, cfg, now) if hit else None
+                if r:
+                    name = hit["home_team"] if bo["side"] == "H" else hit["away_team"] if bo["side"] == "A" else "Draw"
+                    if name in r[1]:
+                        evv = r[1][name] * bo["boosted"] - 1
+            if evv is not None and evv < cfg.get("boost_min_ev", 0) / 100:
+                continue
+            if evv is None and bo["boostPct"] < cfg.get("boost_min_pct", 20):
+                continue
+            fresh.append((bo, evv))
+        fresh.sort(key=lambda x: -(x[1] if x[1] is not None else x[0]["boostPct"] / 1000))
+        print(f"  Buustit: {len(boosts)}, uusia ilmoitettavia {len(fresh)}" + (f" – virheet: {'; '.join(berr[:2])}" if berr else ""))
+        for bo, evv in fresh[: cfg.get("boost_notify_max", 3)]:
+            tail = f"+{evv * 100:.1f} % EV" if evv is not None else f"buusti +{bo['boostPct']:.0f} %"
+            print(f"    🚀 {bo['event']} | {bo['outcome']} {bo['base']:.2f} → {bo['boosted']:.2f} ({tail})")
+            send_push({"outcomes": {}, "payload": {
+                "title": f"🚀 Buusti {bo['base']:.2f} → {bo['boosted']:.2f} · {tail}",
+                "body": f"{bo['outcome']} · {bo['event']} ({bo['league']})", "tag": "boost-" + bo["id"], "url": "/#arvo"}})
+            db.execute("INSERT OR REPLACE INTO boosts_sent VALUES (?,?)", (bo["id"], now))
+        db.execute("DELETE FROM boosts_sent WHERE t < ?", (now - 7 * 86400,))
+        db.commit()
 
     for v in new_vals[: cfg.get("value_notify_max", 5)]:
         send_telegram(cfg, valmod.value_text(v))
