@@ -22,7 +22,7 @@ _cache = None
 def _sb(path, method="GET", body=None):
     url, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY", "")
     req = urllib.request.Request(f"{url}/rest/v1/{path}", method=method, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"})
+                                 headers={"apikey": key, **({} if key.startswith("sb_") else {"Authorization": f"Bearer {key}"}), "Content-Type": "application/json", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r:
         t = r.read().decode()
         return json.loads(t) if t else None

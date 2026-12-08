@@ -5,11 +5,19 @@ on:
       url:
         description: Sovelluksen polku tai polut pilkulla eroteltuna (esim. /api/props?txt=1)
         required: true
+      body:
+        description: Valinnainen JSON-runko (lähetetään POST-pyyntönä Supabase-funktiolle)
+        required: false
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
       - run: |
+          if [ -n '${{ inputs.body }}' ]; then
+            K=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' <(curl -s https://arbitraasietsija.vercel.app/) | head -1)
+            curl -sS -o out.txt -w "HTTP %{http_code} %{size_download} %{time_total}s ${{ inputs.url }}\n" -X POST -H "apikey: $K" -H "Content-Type: application/json" -d '${{ inputs.body }}' "${{ inputs.url }}"
+            cat out.txt; echo; exit 0
+          fi
           IFS=',' read -ra L <<< "${{ inputs.url }}"
           for U in "${L[@]}"; do
             case "$U" in http*) ;; *) U="https://arbitraasietsija.vercel.app$U";; esac

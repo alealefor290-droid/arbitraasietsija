@@ -1952,11 +1952,11 @@ $("#sureTabs").addEventListener("click", e => { const b = e.target.closest("[dat
 
 
 /* ================= jäsenet: kutsukoodi, omat ilmoitusasetukset (Supabase) ================= */
-const SB_URL = "", SB_ANON = "";   // Supabase-projektin osoite ja julkinen anon-avain (julkisia, ei salaisuuksia)
+const SB_URL = "https://accutsjtymtgmwmlaqii.supabase.co", SB_ANON = "sb_publishable_lj_L9CcqwB5My5bKuEcVVw_y2DW2g1R";   // Supabase-projektin osoite ja julkinen anon-avain (julkisia, ei salaisuuksia)
 const SB_ON = !!(SB_URL && SB_ANON);
 let member = LS.get("member", null);
 async function sbRpc(fn, args){
-  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}`, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB_ANON, ...(SB_ANON.startsWith("sb_") ? {} : { Authorization: `Bearer ${SB_ANON}` }), "Content-Type": "application/json" }, body: JSON.stringify(args) });
   const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch {}
   if (!r.ok) throw new Error((d && (d.message || d.hint)) || "HTTP " + r.status);
   return d;
