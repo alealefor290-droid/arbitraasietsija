@@ -168,7 +168,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   </form></div>
 <div class="app">
 <header>
-  <span class="co"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></span>Arbit</span>
+  <span class="co"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 6v12M23 11v2"/></svg></span>Arbit</span>
   <div class="hr">
   <button class="bell" id="bell" aria-label="Ilmoitukset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot" id="bellN" hidden></span></button>
   <a class="corner" href="#seuranta" aria-label="Seuranta"><span class="lv"><i></i></span>Seuranta<span class="dot" id="dotWatch" hidden></span></a>
@@ -213,7 +213,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   <div class="hl" id="hNews"></div>
   <h3>Muut vedot</h3>
   <div class="stt" id="hStats"></div>
-  <h3 style="font-size:16px!important">Parhaat kohteet tänään</h3>
+  <h3 style="font-size:16px!important">Parhaat kohteet tänään <span class="chev">›</span></h3>
   <div id="hBest"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
   <div class="qtiles" id="hQuick" hidden></div>
   <h3 style="font-size:16px!important">Kaikki vedot <span class="hint" style="font-weight:400;text-transform:none;letter-spacing:0">· paras ensin · napauta nähdäksesi miksi</span></h3>
@@ -714,6 +714,57 @@ body{font-feature-settings:"tnum" 1,"cv11" 1;letter-spacing:-.005em}
 .more{display:grid;gap:8px;margin-top:10px}
 .more button{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:0;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 15px var(--f);cursor:pointer;text-align:left}
 .more svg{width:22px;height:22px;color:#A78BFA}
+/* ===== kuvan mukainen viimeistely ===== */
+.logo{background:none!important;box-shadow:none!important;color:#A78BFA!important;width:28px!important;height:28px!important}
+.logo svg{filter:drop-shadow(0 0 6px rgba(167,139,250,.6))}
+/* kortit ja paneelit yhtenäisiksi */
+.panel,.hlc,.mt,.val,.fi,.gm,.lst,.tok,.mc,.board,.stt>div,.kpi>div{border-radius:16px!important;box-shadow:inset 0 0 0 1px rgba(139,92,246,.22),0 8px 24px rgba(10,4,30,.35)!important;background:linear-gradient(180deg,rgba(124,92,246,.13),rgba(60,40,120,.06))!important}
+.board{padding:16px!important}
+.board .big{font:700 44px/1 var(--f)!important}
+.board .btn,.btn.pri{min-height:44px!important;border-radius:12px!important}
+.btn{border-radius:12px!important;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.pri{box-shadow:0 6px 20px rgba(124,58,237,.35)!important}
+.chip{border-radius:12px!important;background:rgba(255,255,255,.04)!important;box-shadow:inset 0 0 0 1px var(--line)!important;font:500 14px var(--f)!important}
+.seg{background:rgba(255,255,255,.04);border-radius:14px;padding:4px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{border-radius:10px!important;font:600 14px var(--f)!important}
+.seg button.on{background:linear-gradient(135deg,#8B5CF6,#7C3AED)!important;color:#fff!important}
+.seg button.on::after{display:none!important}
+h3 .chev{float:right;color:var(--mut);font-weight:400}
+input,select,textarea{border-radius:12px!important;background:rgba(255,255,255,.04)!important;box-shadow:inset 0 0 0 1px var(--line)!important;border:0!important;color:var(--ink)!important;font-family:var(--f)!important}
+.evb{border-radius:9px!important}
+/* otteluanalyysi koko sivuna */
+.sheet.full{top:0;bottom:0;max-height:none!important;height:100dvh;border-radius:0;padding-top:calc(6px + env(safe-area-inset-top));background:radial-gradient(60% 30% at 100% 0%,rgba(139,92,246,.28),transparent 70%),#0A0714}
+.sheet.full>.grab,.sheet.full>.x{display:none}
+.pgbar{position:sticky;top:calc(-6px - env(safe-area-inset-top));z-index:3;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;margin:0 -18px 6px;padding:10px 12px;background:rgba(10,7,20,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pgbar b{text-align:center;font:700 17px var(--f)}
+.pgbar button{width:40px;height:40px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.pgbar svg{width:24px;height:24px}
+/* kertoimien vertailu */
+.oddt{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
+.oddt th{font:500 12px var(--f);color:var(--mut);text-align:center;padding:0 4px 2px}
+.oddt th:first-child{text-align:left}
+.oddt td{padding:0 3px}
+.oddt td:first-child{white-space:nowrap}
+.bk{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--f)}
+.bk i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:800 12px var(--f);font-style:normal;color:#fff}
+.oc2{display:block;text-align:center;padding:8px 4px;border-radius:9px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(167,139,250,.12);font:600 14.5px var(--f)}
+.oc2.best{background:rgba(139,92,246,.24);box-shadow:inset 0 0 0 1.5px #A78BFA;color:#fff}
+.oc2 small{display:block;font:500 10.5px var(--f);color:var(--ok-ink)}
+.ref td .oc2{background:none;box-shadow:none;color:var(--mut)}
+.ac{position:relative}
+.ac svg{display:block;width:100%;height:auto;overflow:visible}
+/* avustajan mainitsemat kohteet */
+.mrows{display:grid;gap:6px;margin-top:8px}
+.mrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;white-space:normal}
+.mrow i{font-style:normal;font-size:18px}
+.mrow b{display:block;font:600 13.5px var(--f)}
+.mrow span{display:block;font-size:12px;color:var(--mut)}
+.od,.pick .od,.val .ev,.val .od{font-family:var(--f)!important;font-weight:700!important;letter-spacing:-.02em!important}
+.tag{font-family:var(--f)!important;letter-spacing:0!important;text-transform:none!important;border-radius:8px!important}
+#sureTabs{background:rgba(255,255,255,.04);border-radius:14px;padding:4px;box-shadow:inset 0 0 0 1px var(--line)}
+#sureTabs button{border-radius:10px!important;border:0!important}
+#sureTabs button.on{background:linear-gradient(135deg,#8B5CF6,#7C3AED)!important;color:#fff!important}
+#sureTabs button.on::after,#sureTabs::after{display:none!important}
 /* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
 html,body{height:100%;overflow:hidden}
 .app>*{flex-shrink:0}
@@ -2928,7 +2979,10 @@ function chatCtx(q){
 }
 function renderChat(){
   const log = $("#chatLog");
-  log.innerHTML = chat.length ? chat.map(m => `<div class="msg ${m.role === "user" ? "u" : "a"}${m.err ? " err" : ""}">${esc(m.content)}</div>`).join("")
+  const mentions = t => { if (!valUpdated) return ""; const low = String(t).toLowerCase(), seen = new Set();
+    const hits = buildAllBets().filter(b => { const [h, a] = String(b.event).split(" – "); const ok = [h, a].some(x => x && x.length > 3 && low.includes(x.toLowerCase().split(" ")[0])) && !seen.has(b.event); if (ok) seen.add(b.event); return ok; }).slice(0, 4);
+    return hits.length ? `<div class="mrows">${hits.map(b => `<div class="mrow" data-mb="${esc(b.event)}|${esc(b.pick)}"><i>${/jää|nhl|liiga|hockey/i.test(b.sub + b.event) ? "🏒" : "⚽"}</i><div><b>${esc(b.event)}</b><span>${esc(b.pick)}${b.odds ? " (" + b.odds.toFixed(2) + ")" : ""}</span></div><span class="evb g">EV ${esc(b.tag)}</span></div>`).join("")}</div>` : ""; };
+  log.innerHTML = chat.length ? chat.map(m => `<div class="msg ${m.role === "user" ? "u" : "a"}${m.err ? " err" : ""}">${esc(m.content)}${m.role !== "user" && !m.err && !m.pending ? mentions(m.content) : ""}</div>`).join("")
     : `<div class="msg a">Hei! Kysy minulta päivän vedoista. Vastaan sovelluksen ajantasaisen datan perusteella: arvovedot, päivän varmimmat, buustit ja erikoisvedot.</div>`;
   $("#chatEx").innerHTML = CHAT_EX.map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("");
   const ap = document.querySelector(".app"); if (ap) ap.scrollTop = ap.scrollHeight;
@@ -2942,6 +2996,7 @@ async function askChat(q){
   renderChat();
 }
 $("#chatF").addEventListener("submit", e => { e.preventDefault(); const q = $("#chatQ").value; $("#chatQ").value = ""; askChat(q); });
+$("#chatLog").addEventListener("click", e => { const r = e.target.closest("[data-mb]"); if (!r) return; const [ev, pick] = r.dataset.mb.split("|"); openFromNotif({ e: ev, o: pick }); });
 $("#chatEx").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) askChat(b.dataset.q); });
 
 /* ================= ilmoituskeskus (kello yläreunassa) ================= */
@@ -3121,25 +3176,57 @@ function loadNews(home, away, alive, lg){
       : `<p class="note" style="margin:0">Viimeisen viikon uutisia ei löytynyt.</p>`;
   }).catch(x => { if (alive()) $("#shNews").innerHTML = `<p class="note" style="margin:0">Uutisten haku epäonnistui (${esc(x.message)}).</p>`; });
 }
-function showSheet(html){
+function showSheet(html, full){
   const sh = $("#sheet"), sc = $("#scrim");
+  sh.classList.toggle("full", !!full);
   sh.innerHTML = `<div class="grab"></div><button class="x" id="shX" aria-label="Sulje">×</button>` + html;
   sh.hidden = sc.hidden = false;
   requestAnimationFrame(() => { sh.classList.add("on"); sc.classList.add("on"); });
   sh.scrollTop = 0; $("#shX").focus();
 }
+const BOOKC = { veikkaus: ["V", "#1B4DB1"], unibet: ["U", "#147B45"], paf: ["P", "#D7263D"], leovegas: ["L", "#F28C28"], smarkets: ["S", "#00A86B"], matchbook: ["M", "#2B2B2B"], pinnacle: ["P", "#0B2545"], betsson: ["B", "#F26522"], nordicbet: ["N", "#0E3A70"], coolbet: ["C", "#2F2F7A"], polymarket: ["P", "#2E5CFF"], kalshi: ["K", "#11B886"], betfair: ["B", "#C7A200"], "888": ["8", "#F28C00"], williamhill: ["W", "#163A6F"], bwin: ["b", "#222"] };
+function bookBadge(title){
+  const k = String(title || "").toLowerCase().replace(/[^a-z0-9]/g, ""), hit = Object.keys(BOOKC).find(x => k.startsWith(x) || k.includes(x));
+  const [ch, c] = hit ? BOOKC[hit] : [String(title || "?").trim()[0] || "?", "#4C3D8F"];
+  return `<span class="bk"><i style="background:${c}">${esc(ch.toUpperCase())}</i>${esc(String(title).split(", ")[0])}</span>`;
+}
+// aluekaavio (kerroinhistoria): pts [[t, v]]
+function areaChart(pts){
+  const W = 320, H = 130, pad = 14, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), lo = Math.min(...ys), hi = Math.max(...ys), sp = (hi - lo) || hi * 0.02 || 1;
+  const X = t => (t - x0) / ((x1 - x0) || 1) * (W - 8), Y = v => pad + (hi + sp * 0.15 - v) / (sp * 1.3) * (H - pad * 2);
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+  const last = pts[pts.length - 1], id = "ag" + Math.random().toString(36).slice(2, 6);
+  const tk = [lo, (lo + hi) / 2, hi].map(v => `<text x="0" y="${Y(v) + 3}" font-size="10" fill="var(--mut)">${v.toFixed(2)}</text>`).join("");
+  const ago = t => { const h = (Date.now() - t) / 36e5; return h < 1 ? "Nyt" : Math.round(h) + " h"; };
+  return `<div class="ac"><svg viewBox="-28 0 ${W + 40} ${H + 16}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".55"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient></defs>
+    <g transform="translate(0,0)">${tk.replace(/x="0"/g, 'x="-28"')}<path d="${line}L${X(last[0])},${H - pad}L${X(pts[0][0])},${H - pad}Z" fill="url(#${id})"/><path d="${line}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4" fill="#fff" stroke="#8B5CF6" stroke-width="2"/>
+    <rect x="${X(last[0]) - 40}" y="${Y(last[1]) - 28}" width="42" height="20" rx="6" fill="#7C3AED"/><text x="${X(last[0]) - 19}" y="${Y(last[1]) - 14}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${last[1].toFixed(2)}</text>
+    <text x="0" y="${H + 12}" font-size="10" fill="var(--mut)">${ago(pts[0][0])}</text><text x="${W - 8}" y="${H + 12}" text-anchor="end" font-size="10" fill="var(--mut)">Nyt</text></g></svg></div>`;
+}
 function openMatch(ev){
   const now = Date.now(), A = mainGroup(ev, now);
   sheetBet = ev;
   const lg = TIP_LEAGUES.find(l => l.id === leagueOf(ev) && l.id !== "muut");
-  let table = "";
+  let table = "", chart = "";
   if (A){
-    const books = Object.keys(A.g.books).sort((x, y) => (VALUE.SHARP[y] ? 1 : 0) - (VALUE.SHARP[x] ? 1 : 0));
-    const best = {}; A.names.forEach(n => { best[n] = Math.max(...books.filter(b => !VALUE.SHARP[b]).map(b => (A.g.books[b].outs[n] || {}).raw || 0)); });
-    table = `<table class="bt num"><thead><tr><th>Vedonvälittäjä</th>${A.names.map(n => `<th>${esc(ocLabel(n))}</th>`).join("")}</tr></thead><tbody>
-      <tr><td><b>Oikea hinta</b><br><span class="hint">${esc(A.ref)}</span></td>${A.names.map(n => `<td><b>${(1 / A.fair[n]).toFixed(2)}</b><br><span class="hint">${(A.fair[n] * 100).toFixed(0)} %</span></td>`).join("")}</tr>
-      ${books.map(b => `<tr><td>${esc(A.g.books[b].title)}${VALUE.SHARP[b] ? ' <span class="tag" style="font-size:11px">viite</span>' : ""}</td>${A.names.map(n => { const o = A.g.books[b].outs[n]; if (!o) return "<td>–</td>"; const e = A.fair[n] * o.eff - 1; return `<td class="${!VALUE.SHARP[b] && o.raw === best[n] ? "best" : ""}">${o.raw.toFixed(2)}${!VALUE.SHARP[b] && e > 0 ? `<br><span class="hint" style="color:var(--ok-ink)">+${(e * 100).toFixed(1)} %</span>` : ""}</td>`; }).join("")}</tr>`).join("")}
+    const order = A.names.slice().sort((x, y) => "HDA".indexOf(x === ev.home_team ? "H" : x === ev.away_team ? "A" : "D") - "HDA".indexOf(y === ev.home_team ? "H" : y === ev.away_team ? "A" : "D"));
+    const code = n => n === ev.home_team ? "1" : n === ev.away_team ? "2" : "X";
+    const books = Object.keys(A.g.books).sort((x, y) => (VALUE.SHARP[x] ? 1 : 0) - (VALUE.SHARP[y] ? 1 : 0) || String(A.g.books[x].title).localeCompare(A.g.books[y].title));
+    const best = {}; order.forEach(n => { best[n] = Math.max(...books.filter(b => !VALUE.SHARP[b]).map(b => (A.g.books[b].outs[n] || {}).raw || 0)); });
+    const short = t => String(t).split(" ").slice(-1)[0].slice(0, 10);
+    table = `<table class="oddt num"><thead><tr><th>Vedonvälittäjä</th>${order.map(n => `<th>${code(n)}${n !== "Draw" ? ` <span style="opacity:.7">(${esc(short(n))})</span>` : ""}</th>`).join("")}</tr></thead><tbody>
+      ${books.map(b => `<tr${VALUE.SHARP[b] ? ' class="ref"' : ""}><td>${bookBadge(A.g.books[b].title)}${VALUE.SHARP[b] ? ' <span class="hint" style="font-size:10.5px">viite</span>' : ""}</td>${order.map(n => { const o = A.g.books[b].outs[n]; if (!o) return "<td><span class=\"oc2\">–</span></td>"; const e = A.fair[n] * o.eff - 1, isB = !VALUE.SHARP[b] && o.raw === best[n];
+        return `<td><span class="oc2${isB ? " best" : ""}">${o.raw.toFixed(2)}${!VALUE.SHARP[b] && e > 0 ? `<small>+${(e * 100).toFixed(1)} %</small>` : ""}</span></td>`; }).join("")}</tr>`).join("")}
+      <tr class="ref"><td><span class="bk"><i style="background:linear-gradient(135deg,#A78BFA,#7C3AED)">=</i>Reilu hinta</span></td>${order.map(n => `<td><span class="oc2">${(1 / A.fair[n]).toFixed(2)}<small style="color:var(--mut)">${(A.fair[n] * 100).toFixed(0)} %</small></span></td>`).join("")}</tr>
       </tbody></table>`;
+    // kerroinhistoria: reilun kertoimen kehitys (kotijoukkue / paras arvo)
+    const hh = oddsHist[evKey(ev)];
+    if (hh && hh.pts.length > 1){
+      const tn = order[0], pts = hh.pts.filter(p => p.f[tn]).map(p => [p.t, 1 / p.f[tn]]);
+      if (pts.length > 1) chart = `<div class="panel"><div class="ph"><span>Kerroinhistoria</span><em>${esc(ocLabel(tn))} · reilu kerroin</em></div>${areaChart(pts)}</div>`;
+    }
   }
   const h = oddsHist[evKey(ev)];
   const mv = h && h.pts.length > 1 ? Object.keys(h.pts[h.pts.length - 1].f).map(n => { const a = h.pts[0].f[n], z = h.pts[h.pts.length - 1].f[n]; return a == null ? "" : `<div class="mvrow"><span>${esc(ocLabel(n))}</span><span class="num">${(a * 100).toFixed(1)} % → ${(z * 100).toFixed(1)} % <span class="${z >= a ? "up2" : "dn2"}">${z >= a ? "▲" : "▼"} ${(Math.abs(z - a) * 100).toFixed(1)}</span></span></div>`; }).join("") : "";
@@ -3168,16 +3255,17 @@ function openMatch(ev){
   }
   const badge = n => { let h = 7; for (const c of String(n)) h = (h * 131 + c.charCodeAt(0) * 17) % 360; const ini = String(n).split(/\s+/).filter(w => w.length > 1).slice(0, 2).map(w => w[0]).join("").toUpperCase(); return `<div class="bd" style="background:linear-gradient(135deg,hsl(${h} 55% 45%),hsl(${(h + 40) % 360} 60% 30%))">${esc(ini || "?")}</div>`; };
   const mk = A ? ({ h2h: "Voittaja", h2h_3_way: "1X2 varsinainen peliaika" }[A.g.market] || A.g.market) : "";
-  showSheet(`<div class="when">${esc(lg ? lg.label : ev.sport_title || "")} · ${esc(fmtTime(ev.commence_time))}</div>
-    <div class="teams"><div>${badge(ev.home_team)}<b id="shT">${esc(ev.home_team)}</b></div><i>–</i><div>${badge(ev.away_team)}<b>${esc(ev.away_team)}</b></div></div>
+  showSheet(`<div class="pgbar"><button id="shBack" aria-label="Takaisin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><b id="shT">Otteluanalyysi</b><span></span></div>
+    <div class="when">${esc(lg ? lg.label : ev.sport_title || "")} · ${esc(fmtTime(ev.commence_time))}</div>
+    <div class="teams"><div>${badge(ev.home_team)}<b>${esc(ev.home_team)}</b></div><i>–</i><div>${badge(ev.away_team)}<b>${esc(ev.away_team)}</b></div></div>
     <div class="btns" style="margin:6px 0 2px;justify-content:center">${watchBtnHtml({ home: ev.home_team, away: ev.away_team, start: ev.commence_time, league: lg ? lg.label : ev.sport_title })}</div>
     <div class="mtabs" id="mTabs"><button data-p="a" class="on">Analyysi</button><button data-p="k">Kertoimet</button><button data-p="t">Tilastot</button><button data-p="u">Uutiset</button></div>
     <div data-pane="a">${est || `<p class="note">Liian vähän kertoimia arvioon.</p>`}</div>
-    <div data-pane="k" hidden><div class="when" style="margin:8px 0">${esc(mk)}</div>${table || `<p class="note" style="margin:0">Liian vähän kertoimia.</p>`}
-      <p class="hint" style="margin-top:8px">Korostettu = paras kerroin; prosentti = odotettu tuotto reiluun hintaan verrattuna.</p>
+    <div data-pane="k" hidden><div class="chip" style="display:flex;justify-content:space-between;margin:10px 0 6px;padding:10px 14px">${esc(mk || "Ottelun voittaja")}<span style="color:var(--mut)">⌄</span></div>${table || `<p class="note" style="margin:0">Liian vähän kertoimia.</p>`}
+      <p class="hint" style="margin-top:4px">Korostettu = paras kerroin; prosentti = odotettu tuotto reiluun hintaan verrattuna.</p>${chart}
       ${mv ? `<h3>Kertoimien liike</h3><div class="ai" style="background:var(--surface);border-radius:16px;padding:6px 14px">${mv}</div><p class="hint" style="margin-top:6px">${h.pts.length} havaintoa · ${fmtDur(h.pts[h.pts.length - 1].t - h.pts[0].t)}</p>` : ""}</div>
     <div data-pane="t" hidden>${matchAnalysis(ev, A).replace("<h3>Analyysi</h3>", "")}</div>
-    <div data-pane="u" hidden><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div></div></div>`);
+    <div data-pane="u" hidden><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div></div></div>`, true);
   if (A) fillAiSummary(ev);
   $("#mTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("#mTabs button").forEach(x => x.classList.toggle("on", x === b)); $$("#sheet [data-pane]").forEach(x => { x.hidden = x.dataset.pane !== b.dataset.p; }); });
   loadNews(ev.home_team, ev.away_team, () => sheetBet === ev, leagueOf(ev));
@@ -3188,7 +3276,7 @@ function closeSheet(){
   setTimeout(() => { if (!sh.classList.contains("on")){ sh.hidden = sc.hidden = true; } }, 260);
 }
 $("#scrim").addEventListener("click", closeSheet);
-$("#sheet").addEventListener("click", e => { if (e.target.id === "shX") closeSheet(); });
+$("#sheet").addEventListener("click", e => { if (e.target.id === "shX" || (e.target.closest && e.target.closest("#shBack"))) closeSheet(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && sheetBet) closeSheet(); });
 $("#valList").addEventListener("click", e => { const c = e.target.closest(".val"); if (c && valList[+c.dataset.i]) openVal(valList[+c.dataset.i]); });
 $("#valList").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("val")){ e.preventDefault(); openVal(valList[+e.target.dataset.i]); } });
