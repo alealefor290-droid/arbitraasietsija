@@ -1,7 +1,7 @@
 {
  "days": {
   "2026-12-08": {
-   "locked": 1796746877,
+   "locked": 1796746993,
    "picks": [
     {
      "event": "Manchester United – RB Leipzig",
@@ -18,12 +18,85 @@
      "ev": -0.0134,
      "ref": "Smarkets + Polymarket + Kalshi",
      "score": 0.4759,
+     "weak": false,
+     "result": null
+    },
+    {
+     "event": "Idaho Vandals – North Dakota State Bison",
+     "home": "Idaho Vandals",
+     "away": "North Dakota State Bison",
+     "start": "2026-12-09T02:00:00Z",
+     "league": "NCAAB",
+     "sport": "kambi_basketball",
+     "market": "h2h",
+     "pick": "Idaho Vandals",
+     "odds": 1.87,
+     "book": "Unibet",
+     "p": 0.525,
+     "ev": -0.0183,
+     "ref": "Polymarket + Kalshi",
+     "score": 0.4704,
+     "weak": true,
+     "result": null
+    },
+    {
+     "event": "Napoli – Club Brugge",
+     "home": "Napoli",
+     "away": "Club Brugge",
+     "start": "2026-12-08T20:00:00Z",
+     "league": "Champions League",
+     "sport": "veikkaus",
+     "market": "h2h",
+     "pick": "Napoli",
+     "odds": 1.85,
+     "book": "Veikkaus",
+     "p": 0.5219,
+     "ev": -0.0344,
+     "ref": "Smarkets + Polymarket + Kalshi",
+     "score": 0.4659,
+     "weak": true,
+     "result": null
+    },
+    {
+     "event": "Monmouth Hawks – La Salle Explorers",
+     "home": "Monmouth Hawks",
+     "away": "La Salle Explorers",
+     "start": "2026-12-09T00:00:00Z",
+     "league": "NCAAB",
+     "sport": "kambi_basketball",
+     "market": "h2h",
+     "pick": "La Salle Explorers",
+     "odds": 1.9,
+     "book": "Unibet",
+     "p": 0.5125,
+     "ev": -0.0263,
+     "ref": "Polymarket + Kalshi",
+     "score": 0.4565,
+     "weak": true,
+     "result": null
+    },
+    {
+     "event": "Delaware State Hornets – Binghamton Bearcats",
+     "home": "Delaware State Hornets",
+     "away": "Binghamton Bearcats",
+     "start": "2026-12-09T00:30:00Z",
+     "league": "NCAAB",
+     "sport": "kambi_basketball",
+     "market": "h2h",
+     "pick": "Binghamton Bearcats",
+     "odds": 1.88,
+     "book": "Unibet",
+     "p": 0.51,
+     "ev": -0.0412,
+     "ref": "Polymarket + Kalshi",
+     "score": 0.454,
+     "weak": true,
      "result": null
     }
    ],
-   "v": 2,
+   "v": 3,
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796746877
+ "updated": 1796746993
 }
