@@ -48,7 +48,7 @@ header h1{font:800 36px/1.02 var(--f);letter-spacing:-.025em;margin:14px 0 4px}
 main{flex:1;padding:8px 16px calc(120px + env(safe-area-inset-bottom))}
 
 /* Alavalikko */
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(540px,calc(100% - 20px));display:grid;grid-template-columns:repeat(5,1fr);background:light-dark(#1E1E1C,#232321);border:1px solid light-dark(transparent,#33322E);border-radius:24px;padding:4px;z-index:10;box-shadow:0 10px 30px rgba(20,20,18,.28)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(540px,calc(100% - 20px));display:grid;grid-template-columns:repeat(6,1fr);background:light-dark(#1E1E1C,#232321);border:1px solid light-dark(transparent,#33322E);border-radius:24px;padding:4px;z-index:10;box-shadow:0 10px 30px rgba(20,20,18,.28)}
 nav button{position:relative;background:none;border:0;color:#9C9A93;font:500 11px var(--f);display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;min-height:58px;cursor:pointer;border-radius:20px}
 nav button.on{color:var(--sun)}
 nav button.on::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sun)}
@@ -383,6 +383,12 @@ details.flt[open] summary::after{content:"–"}
 .row .r{text-align:right;font-weight:600;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 </style>
+<section id="v-avustaja" data-title="Avustaja" hidden>
+  <div id="chatLog" class="chatlog"></div>
+  <div class="chips row" id="chatEx"></div>
+  <form id="chatF" class="chatf"><input id="chatQ" autocomplete="off" placeholder="Kysy mitä tahansa päivän vedoista…" aria-label="Kysymys"><button class="send" aria-label="Lähetä"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
+  <p class="note">Tekoäly (Groq, ilmainen taso) selittää sovelluksen dataa. Se voi erehtyä – kertoimet ja EV tulevat aina suoraan datasta. Ei sijoitusneuvo.</p>
+</section>
 <section id="v-seuranta" data-title="Seuranta" hidden>
   <p class="hint" id="wMeta" style="margin:0 4px 10px"></p>
   <div id="wList"></div>
@@ -646,6 +652,17 @@ nav .dot{background:#7C3AED;color:#fff}
 .lvc em{font:700 15px var(--f)!important}
 .hero-h h3{font:700 22px/1.2 var(--f)!important;text-transform:none!important;letter-spacing:-.01em!important}
 .badge{font:700 11px var(--f)!important;letter-spacing:.04em}
+/* avustaja */
+.chatlog{display:grid;gap:10px;margin:6px 0 12px}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.msg.u{justify-self:end;background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:#fff;border-bottom-right-radius:6px}
+.msg.a{justify-self:start;background:linear-gradient(180deg,rgba(139,92,246,.12),rgba(139,92,246,.05));box-shadow:inset 0 0 0 1px var(--line);border-bottom-left-radius:6px}
+.msg.a.err{color:var(--no-ink)}
+.chatf{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.04);border-radius:18px;padding:6px 6px 6px 14px;box-shadow:inset 0 0 0 1px var(--line);position:sticky;bottom:8px}
+.chatf input{flex:1;background:none;border:0;color:var(--ink);font:15px var(--f);outline:none;min-width:0}
+.chatf .send{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#fff;display:grid;place-items:center;cursor:pointer}
+.chatf .send svg{width:20px;height:20px}
+.aiw{font-size:14.5px;line-height:1.55;white-space:pre-wrap;margin:0}
 /* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
 html,body{height:100%;overflow:hidden}
 .app>*{flex-shrink:0}
@@ -658,6 +675,7 @@ nav{left:0!important;right:0!important;margin:0 auto;transform:none!important;-w
 <nav id="nav" aria-label="Päävalikko">
   <button data-v="koti" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2z"/><path d="M19 9h1a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M8 9h7M8 13h7M8 17h4"/></svg>Koti</button>
   <button data-v="arvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/></svg>Vinkit<span class="dot" id="dotVal" hidden></span></button>
+  <button data-v="avustaja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Avustaja</button>
   <button data-v="kassa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>Kassa</button>
   <button data-v="meemit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 2.5 4.5 5.5 4.5 9.5 0 1.6-.3 3.1-.8 4.5H8.3c-.5-1.4-.8-2.9-.8-4.5C7.5 8.5 9 5.5 12 3z"/><circle cx="12" cy="10" r="1.6"/><path d="M8.3 17 6 20l3-1M15.7 17 18 20l-3-1M12 17v4"/></svg>Meemit<span class="dot" id="dotMeme" hidden></span></button>
   <button data-v="asetukset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Asetukset</button>
@@ -1177,7 +1195,7 @@ const pct = x => x == null ? "–" : (x > 0 ? "+" : "") + (Math.abs(x) >= 100 ? 
 const age = m => m == null ? "?" : m < 60 ? Math.round(m) + " min" : m < 1440 ? (m / 60).toFixed(1).replace(".0", "") + " h" : Math.round(m / 1440) + " vrk";
 
 /* ================= navigaatio ================= */
-const VIEWS = ["koti", "vedot", "arvo", "seuranta", "kassa", "meemit", "historia", "asetukset"];
+const VIEWS = ["koti", "vedot", "arvo", "avustaja", "seuranta", "kassa", "meemit", "historia", "asetukset"];
 let view = "vedot";
 function show(v){
   if (!VIEWS.includes(v)) v = "koti";
@@ -1194,6 +1212,7 @@ function show(v){
   if (v === "historia") renderHist();
   if (v === "kassa") renderKassa();
   if (v === "seuranta") liveTick(true);
+  if (v === "avustaja") renderChat();
   setSub(); const ap = document.querySelector(".app"); if (ap) ap.scrollTop = 0;
 }
 function setSub(){
@@ -1203,6 +1222,7 @@ function setSub(){
     arvo: valUpdated ? `Viimeksi ${hhmm(valUpdated)} · ${lastEvents.length} ottelua` : "Kertoimet, jotka ovat oikeaa hintaa paremmat",
     meemit: memeData ? `${memeData.count} tokenia tarkistettu · ${hhmm(memeData.updated)}` : "Uudet Solana-meemikolikot",
     historia: "Mitä on löytynyt",
+    avustaja: "Kysy päivän vedoista – vastaukset sovelluksen datasta",
     asetukset: "Ilmoitukset, kertoimet ja taustahaku"
   }[view];
   $("#sub").textContent = s;
@@ -2688,6 +2708,68 @@ function openFromNotif(o, tries = 0){
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.nav){ show((d.nav.split("#")[1] || "koti")); openFromNotif(d.open); } });
 try { const o = new URLSearchParams(location.search).get("open"); if (o){ history.replaceState(null, "", location.pathname + location.hash); setTimeout(() => openFromNotif(JSON.parse(o)), 300); } } catch {}
 
+/* ================= tekoäly (Groq, ilmainen taso) ================= */
+const aiCache = {};
+async function aiCall(body){
+  const r = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json", "x-arbit-token": (member && member.token) || "" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (d.error === "nokey") throw new Error("Tekoälyä ei ole vielä otettu käyttöön (avain puuttuu).");
+  if (!r.ok || d.error) throw new Error(d.error || "HTTP " + r.status);
+  return d.text || "";
+}
+function matchCtx(ev){
+  const A = mainGroup(ev, Date.now()), L = [];
+  const lg = TIP_LEAGUES.find(l => l.id === leagueOf(ev) && l.id !== "muut");
+  L.push(`Ottelu: ${ev.home_team} (koti) – ${ev.away_team} (vieras), ${lg ? lg.label : ev.sport_title || ""}, alkaa ${fmtTime(ev.commence_time)}`);
+  if (A){
+    L.push(`Markkina: ${({ h2h: "voittaja", h2h_3_way: "1X2 varsinainen peliaika" }[A.g.market] || A.g.market)}; reilu hinta lähteestä ${A.ref}`);
+    A.names.forEach(n => { let best = null; Object.entries(A.g.books).forEach(([k, b]) => { if (VALUE.SHARP[k] || A.refKeys.has(k)) return; const o = b.outs[n]; if (o && (!best || o.raw > best.raw)) best = { raw: o.raw, eff: o.eff, t: b.title.split(", ")[0] }; });
+      const mp = modelP(ev, A.g.market, n);
+      L.push(`- ${ocLabel(n)}: markkinan todennäköisyys ${(A.fair[n] * 100).toFixed(0)} % (reilu kerroin ${(1 / A.fair[n]).toFixed(2)})${mp != null ? `, oma malli ${(mp * 100).toFixed(0)} %` : ""}${best ? `, paras kerroin ${best.raw.toFixed(2)} @ ${best.t}, EV ${((A.fair[n] * best.eff - 1) * 100).toFixed(1)} %` : ""}`); });
+  }
+  const m = matchModel(ev); if (m && m.lh != null) L.push(`Malli: odotetut maalit ${m.lh.toFixed(2)}–${m.la.toFixed(2)}`);
+  ((m && m.notes) || (factors(ev) || {}).notes || []).forEach(x => L.push("Tekijä: " + x));
+  const inj = injuriesFor(ev); if (inj) [["home", ev.home_team], ["away", ev.away_team]].forEach(([k, t]) => { if (inj[k].length) L.push(`Poissa ${t}: ${inj[k].slice(0, 6).map(x => `${x.name}${x.pts != null ? ` (${x.pts} p)` : ""} ${x.status}`).join(", ")}`); });
+  const h = oddsHist[evKey(ev)]; if (h && h.pts.length > 1) Object.keys(h.pts[h.pts.length - 1].f).forEach(n => { const a = h.pts[0].f[n], z = h.pts[h.pts.length - 1].f[n]; if (a != null && Math.abs(z - a) >= 0.01) L.push(`Kertoimien liike: ${ocLabel(n)} ${(a * 100).toFixed(0)} % → ${(z * 100).toFixed(0)} %`); });
+  const nw = tipNews[evKey(ev)]; if (nw && nw.items) nw.items.slice(0, 5).forEach(it => L.push(`Uutinen: ${it.title}`));
+  return L.join("\n");
+}
+function fillAiSummary(ev){
+  const el = document.getElementById("aiSum"); if (!el) return;
+  const k = evKey(ev), out = el.querySelector(".aiw");
+  if (aiCache[k]){ out.textContent = aiCache[k]; return; }
+  aiCall({ mode: "match", context: matchCtx(ev) }).then(t => { aiCache[k] = t; if (document.body.contains(out)) out.textContent = t; })
+    .catch(e => { if (document.body.contains(el)) { if (/avain puuttuu/.test(e.message)) el.remove(); else out.textContent = "Yhteenvetoa ei saatu: " + e.message; } });
+}
+let chat = []; try { chat = JSON.parse(sessionStorage.getItem("arbit_chat") || "[]"); } catch {}
+const CHAT_EX = ["Mitkä ovat tämän päivän parhaat kohteet ja miksi?", "Mikä on päivän varmin veto?", "Onko tänään hyviä buusteja?", "Selitä mitä EV tarkoittaa"];
+function chatCtx(){
+  const L = [];
+  const sb = (typeof sureBets === "function" ? sureBets() : []).slice(0, 5);
+  if (sb.length){ L.push("Päivän varmimmat (kerroin 1.8–2.2, suurin todennäköisyys):"); sb.forEach((b, i) => { const e = b.ev && b.ev.home_team ? b.ev : null; L.push(`${i + 1}. ${b.prop ? (b.outcome || b.pick || "") : ocLabel(b.n)} @ ${(+b.odds).toFixed(2)} – ${e ? e.home_team + " – " + e.away_team : b.event || ""} (${fmtTime(e ? e.commence_time : b.start)}), todennäköisyys ${(b.p * 100).toFixed(0)} %. Perusteet: ${(b.why || []).slice(0, 3).join("; ")}`); }); }
+  const all = valUpdated ? buildAllBets().slice(0, 25) : [];
+  if (all.length){ L.push("Kaikki vedot parhaasta alkaen (tyyppi: kohde, kerroin, EV, ottelu, aika, lisätieto):"); all.forEach(b => L.push(`- ${BET_LABEL[b.t]}: ${b.pick}${b.odds ? " " + b.odds.toFixed(2) : ""}, EV ${b.tag}, ${b.event}, ${fmtTime(b.start)}, ${b.sub}`)); }
+  L.push(`Otteluita analysoitu: ${lastEvents.length}. Kassa: ${eur(cfg.bank || 100)}, panokset ¼ Kelly.`);
+  return L.join("\n");
+}
+function renderChat(){
+  const log = $("#chatLog");
+  log.innerHTML = chat.length ? chat.map(m => `<div class="msg ${m.role === "user" ? "u" : "a"}${m.err ? " err" : ""}">${esc(m.content)}</div>`).join("")
+    : `<div class="msg a">Hei! Kysy minulta päivän vedoista. Vastaan sovelluksen ajantasaisen datan perusteella: arvovedot, päivän varmimmat, buustit ja erikoisvedot.</div>`;
+  $("#chatEx").innerHTML = CHAT_EX.map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+  const ap = document.querySelector(".app"); if (ap) ap.scrollTop = ap.scrollHeight;
+}
+async function askChat(q){
+  q = String(q || "").trim(); if (!q) return;
+  chat.push({ role: "user", content: q }); chat.push({ role: "assistant", content: "Mietitään…", pending: true }); renderChat();
+  try { const t = await aiCall({ mode: "chat", context: chatCtx(), question: q, history: chat.filter(m => !m.pending && !m.err).slice(-9, -1) }); chat[chat.length - 1] = { role: "assistant", content: t }; }
+  catch (e) { chat[chat.length - 1] = { role: "assistant", content: e.message, err: true }; }
+  try { sessionStorage.setItem("arbit_chat", JSON.stringify(chat.slice(-20))); } catch {}
+  renderChat();
+}
+$("#chatF").addEventListener("submit", e => { e.preventDefault(); const q = $("#chatQ").value; $("#chatQ").value = ""; askChat(q); });
+$("#chatEx").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) askChat(b.dataset.q); });
+
 function renderHome(){
   if (!$("#hTop")) return;
   const now = Date.now();
@@ -2811,6 +2893,7 @@ function openMatch(ev){
     est = `<div class="panel"><div class="ph"><span>Arvio</span><em>markkina + malli</em></div>
       <div class="ptiles" style="--n:${order.length}">${order.map(n => `<div class="${n === top ? "hi" : ""}"><span>${lab(n)}</span><b>${(P[n] * 100).toFixed(0)} %</b></div>`).join("")}</div>
       ${bv ? `<div class="mvrow"><span>Paras kerroin: <b style="font-size:17px">${bv.o.raw.toFixed(2)}</b> <span class="hint">${esc(ocLabel(bv.n))} · ${esc(bv.t.split(", ")[0])}</span></span><span class="evb ${bv.e > 0 ? "g" : ""}">${bv.e > 0 ? "↑ EV +" : "EV "}${(bv.e * 100).toFixed(1)} %</span></div>` : ""}</div>
+      <div class="panel" id="aiSum"><div class="ph"><span>✦ Tekoälyn yhteenveto</span><em>Groq</em></div><p class="aiw hint">Kirjoitetaan…</p></div>
       <div class="panel"><div class="ph"><span>Yhteenveto</span><em>datasta</em></div><ul class="chk">${L.map(x => `<li>${x}</li>`).join("")}${W.map(x => `<li class="w">${x}</li>`).join("")}</ul></div>`;
   }
   const badge = n => { let h = 7; for (const c of String(n)) h = (h * 131 + c.charCodeAt(0) * 17) % 360; const ini = String(n).split(/\s+/).filter(w => w.length > 1).slice(0, 2).map(w => w[0]).join("").toUpperCase(); return `<div class="bd" style="background:linear-gradient(135deg,hsl(${h} 55% 45%),hsl(${(h + 40) % 360} 60% 30%))">${esc(ini || "?")}</div>`; };
@@ -2825,6 +2908,7 @@ function openMatch(ev){
       ${mv ? `<h3>Kertoimien liike</h3><div class="ai" style="background:var(--surface);border-radius:16px;padding:6px 14px">${mv}</div><p class="hint" style="margin-top:6px">${h.pts.length} havaintoa · ${fmtDur(h.pts[h.pts.length - 1].t - h.pts[0].t)}</p>` : ""}</div>
     <div data-pane="t" hidden>${matchAnalysis(ev, A).replace("<h3>Analyysi</h3>", "")}</div>
     <div data-pane="u" hidden><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div></div></div>`);
+  if (A) fillAiSummary(ev);
   $("#mTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("#mTabs button").forEach(x => x.classList.toggle("on", x === b)); $$("#sheet [data-pane]").forEach(x => { x.hidden = x.dataset.pane !== b.dataset.p; }); });
   loadNews(ev.home_team, ev.away_team, () => sheetBet === ev, leagueOf(ev));
 }

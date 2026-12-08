@@ -48,6 +48,15 @@
     },
     "api/model.js": {
       "maxDuration": 60
+    },
+    "api/ai.js": {
+      "maxDuration": 30
+    },
+    "api/context.js": {
+      "maxDuration": 20
+    },
+    "api/matchbook.js": {
+      "maxDuration": 30
     }
   },
   "git": {
