@@ -182,3 +182,33 @@ def stats(db, now):
 
 def muted(db, now):
     return {s for s, o in stats(db, now).items() if o["muted"]}
+
+
+# ---------- kalibrointi: toteutuuko "55 %" noin 55 % kerroista ----------
+BINS = [(0.0, 0.3), (0.3, 0.45), (0.45, 0.55), (0.55, 0.7), (0.7, 1.01)]
+
+
+def calib_items(db, now):
+    out = []
+    for (raw,) in db.execute("SELECT data FROM tips WHERE done=1 AND t >= ?", (now - 120 * 86400,)):
+        t = json.loads(raw)
+        if t.get("result") in ("won", "lost") and t.get("fair"):
+            out.append((1 / t["fair"], t["result"] == "won"))
+    return out
+
+
+def calib(items):
+    """Lokerot: ennustettu keskim. todennäköisyys vs toteutunut osuma + korjauskerroin (vain riittävällä otoksella)."""
+    res = []
+    for lo, hi in BINS:
+        xs = [(p, w) for p, w in items if lo <= p < hi]
+        if not xs:
+            continue
+        n, ap, hit = len(xs), sum(p for p, _ in xs) / len(xs), sum(1 for _, w in xs if w) / len(xs)
+        # kutistettu korjaus: mitä pienempi otos, sitä lähempänä 1:tä; rajattu ±15 %
+        k = 1.0
+        if n >= 40 and ap > 0:
+            raw = hit / ap
+            k = max(0.85, min(1.15, 1 + (raw - 1) * n / (n + 100)))
+        res.append({"lo": lo, "hi": min(hi, 1.0), "n": n, "p": round(ap, 4), "hit": round(hit, 4), "k": round(k, 4)})
+    return res

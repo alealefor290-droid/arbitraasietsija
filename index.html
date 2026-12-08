@@ -1215,6 +1215,7 @@ const age = m => m == null ? "?" : m < 60 ? Math.round(m) + " min" : m < 1440 ? 
 const VIEWS = ["koti", "vedot", "arvo", "avustaja", "seuranta", "kassa", "meemit", "historia", "asetukset"];
 let view = "vedot";
 function show(v){
+  if (v === "vedot") v = "koti";   // arbitraasit näkyvät nyt etusivun Kaikki vedot -listassa
   if (!VIEWS.includes(v)) v = "koti";
   view = v; document.body.dataset.v = v;
   VIEWS.forEach(x => { $("#v-" + x).hidden = x !== v; });
@@ -1300,7 +1301,7 @@ $("#loadSports").addEventListener("click", async e => {
   } catch (x){ alertBox("Sarjojen haku epäonnistui: " + x.message); }
   e.target.disabled = false;
 });
-function alertBox(t){ show("vedot"); toastErr("#err", t); }
+function alertBox(t){ show("koti"); toastErr("#homeErr", t); }
 function toastErr(sel, t){ const e = $(sel); e.textContent = t; e.style.display = t ? "block" : "none"; }
 
 /* ================= vedot ================= */
@@ -1391,8 +1392,8 @@ async function run(demo, wide, opts){
   const fresh = demo ? new Set(arbs.map(a => a.key)) : syncHist(arbs, now);
   renderArbs(arbs, fresh, demo);
   if (!demo && fresh.size){
-    localNotify(arbs.filter(a => fresh.has(a.key)).map(a => ({ title: `+${a.pct.toFixed(2)} % · ${a.event}`, body: `${a.market} · ` + Object.keys(a.outs).map(n => `${n} ${a.outs[n].raw.toFixed(2)} @ ${a.outs[n].title}`).join(", "), tag: a.key, url: "/#vedot" })));
-    if (view !== "vedot" && $("#dotArb")) $("#dotArb").hidden = false, $("#dotArb").textContent = fresh.size;
+    localNotify(arbs.filter(a => fresh.has(a.key)).map(a => ({ title: `+${a.pct.toFixed(2)} % · ${a.event}`, body: `${a.market} · ` + Object.keys(a.outs).map(n => `${n} ${a.outs[n].raw.toFixed(2)} @ ${a.outs[n].title}`).join(", "), tag: a.key, url: "/#koti" })));
+    renderAllBets();
   }
   // Arvovedot samasta datasta
   lastEvents = events; valMarkets = mk; valDemo = !!demo; valUpdated = now;
@@ -1939,10 +1940,13 @@ function sureBets(){
     });
   });
   cands.forEach(c => {
+    // kalibrointi: aiempien ehdotusten toteuma korjaa todennäköisyyttä (vain riittävällä otoksella)
+    const praw = c.p, pk = calibP(praw); if (Math.abs(pk - praw) >= 0.005) c = { ...c, p: pk, praw };
     const why = [], ev = c.ev, side = c.prop ? c.pside : c.n === ev.home_team ? "home" : c.n === ev.away_team ? "away" : null;
     let sc = c.p + Math.max(-0.02, c.evv) * 0.8 + (c.sharp ? 0.01 : -0.02) - (c.prop && !c.sharp ? 0.02 : 0);
     if (c.prop){ sc -= Math.max(0, SURE_MIN - c.odds, c.odds - SURE_MAX) * 0.5; if ((c.prop.refs || []).some(r => /Pelaajamalli/.test(r))) sc -= 0.03; }
     why.push(`${c.prop ? (c.sharp ? c.refTxt + " (pörssi)" : c.refTxt) : c.sharp ? c.A.ref : "Vedonvälittäjien konsensus"}: todennäköisyys ${(c.p * 100).toFixed(0)} % (oikea kerroin ${(1 / c.p).toFixed(2)})`);
+    if (c.praw != null) why.push(`Kalibroitu ${(c.praw * 100).toFixed(0)} % → ${(c.p * 100).toFixed(0)} % (aiempien ehdotusten toteuma)`);
     if (c.evv > 0.005) why.push(`Kerroin ${c.odds.toFixed(2)} on oikeaa hintaa parempi: +${(c.evv * 100).toFixed(1)} %`);
     if (c.weak){ sc -= 0.05; why.push(`Huom. kerroin on ${(-c.evv * 100).toFixed(1)} % oikeaa hintaa huonompi – paras tarjolla oleva tästä lajista`); }
     // kertoimen liike tämän laitteen historiassa
@@ -2423,6 +2427,17 @@ function marketStats(){
 }
 const SPORT_FI = { jalkapallo: "Jalkapallo", jaakiekko: "Jääkiekko", koripallo: "Koripallo", tennis: "Tennis", muut: "Muut" };
 // ehdotusten seuranta (taustahaku kirjaa jokaisen ehdotuksen loppukertoimen ja tuloksen)
+function calibP(p){
+  const C = sureLock && sureLock.calib; if (!C || !p) return p;
+  const b = C.find(x => p >= x.lo && p < x.hi); return b && b.k && b.n >= 40 ? Math.min(0.97, p * b.k) : p;
+}
+function calibPanel(){
+  const C = sureLock && sureLock.calib; if (!C || !C.length) return "";
+  return `<div class="panel"><div class="ph"><span>Kalibrointi</span><em>toteutuuko arvio?</em></div>
+    <table class="dt num"><thead><tr><th>Arvio</th><th>Kpl</th><th>Keskim.</th><th>Toteutui</th><th>Korjaus</th></tr></thead><tbody>
+    ${C.map(x => `<tr><td>${Math.round(x.lo * 100)}–${Math.round(Math.min(x.hi, 1) * 100)} %</td><td>${x.n}</td><td>${(x.p * 100).toFixed(0)} %</td><td style="color:${x.hit >= x.p ? "var(--ok-ink)" : "var(--no-ink)"}">${(x.hit * 100).toFixed(0)} %</td><td>${x.n >= 40 && x.k !== 1 ? (x.k > 1 ? "+" : "") + ((x.k - 1) * 100).toFixed(0) + " %" : "–"}</td></tr>`).join("")}</tbody></table>
+    <p class="hint" style="margin:6px 0 0">Jos esim. 50 %:n vedot ovat toteutuneet vain 45 %:ssa, sovellus laskee näiden arvioita automaattisesti (vähintään 40 ratkennutta, enintään ±15 %).</p></div>`;
+}
 function tipStatsPanel(){
   const T = sureLock && sureLock.tipstats; if (!T || !Object.keys(T).length) return "";
   const rows = Object.values(T).sort((a, b) => b.n - a.n);
@@ -2437,7 +2452,7 @@ function renderMarket(){
   if (!valUpdated || !lastEvents.length){ el.innerHTML = ""; return; }
   const S = marketStats();
   const vk = S.margins.find(m => /veikkaus/i.test(m.t)), sm = S.margins.find(m => m.sharp);
-  el.innerHTML = tipStatsPanel() + (S.margins.length < 2 ? "" : `<div class="panel">
+  el.innerHTML = tipStatsPanel() + calibPanel() + (S.margins.length < 2 ? "" : `<div class="panel">
     <div class="ph"><span>Vedonvälittäjien kate</span><em>pienempi = parempi pelaajalle</em></div>
     ${hBars(S.margins.slice(0, 9).map(m => ({ label: m.t, value: m.v, color: m.sharp ? "var(--c4)" : /veikkaus/i.test(m.t) ? "var(--c3)" : "var(--c1)", tip: `${m.t}: keskimäärin ${(m.v * 100).toFixed(1)} % kate · ${m.n} ottelua` })), { fmt: v => (v * 100).toFixed(1) + " %" })}
     ${(() => { const soft = S.margins.filter(m => !m.sharp); const lo = soft[0]; if (!lo) return "";
@@ -2664,12 +2679,13 @@ function buildAllBets(){
       ? { t: "prop", x: p, sc: 0.05 + p.pct / 100, event: p.event, pick: "Varma voitto (arbitraasi)", sub: p.legs.map(l => `${l.outcome} ${l.odds.toFixed(2)}`).join(" + "), odds: null, tag: `+${p.pct.toFixed(1)} %`, start: p.start }
       : { t: "prop", x: p, sc: Math.min(p.ev, 0.15) * (p.sharpRef ? 1 : (p.refs || []).some(r => /Pelaajamalli/.test(r)) ? 0.25 : 0.6) * timeF(p.start), event: p.event, pick: p.outcome, sub: `${p.market} · ${p.title.split(", ")[0]}`, odds: p.odds, tag: `+${(p.ev * 100).toFixed(1)} %`, start: p.start }));
   if (boostData) (boostData.boosts || []).filter(b => inDay(b.start) && Date.parse(b.start) > now).forEach(b => { const e = boostEval(b); if (e && e.ev > 0) out.push({ t: "boost", x: { ...b, e }, sc: e.ev * timeF(b.start), event: b.event, pick: b.outcome, sub: `Veikkauksen buusti · normaalisti ${b.base.toFixed(2)}`, odds: b.boosted, tag: `+${(e.ev * 100).toFixed(1)} %`, start: b.start }); });
+  ((lastArbs && lastArbs.arbs) || []).filter(a => !a.susp && inDay(a.start) && Date.parse(a.start) > now).forEach(a => out.push({ t: "arb", x: a, sc: 0.06 + a.pct / 100, event: a.event, pick: "Varma voitto (arbitraasi)", sub: Object.keys(a.outs).map(n => `${ocLabel(n)} ${a.outs[n].raw.toFixed(2)} @ ${a.outs[n].title.split(", ")[0]}`).join(" + "), odds: null, tag: `+${a.pct.toFixed(1)} %`, start: a.start }));
   movements().filter(m => m.lag).forEach(m => { const r = m.rows.find(x => x.lag.length), l = r.lag[0]; if (l.ev > 0) out.push({ t: "move", x: m, sc: l.ev * timeF(m.h.s), event: m.h.n, pick: ocLabel(r.n), sub: `Kerroin jäljessä · ${l.title.split(", ")[0]}`, odds: l.raw, tag: `+${(l.ev * 100).toFixed(1)} %`, start: m.h.s }); });
   // sama veto vain kerran
   const seen = new Set();
   return out.sort((a, b) => b.sc - a.sc).filter(b => { const k = b.event + "|" + b.pick + "|" + b.odds; if (seen.has(k)) return false; seen.add(k); return true; });
 }
-const BET_LABEL = { val: "Arvoveto", prop: "Erikoisveto", boost: "Buusti", move: "Liike" };
+const BET_LABEL = { val: "Arvoveto", prop: "Erikoisveto", boost: "Buusti", move: "Liike", arb: "Varma voitto" };
 // etusivun tilastoruudut ja parhaat ottelut
 function renderStatsBest(){
   const nVal = allBets.filter(b => b.t !== "move").length;
@@ -2705,9 +2721,18 @@ function openBet(b){
   if (b.t === "val") return openVal(b.x);
   if (b.t === "prop") return openProp(b.x);
   if (b.t === "boost") return openBoost(b.x);
+  if (b.t === "arb") return openArb(b.x);
   const ev = lastEvents.find(x => evKey(x) === b.x.k); if (ev) openMatch(ev);
 }
 const sheetHead = (sub, title, when) => `<div class="when">${esc(sub)} · ${esc(fmtTime(when))}</div><h4 style="font:800 24px/1.1 var(--f);margin:6px 0 2px;letter-spacing:-.02em">${esc(title)}</h4>`;
+function openArb(a){
+  showSheet(sheetHead(a.sport || "", a.event, a.start) + `<div class="when">${esc(a.market)}</div>
+    <h3>Miksi tätä ehdotetaan</h3><ul class="why">
+    <li>Vedonvälittäjät ovat eri mieltä niin paljon, että pelaamalla <b>kaikki lopputulokset</b> eri paikoissa voitat aina vähintään <b>+${a.pct.toFixed(2)} %</b>.</li>
+    <li>Panokset (yhteensä ${eur(a.total)}):<br>${Object.keys(a.outs).map(n => `${esc(ocLabel(n))} <b>${a.outs[n].raw.toFixed(2)}</b> @ ${esc(a.outs[n].title.split(", ")[0])} → panos <b>${eur(a.st[n])}</b>`).join("<br>")}</li>
+    <li>Voitto vähintään <b>${a.worst.toFixed(2)} €</b> lopputuloksesta riippumatta.</li>
+    <li class="warn">Tarkista kertoimet ennen pelaamista – arbitraasit katoavat nopeasti, ja vedonvälittäjä voi rajoittaa tiliä.</li></ul>`);
+}
 function openProp(p){
   const lg = (TIP_LEAGUES.find(x => x.id === p.league) || {}).label || p.league || "";
   if (p.kind === "arb"){
@@ -3107,7 +3132,7 @@ function syncHist(arbs, now){
   return fresh;
 }
 $("#run").addEventListener("click", () => run(false));
-$("#demo").addEventListener("click", () => { show("vedot"); run(true); });
+$("#demo").addEventListener("click", () => { show("koti"); run(true); });
 $("#goHist").addEventListener("click", () => show("historia"));
 $("#auto").addEventListener("click", e => {
   const b = e.currentTarget;

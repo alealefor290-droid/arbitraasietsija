@@ -643,6 +643,7 @@ def run_once(cfg, db, demo_file=None):
                 tips.add(db, tips.from_prop(p), False)
             u, st = tips.update(db, events, cfg.get("_props") or [], cfg, now)
             cfg["_tipstats"] = tips.stats(db, now)
+            cfg["_tipcal"] = tips.calib_items(db, now)
             tot = sum(o["n"] for o in cfg["_tipstats"].values())
             print(f"  Ehdotusten seuranta: {tot} ehdotusta 60 vrk, loppukerroin päivitetty {u}, uusia tuloksia {st}"
                   + (f", vaimennettu: {', '.join(o['label'] for o in cfg['_tipstats'].values() if o['muted'])}" if any(o["muted"] for o in cfg["_tipstats"].values()) else ""))

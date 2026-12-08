@@ -420,6 +420,15 @@ def run(events, cfg, now):
     # ehdotusten seurannan tiivistelmä sovellukselle (enintään kerran tunnissa)
     if cfg.get("_tipstats") is not None and (now - data.get("tipstats_t", 0) > 3600 or changed):
         data["tipstats"], data["tipstats_t"] = cfg["_tipstats"], int(now)
+        # kalibrointi: ehdotukset + lukitut kohteet
+        import tips as _tips
+        items = list(cfg.get("_tipcal") or [])
+        for d in data["days"].values():
+            for sec in ("picks", "specials", "players"):
+                for p in d.get(sec) or []:
+                    if p.get("result") in ("won", "lost") and p.get("p"):
+                        items.append((p["p"], p["result"] == "won"))
+        data["calib"] = _tips.calib(items)
         changed = True
         msg.append("seuranta")
     # vanhat pois (säilytetään 180 pv)
