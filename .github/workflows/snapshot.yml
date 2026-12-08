@@ -17,5 +17,7 @@ jobs:
           get meme "$B/api/meme"
           get sure "https://raw.githubusercontent.com/${{ github.repository }}/data/sure.json"
           for L in liiga nhl shl epl laliga bundesliga seriea ligue1 ucl uel nba; do get "props_$L" "$B/api/props?league=$L&hours=72"; done
+          get matchbook "$B/api/matchbook"
+          for L in football nhl liiga nba tennis; do get "model_$L" "$B/api/model?league=$L"; done
           get news1 "$B/api/news?home=Napoli&away=Club%20Brugge&lg=ucl"
           get news2 "$B/api/news?home=Tappara&away=Pelicans&lg=liiga"
