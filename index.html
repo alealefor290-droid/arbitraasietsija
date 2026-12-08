@@ -1890,7 +1890,7 @@ $("#mclear").addEventListener("click", () => { memeHist = {}; LS.set("meme_hist"
 /* ================= ilmoitukset ================= */
 function localNotify(list){
   if (!cfg.notify || !list.length || !("Notification" in window) || Notification.permission !== "granted") return;
-  const send = (reg) => list.slice(0, 3).forEach(n => { try { reg ? reg.showNotification(n.title, { body: n.body, tag: n.tag, icon: "/icons/icon-192.png", data: { url: n.url } }) : new Notification(n.title, { body: n.body }); } catch {} });
+  const send = (reg) => list.slice(0, 3).forEach(n => { try { reg ? reg.showNotification(n.title, { body: n.body, tag: n.tag, icon: "/icons/icon-192-v2.png", data: { url: n.url } }) : new Notification(n.title, { body: n.body }); } catch {} });
   if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(r => send(r)).catch(() => send(null)); else send(null);
 }
 const VAPID_PUBLIC = "BNZuzk59oJ_Ihi8duZt0rSKLshWVerepwdTKHeactBzvFw5AxBkc3WIaqcFZl5i1yWvx_XJgOa93QawxaQW-8Og";
