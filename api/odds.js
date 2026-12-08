@@ -68,7 +68,7 @@ module.exports = async (req, res) => {
   const q = req.query || {};
   const ops = String(q.ops || 'ub,paf').split(',').filter(x => OK.test(x)).slice(0, 6);
   const extra = String(q.leagues || '').split(',').map(k => LEAGUES[k]).filter(Boolean);
-  const sports = [...new Set(String(q.sports || SPORTS.join(',')).split(',').filter(x => PATH.test(x)).concat(extra))].slice(0, 16);
+  const sports = [...new Set(String(q.sports || SPORTS.join(',')).split(',').filter(x => PATH.test(x)).concat(extra))].slice(0, 24);
   const market = /^[A-Z]{2}$/.test(q.market || '') ? q.market : 'FI';
   const hours = Math.min(336, Math.max(1, +q.hours || 240));
   const now = Date.now(), nowIso = new Date(now).toISOString(), until = now + hours * 3600e3;

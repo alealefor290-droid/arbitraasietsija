@@ -29,7 +29,15 @@
     "football",
     "ice_hockey",
     "basketball",
-    "tennis"
+    "tennis",
+    "handball",
+    "volleyball",
+    "american_football",
+    "baseball"
   ],
-  "kambi_market": "FI"
+  "kambi_market": "FI",
+  "value_min_ev": 4.0,
+  "value_max_odds": 10,
+  "value_min_books": 4,
+  "value_notify_max": 5
 }

@@ -18,6 +18,10 @@ Arbitraasietsijä on verkkosovellus (PWA), joka asennetaan puhelimen kotinäytö
 
 API-avain ja asetukset tallentuvat vain käyttäjän omaan selaimeen (localStorage).
 
+## Arvovedot
+
+**Arvo**-välilehti vertaa jokaisen vedonvälittäjän kerrointa oikeaan hintaan. Oikea hinta lasketaan Pinnaclen ja pörssien (Betfair, Matchbook, Smarkets) katteettomista kertoimista; jos niitä ei ole, vähintään neljän vedonvälittäjän mediaanista. Arvoveto = todennäköisyys × netto-kerroin − 1 ≥ raja. Panos on ¼ Kelly, enintään 5 % kokonaispanoksesta. **Laaja haku** käy läpi kaikki käynnissä olevat sarjat (näyttää krediittihinnan ennen hakua). Taustahaku ilmoittaa uusista vähintään 4 %:n arvovedoista (`value_min_ev` tiedostossa `python/config.ci.json`). Laskenta: `VALUE` index.html:ssä ja `python/value.py`.
+
 ## Käyttöönotto
 
 ### 1. Vercel
@@ -74,6 +78,7 @@ Ei sijoitusneuvo: valtaosa uusista meemikolikoista menettää arvonsa, eivätkä
 | `.github/workflows/testi-ilmoitus.yml` | Testi-ilmoitus puhelimeen |
 | `meme/` | Meemikolikkovahti ja sen ehdot (`config.json`) |
 | `.github/workflows/meemi.yml` | Meemikolikkovahdin ajastus |
+| `python/value.py` | Arvovetojen laskenta taustahakuun |
 | `python/webpush.py` | Ilmoitusten salaus ja lähetys (RFC 8291, VAPID) |
 
 Kun muutat sovellusta, nosta `sw.js`:n `CACHE`-versiota, jotta puhelimet hakevat uuden version.

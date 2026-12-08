@@ -43,7 +43,7 @@ header h1{font:800 36px/1.02 var(--f);letter-spacing:-.025em;margin:14px 0 4px}
 main{flex:1;padding:8px 16px calc(120px + env(safe-area-inset-bottom))}
 
 /* Alavalikko */
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(540px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);background:light-dark(#1E1E1C,#232321);border:1px solid light-dark(transparent,#33322E);border-radius:24px;padding:4px;z-index:10;box-shadow:0 10px 30px rgba(20,20,18,.28)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(540px,calc(100% - 20px));display:grid;grid-template-columns:repeat(5,1fr);background:light-dark(#1E1E1C,#232321);border:1px solid light-dark(transparent,#33322E);border-radius:24px;padding:4px;z-index:10;box-shadow:0 10px 30px rgba(20,20,18,.28)}
 nav button{position:relative;background:none;border:0;color:#9C9A93;font:500 11px var(--f);display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;min-height:58px;cursor:pointer;border-radius:20px}
 nav button.on{color:var(--sun)}
 nav button.on::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sun)}
@@ -140,6 +140,49 @@ h3{font:700 13px var(--f);color:var(--mut);margin:22px 4px 10px;letter-spacing:.
   <div class="err" id="err" role="alert"></div>
   <div id="results"></div>
   <p class="note">Tarkista kerroin aina vedonvälittäjän sivulta ennen pelaamista. Yli 5 %:n arbitraasit ovat yleensä vanhentuneita kertoimia tai sääntöeroja.</p>
+</section>
+
+<!-- ========================= ARVO ========================= -->
+<style>
+.val{background:var(--surface);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.val.susp{box-shadow:inset 0 0 0 2px var(--no-ink)}
+.val .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.val .ev{font:800 30px/1 var(--f);letter-spacing:-.02em;color:var(--ok-ink)}
+.val .ev small{font:600 14px var(--f);color:var(--mut);margin-left:4px}
+.val h4{font:700 19px/1.2 var(--f);margin:8px 0 2px;letter-spacing:-.01em}
+.val .when{font-size:13.5px;color:var(--mut)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:var(--rs);background:var(--soft)}
+.pick b{display:block;font:700 18px/1.2 var(--f)}
+.pick span{font-size:13px;color:var(--mut)}
+.pick .od{text-align:right;font:800 26px/1 var(--f);color:var(--brick)}
+.pick .od span{display:block;font:500 12px var(--f);margin-top:3px}
+.vstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.vstat div{background:var(--raise);border-radius:12px;padding:8px 10px}
+.vstat span{display:block;font-size:11.5px;color:var(--mut)}
+.vstat b{font-size:16px;font-weight:600}
+.oth{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.oth .tag.dim{opacity:.55}
+.vf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.vf .seg{flex:1 1 220px;margin:0}
+.vf label.chip{flex:none}
+</style>
+<section id="v-arvo" data-title="Arvovedot" hidden>
+  <div class="board">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Arvovetoja nyt</span><span class="live" id="valLive"><i></i><span id="valSrc">Ei dataa</span></span></div>
+    <div class="big num" id="valCount">–</div>
+    <div class="meta" id="valMeta">Hakee kaikkien lähteiden kertoimet ja vertaa niitä katteettomaan oikeaan hintaan.</div>
+    <div class="btns">
+      <button class="btn pri" id="valRun">Hae kertoimet</button>
+      <button class="btn dk" id="valWide">Laaja haku</button>
+    </div>
+  </div>
+  <div class="err" id="valErr" role="alert"></div>
+  <div class="vf">
+    <div class="seg" id="valSeg"><button data-ev="2">2 %+</button><button data-ev="3">3 %+</button><button data-ev="5">5 %+</button><button data-ev="8">8 %+</button></div>
+    <label class="chip"><input type="checkbox" id="valMine"> Vain omat</label>
+  </div>
+  <div id="valList"></div>
+  <p class="note">Oikea hinta lasketaan Pinnaclen ja pörssien (Betfair, Matchbook, Smarkets) kertoimista, joista on poistettu kate. Jos niitä ei ole, käytetään vähintään neljän vedonvälittäjän mediaania. Panos on ¼ Kelly, enintään 5 % kokonaispanoksesta. Arvovedot voittavat vain pitkällä aikavälillä – yksittäinen veto häviää usein.</p>
 </section>
 
 <!-- ========================= MEEMIT ========================= -->
@@ -308,6 +351,7 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 
 <nav id="nav" aria-label="Päävalikko">
   <button data-v="vedot" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/></svg>Vedot<span class="dot" id="dotArb" hidden></span></button>
+  <button data-v="arvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/></svg>Arvo<span class="dot" id="dotVal" hidden></span></button>
   <button data-v="meemit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 2.5 4.5 5.5 4.5 9.5 0 1.6-.3 3.1-.8 4.5H8.3c-.5-1.4-.8-2.9-.8-4.5C7.5 8.5 9 5.5 12 3z"/><circle cx="12" cy="10" r="1.6"/><path d="M8.3 17 6 20l3-1M15.7 17 18 20l-3-1M12 17v4"/></svg>Meemit<span class="dot" id="dotMeme" hidden></span></button>
   <button data-v="historia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Historia</button>
   <button data-v="asetukset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Asetukset</button>
@@ -388,6 +432,96 @@ var ARB = (function(){
 
   return { find: find, effOdds: effOdds, stakes: stakes };
 })();
+/* Arvovedot: oikea todennäköisyys arvioidaan terävistä kertoimista (Pinnacle, pörssit), joista
+   poistetaan kate. Jos teräviä ei ole, käytetään vähintään minBooks vedonvälittäjän mediaania
+   (konsensus). Veto on arvoveto, kun p × netto-kerroin − 1 ≥ minEv. Sama logiikka: python/value.py */
+var VALUE = (function(){
+  var SHARP = { pinnacle: "Pinnacle", betfair_ex_eu: "Betfair", betfair_ex_uk: "Betfair", betfair_ex_au: "Betfair", matchbook: "Matchbook", smarkets: "Smarkets" };
+  function median(a){ a = a.slice().sort(function(x, y){ return x - y; }); var n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
+
+  function groups(ev, o, now){
+    var home = ev.home_team, G = {};
+    (ev.bookmakers || []).forEach(function(bm){
+      (bm.markets || []).forEach(function(m){
+        if (o.markets.indexOf(m.key) < 0) return;
+        var upd = Date.parse(m.last_update || bm.last_update || "");
+        if (upd && now - upd > o.maxAgeMs) return;
+        (m.outcomes || []).forEach(function(oc){
+          var line = m.key.indexOf("h2h") === 0 ? null : m.key === "spreads" ? (oc.name === home ? oc.point : -oc.point) : oc.point;
+          var gk = m.key + "|" + line;
+          var g = G[gk] = G[gk] || { market: m.key, line: line, books: {} };
+          var b = g.books[bm.key] = g.books[bm.key] || { title: bm.title || bm.key, outs: {} };
+          var c = (o.comm || {})[bm.key] || 0, p = +oc.price;
+          if (p > 1) b.outs[oc.name] = { raw: p, eff: 1 + (p - 1) * (1 - c), point: oc.point };
+        });
+      });
+    });
+    return G;
+  }
+
+  function outcomeLabel(market, name, line, ev){
+    if (market === "totals") return (name === "Over" ? "Yli " : "Alle ") + line;
+    if (market === "spreads"){ var pt = name === ev.home_team ? line : -line; return name + " " + (pt > 0 ? "+" : "") + pt; }
+    return name === "Draw" ? "Tasapeli" : name;
+  }
+
+  function find(events, o, now){
+    var res = [], allow = o.books && o.books.length ? new Set(o.books) : null;
+    events.forEach(function(ev){
+      var start = Date.parse(ev.commence_time || "");
+      if (!start || start <= now) return;
+      var G = groups(ev, o, now);
+      Object.keys(G).forEach(function(gk){
+        var g = G[gk], names = {};
+        Object.keys(g.books).forEach(function(k){ Object.keys(g.books[k].outs).forEach(function(n){ names[n] = 1; }); });
+        names = Object.keys(names);
+        if (names.length < 2 || names.length > 3) return;
+        var complete = Object.keys(g.books).filter(function(k){ return names.every(function(n){ return g.books[k].outs[n]; }); });
+        var novig = {};
+        complete.forEach(function(k){
+          var s = 0; names.forEach(function(n){ s += 1 / g.books[k].outs[n].raw; });
+          if (s < 0.97 || s > 1.25) return;        // epäuskottava kate = virheellinen data
+          novig[k] = {}; names.forEach(function(n){ novig[k][n] = (1 / g.books[k].outs[n].raw) / s; });
+        });
+        var sharp = Object.keys(novig).filter(function(k){ return SHARP[k]; });
+        var fair = {}, ref, refKeys;
+        if (sharp.length){
+          names.forEach(function(n){ fair[n] = sharp.reduce(function(a, k){ return a + novig[k][n]; }, 0) / sharp.length; });
+          ref = [...new Set(sharp.map(function(k){ return SHARP[k]; }))].join(" + "); refKeys = new Set(sharp);
+        } else if (Object.keys(novig).length >= o.minBooks){
+          var t = 0; names.forEach(function(n){ fair[n] = median(Object.keys(novig).map(function(k){ return novig[k][n]; })); t += fair[n]; });
+          names.forEach(function(n){ fair[n] /= t; });
+          ref = "Konsensus " + Object.keys(novig).length + " vv."; refKeys = new Set();
+        } else return;
+
+        names.forEach(function(n){
+          var p = fair[n], cands = [];
+          Object.keys(g.books).forEach(function(k){
+            var oc = g.books[k].outs[n]; if (!oc || refKeys.has(k)) return;
+            cands.push({ key: k, title: g.books[k].title, raw: oc.raw, eff: oc.eff, ev: p * oc.eff - 1 });
+          });
+          cands.sort(function(a, b){ return b.ev - a.ev; });
+          var pick = cands.filter(function(c){ return !allow || allow.has(c.key); })[0];
+          if (!pick || pick.ev < o.minEv || pick.raw > o.maxOdds || pick.raw < o.minOdds) return;
+          var kelly = Math.max(0, (p * pick.eff - 1) / (pick.eff - 1)) * o.kellyFrac;
+          var stake = Math.min(kelly, o.maxStakePct) * o.bank;
+          res.push({
+            key: (ev.id || ev.home_team + ev.away_team) + "|" + gk + "|" + n + "|" + pick.key,
+            event: ev.home_team + " – " + ev.away_team, sport: ev.sport_title || ev.sport_key, start: ev.commence_time,
+            market: { h2h: "Voittaja", h2h_3_way: "1X2 varsinainen peliaika", totals: "Yli/alle", spreads: "Tasoitus" }[g.market] || g.market,
+            outcome: outcomeLabel(g.market, n, g.line, ev), book: pick.key, title: pick.title, raw: pick.raw, eff: pick.eff,
+            p: p, fair: 1 / p, ev: pick.ev, kelly: kelly, stake: o.round > 0 ? Math.max(o.round, Math.round(stake / o.round) * o.round) : stake,
+            ref: ref, nBooks: Object.keys(g.books).length,
+            others: cands.slice(0, 7).map(function(c){ return { title: c.title, raw: c.raw, mine: !allow || allow.has(c.key) }; }),
+            susp: pick.ev >= o.susp
+          });
+        });
+      });
+    });
+    return res.sort(function(a, b){ return b.ev - a.ev; });
+  }
+  return { find: find, SHARP: SHARP };
+})();
 if (typeof module !== "undefined") module.exports = ARB;
 </script>
 
@@ -402,9 +536,10 @@ const LS = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const API = "https://api.the-odds-api.com/v4";
-const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis"] };
+const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, valMaxOdds: 10, valNotifyEv: 5 };
 const KAMBI_OPS = [["ub","Unibet"],["paf","Paf"],["leo","LeoVegas"],["svenskaspel","Svenska Spel"]];
-const KAMBI_SPORTS = [["football","Jalkapallo"],["ice_hockey","Jääkiekko"],["basketball","Koripallo"],["tennis","Tennis"]];
+const KAMBI_SPORTS = [["football","Jalkapallo"],["ice_hockey","Jääkiekko"],["basketball","Koripallo"],["tennis","Tennis"],["handball","Käsipallo"],["volleyball","Lentopallo"],["american_football","Amerikkalainen jalkapallo"],["baseball","Baseball"]];
+const SHARP_KEYS = ["pinnacle", "betfair_ex_eu", "matchbook", "smarkets"];
 const COMMON = [["soccer_epl","Valioliiga","Jalkapallo"],["soccer_spain_la_liga","La Liga","Jalkapallo"],["soccer_germany_bundesliga","Bundesliiga","Jalkapallo"],["soccer_italy_serie_a","Serie A","Jalkapallo"],["soccer_france_ligue_one","Ligue 1","Jalkapallo"],["soccer_uefa_champs_league","Mestarien liiga","Jalkapallo"],["icehockey_nhl","NHL","Jääkiekko"],["basketball_nba","NBA","Koripallo"],["basketball_euroleague","Euroliiga","Koripallo"]];
 const MARKETS = [["h2h","Voittaja / 1X2"],["totals","Yli/alle"],["spreads","Tasoitus"]];
 const MEME_DEF = { minLiq: 15000, minVol: 20000, minTx: 150, minBuy: 0.55, minCh: 20, maxCh: 2000, maxAge: 24, maxRug: 40, minLp: 80, social: 1 };
@@ -418,6 +553,7 @@ let mf = { ...MEME_DEF, ...LS.get("meme_f", {}) };
 let memeWatch = LS.get("meme_watch", {});     // mint -> ensimmäinen havainto
 let memeHist = LS.get("meme_hist", {});       // mint -> tiedot, kun läpäisi
 let timer = null, nextAt = 0, credits = null, lastArb = null;
+let lastEvents = [], valUpdated = 0, valSeen = LS.get("val_seen", {}), wideArmed = 0;
 let memeTimer = null, memeData = null, memeFilter = "pass", memeBusy = false;
 
 const save = () => LS.set("arb_cfg", cfg);
@@ -431,7 +567,7 @@ const pct = x => x == null ? "–" : (x > 0 ? "+" : "") + (Math.abs(x) >= 100 ? 
 const age = m => m == null ? "?" : m < 60 ? Math.round(m) + " min" : m < 1440 ? (m / 60).toFixed(1).replace(".0", "") + " h" : Math.round(m / 1440) + " vrk";
 
 /* ================= navigaatio ================= */
-const VIEWS = ["vedot", "meemit", "historia", "asetukset"];
+const VIEWS = ["vedot", "arvo", "meemit", "historia", "asetukset"];
 let view = "vedot";
 function show(v){
   if (!VIEWS.includes(v)) v = "vedot";
@@ -442,12 +578,14 @@ function show(v){
   if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
   if (v === "meemit"){ $("#dotMeme").hidden = true; memeStart(); } else memeStop();
   if (v === "vedot") $("#dotArb").hidden = true;
+  if (v === "arvo"){ $("#dotVal").hidden = true; renderValues(); }
   if (v === "historia") renderHist();
   setSub(); scrollTo(0, 0);
 }
 function setSub(){
   const s = {
     vedot: lastArb ? `Viimeksi ${hhmm(lastArb)}${credits !== null ? ` · ${credits} krediittiä jäljellä` : ""}` : "Arbitraasit vedonvälittäjien välillä",
+    arvo: valUpdated ? `Viimeksi ${hhmm(valUpdated)} · ${lastEvents.length} ottelua` : "Kertoimet, jotka ovat oikeaa hintaa paremmat",
     meemit: memeData ? `${memeData.count} tokenia tarkistettu · ${hhmm(memeData.updated)}` : "Uudet Solana-meemikolikot",
     historia: "Mitä on löytynyt",
     asetukset: "Ilmoitukset, kertoimet ja taustahaku"
@@ -518,38 +656,41 @@ async function errText(r){
 }
 async function fetchSport(sport){
   const p = new URLSearchParams({ apiKey: cfg.key, markets: cfg.markets.join(","), oddsFormat: "decimal" });
-  if (cfg.books.length) p.set("bookmakers", cfg.books.join(",")); else p.set("regions", cfg.regions || "eu");
+  // Arvovetoja varten terävät vedonvälittäjät (Pinnacle, pörssit) ovat aina mukana viitteenä
+  if (cfg.books.length) p.set("bookmakers", [...new Set(cfg.books.concat(SHARP_KEYS))].filter(k => !k.startsWith("kambi_")).join(",")); else p.set("regions", cfg.regions || "eu");
   const r = await fetch(`${API}/sports/${encodeURIComponent(sport)}/odds?${p}`);
   if (!r.ok) throw new Error(await errText(r));
   const rem = r.headers.get("x-requests-remaining"); if (rem !== null) credits = rem;
   return r.json();
 }
-async function fetchKambi(){
-  const p = new URLSearchParams({ ops: cfg.kambiOps.join(","), sports: cfg.kambiSports.join(","), leagues: cfg.key ? cfg.sports.join(",") : "", market: "FI" });
+async function fetchKambi(sports){
+  const p = new URLSearchParams({ ops: cfg.kambiOps.join(","), sports: cfg.kambiSports.join(","), leagues: cfg.key ? (sports || cfg.sports).join(",") : "", market: "FI" });
   const r = await fetch("/api/odds?" + p, { cache: "no-store" });
   if (!r.ok) throw new Error(r.status === 404 ? "palvelinfunktio puuttuu (toimii vain julkaistussa sovelluksessa)" : "HTTP " + r.status);
   return r.json();
 }
-async function run(demo){
-  toastErr("#err", "");
-  const useOA = !!cfg.key && cfg.sports.length && cfg.markets.length;
+async function run(demo, wide){
+  toastErr("#err", ""); toastErr("#valErr", "");
+  const sports = wide || cfg.sports;
+  const useOA = !!cfg.key && sports.length && cfg.markets.length;
   const useK = cfg.kambiOps.length && cfg.kambiSports.length;
-  if (!demo && !useOA && !useK){ toastErr("#err", "Lisää API-avain tai valitse Kambi-vedonvälittäjät asetuksista."); return; }
-  $("#run").disabled = true; $("#arbMeta").textContent = "Haetaan…";
+  if (!demo && !useOA && !useK){ const m = "Lisää API-avain tai valitse Kambi-vedonvälittäjät asetuksista."; toastErr("#err", m); toastErr("#valErr", m); return; }
+  ["#run", "#valRun", "#valWide"].forEach(x => $(x).disabled = true);
+  $("#arbMeta").textContent = $("#valMeta").textContent = wide ? `Laaja haku: ${wide.length} sarjaa…` : "Haetaan…";
   let events = [], errs = [];
-  if (demo) events = DEMO;
-  let srcInfo = "";
+  if (demo) events = JSON.parse(JSON.stringify(DEMO));
+  let srcInfo = "", kCount = 0;
   if (!demo){
     const [oa, kb] = await Promise.all([
-      useOA ? Promise.allSettled(cfg.sports.map(fetchSport)) : Promise.resolve([]),
-      useK ? fetchKambi().catch(x => ({ error: x.message })) : Promise.resolve(null)
+      useOA ? poolMap(sports, 6, fetchSport) : Promise.resolve([]),
+      useK ? fetchKambi(sports).catch(x => ({ error: x.message })) : Promise.resolve(null)
     ]);
-    oa.forEach((r, i) => r.status === "fulfilled" ? events.push(...r.value) : errs.push(cfg.sports[i] + ": " + r.reason.message));
+    oa.forEach((r, i) => r.status === "fulfilled" ? events.push(...r.value) : (wide && /404|UNKNOWN_SPORT|not found/i.test(r.reason.message) ? 0 : errs.push(sports[i] + ": " + r.reason.message)));
     if (kb && kb.error) errs.push("Kambi: " + kb.error);
     else if (kb){
-      if (kb.errors && kb.errors.length) errs.push("Kambi: " + kb.errors.join(", "));
+      if (kb.errors && kb.errors.length) errs.push("Kambi: " + kb.errors.slice(0, 4).join(", "));
       const before = events.length;
-      events = OddsMerge.merge(events, kb.events);
+      events = OddsMerge.merge(events, kb.events); kCount = kb.count;
       srcInfo = ` · Kambi ${kb.count}${before ? `, ${events.matched} yhdistetty` : ""}`;
     }
   }
@@ -565,13 +706,90 @@ async function run(demo){
     localNotify(arbs.filter(a => fresh.has(a.key)).map(a => ({ title: `+${a.pct.toFixed(2)} % · ${a.event}`, body: `${a.market} · ` + Object.keys(a.outs).map(n => `${n} ${a.outs[n].raw.toFixed(2)} @ ${a.outs[n].title}`).join(", "), tag: a.key, url: "/#vedot" })));
     if (view !== "vedot") $("#dotArb").hidden = false, $("#dotArb").textContent = fresh.size;
   }
-  if (errs.length) toastErr("#err", errs.join("\n"));
+  // Arvovedot samasta datasta
+  lastEvents = events; valMarkets = mk; valDemo = !!demo; valUpdated = now;
+  const nBooks = new Set(); events.forEach(ev => (ev.bookmakers || []).forEach(b => nBooks.add(b.key)));
+  const sharpN = events.filter(ev => (ev.bookmakers || []).some(b => VALUE.SHARP[b.key])).length;
+  $("#valSrc").textContent = `${nBooks.size} vedonvälittäjää`; $("#valLive").classList.toggle("on", true);
+  $("#valMeta").innerHTML = `${events.length} ottelua · Pinnacle/pörssi ${sharpN} ottelussa${kCount ? ` · Kambi ${kCount}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
+  computeValues(!demo);
+
+  if (errs.length){ toastErr("#err", errs.join("\n")); toastErr("#valErr", errs.join("\n")); }
   lastArb = now;
   $("#arbCount").innerHTML = `${arbs.length}${demo ? "<small>demo</small>" : ""}`;
   $("#arbMeta").innerHTML = `${events.length} ottelua tarkistettu${srcInfo}${timer ? ` · seuraava ${hhmm(nextAt)}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
-  $("#run").disabled = false;
+  ["#run", "#valRun", "#valWide"].forEach(x => $(x).disabled = false);
   setSub();
 }
+async function poolMap(items, n, fn){
+  const out = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (i < items.length){ const k = i++; try { out[k] = { status: "fulfilled", value: await fn(items[k]) }; } catch (e){ out[k] = { status: "rejected", reason: e }; } }
+  }));
+  return out;
+}
+
+/* ================= arvovedot ================= */
+let valMarkets = ["h2h"], valDemo = false, valList = [];
+function computeValues(notify){
+  const now = Date.now();
+  valList = VALUE.find(lastEvents, { markets: valMarkets, comm: parseComm(cfg.comm), maxAgeMs: cfg.maxage * 60000, minEv: 0.02, maxOdds: cfg.valMaxOdds || 10, minOdds: 1.15,
+    kellyFrac: 0.25, maxStakePct: 0.05, bank: cfg.bank || 100, round: cfg.round, minBooks: 4, susp: 0.25, books: cfg.valMine ? cfg.books : [] }, now);
+  if (notify){
+    const fresh = valList.filter(v => v.ev * 100 >= cfg.valNotifyEv && !v.susp && !valSeen[v.key]);
+    fresh.forEach(v => { valSeen[v.key] = now; });
+    Object.keys(valSeen).forEach(k => { if (now - valSeen[k] > 3 * 864e5) delete valSeen[k]; });
+    LS.set("val_seen", valSeen);
+    if (fresh.length){
+      localNotify(fresh.map(v => ({ title: `💎 +${(v.ev * 100).toFixed(1)} % · ${v.outcome} @ ${v.title} ${v.raw.toFixed(2)}`, body: `${v.event} · ${v.market} · oikea ${v.fair.toFixed(2)}`, tag: v.key, url: "/#arvo" })));
+      if (view !== "arvo"){ $("#dotVal").hidden = false; $("#dotVal").textContent = fresh.length; }
+    }
+  }
+  renderValues();
+}
+function renderValues(){
+  const list = valList.filter(v => v.ev * 100 >= cfg.valEv);
+  $("#valCount").innerHTML = valUpdated ? `${list.length}${valDemo ? "<small>demo</small>" : ""}` : "–";
+  $$("#valSeg button").forEach(b => b.classList.toggle("on", +b.dataset.ev === cfg.valEv));
+  $("#valMine").checked = !!cfg.valMine;
+  if (!valUpdated){ $("#valList").innerHTML = `<div class="empty"><b>Ei vielä dataa</b>Paina Hae kertoimet. Laaja haku käy läpi kaikki käynnissä olevat sarjat.</div>`; return; }
+  if (!list.length){ $("#valList").innerHTML = `<div class="empty"><b>Ei arvovetoja tällä rajalla</b>Laske rajaa, tee laaja haku tai lisää vedonvälittäjiä.${lastEvents.some(ev => (ev.bookmakers || []).some(b => VALUE.SHARP[b.key])) ? "" : " Pinnacle puuttuu datasta – arvio perustuu konsensukseen, joka vaatii vähintään 4 vedonvälittäjää."}</div>`; return; }
+  $("#valList").innerHTML = list.slice(0, 80).map(v => `
+    <article class="val${v.susp ? " susp" : ""}">
+      <div class="top"><span class="ev num">+${(v.ev * 100).toFixed(1)} %<small>EV</small></span><span>${v.susp ? '<span class="tag no">Tarkista</span> ' : ""}<span class="tag">${esc(v.market)}</span></span></div>
+      <h4>${esc(v.event)}</h4>
+      <div class="when">${esc(v.sport)} · ${esc(fmtTime(v.start))}</div>
+      <div class="pick"><div><b>${esc(v.outcome)}</b><span>${esc(v.title)}</span></div><div class="od num">${v.raw.toFixed(2)}<span>oikea ${v.fair.toFixed(2)}</span></div></div>
+      <div class="vstat num">
+        <div><span>Todennäköisyys</span><b>${(v.p * 100).toFixed(1)} %</b></div>
+        <div><span>Panos (¼ Kelly)</span><b>${eur(v.stake)}</b></div>
+        <div><span>Viite</span><b style="font-size:13px">${esc(v.ref)}</b></div>
+      </div>
+      ${v.others.length > 1 ? `<div class="oth">${v.others.map(o => `<span class="tag${o.mine ? "" : " dim"}">${esc(o.title)} ${o.raw.toFixed(2)}</span>`).join("")}</div>` : ""}
+    </article>`).join("");
+}
+$("#valSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cfg.valEv = +b.dataset.ev; save(); renderValues(); });
+$("#valMine").addEventListener("change", e => { cfg.valMine = e.target.checked; save(); if (cfg.valMine && !cfg.books.length) toastErr("#valErr", "Valitse ensin omat vedonvälittäjäsi asetuksista."); else toastErr("#valErr", ""); computeValues(false); });
+$("#valRun").addEventListener("click", () => run(false));
+$("#valWide").addEventListener("click", async e => {
+  const b = e.currentTarget;
+  if (!cfg.key){ run(false, []); return; }                 // ilman avainta: Kambi kaikista lajeista
+  let list = sportsList;
+  if (list === COMMON || !list.length){
+    try { const r = await fetch(`${API}/sports?apiKey=${encodeURIComponent(cfg.key)}`); if (r.ok){ list = (await r.json()).filter(s => s.active && !s.has_outrights).map(s => [s.key, s.title, s.group]); sportsList = list; LS.set("arb_sports", list); renderSettings(); } } catch {}
+  }
+  const keys = list.map(x => x[0]);
+  const regions = cfg.books.length ? Math.ceil(([...new Set(cfg.books.concat(SHARP_KEYS))].filter(k => !k.startsWith("kambi_")).length) / 10) : Math.max(1, cfg.regions.split(",").filter(Boolean).length);
+  const cost = keys.length * cfg.markets.length * regions;
+  if (Date.now() - wideArmed > 6000){
+    wideArmed = Date.now(); b.textContent = `Vahvista: ~${cost} krediittiä`; b.classList.add("on");
+    setTimeout(() => { if (Date.now() - wideArmed >= 6000){ b.textContent = "Laaja haku"; b.classList.remove("on"); } }, 6100);
+    return;
+  }
+  wideArmed = 0; b.textContent = "Laaja haku"; b.classList.remove("on");
+  run(false, keys);
+});
+
 function renderArbs(arbs, fresh, demo){
   if (!arbs.length){ $("#results").innerHTML = `<div class="empty"><b>Ei arbitraaseja juuri nyt</b>Tämä on tavallista. Lisää sarjoja, markkinoita tai vedonvälittäjiä asetuksista.</div>`; return; }
   $("#results").innerHTML = arbs.map(a => `

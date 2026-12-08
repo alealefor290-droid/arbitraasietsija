@@ -65,6 +65,10 @@ DEFAULTS = {
     "skip_started": True,
     "loop_seconds": 300,
     "db_path": "arbs.db",
+    "value_min_ev": 4.0,               # arvovetoilmoitus, kun odotettu tuotto vähintään tämä %
+    "value_max_odds": 10,
+    "value_min_books": 4,
+    "value_notify_max": 5,             # enintään näin monta arvovetoilmoitusta per ajo
     "kambi_operators": [],             # esim. ["ub", "paf"] – ilmainen lisälähde ilman avainta
     "kambi_sports": ["football", "ice_hockey", "basketball", "tennis"],
     "kambi_market": "FI",
@@ -116,7 +120,9 @@ def fetch_odds(cfg, sport):
     }
     if cfg["allowed_bookmakers"]:
         # 10 vedonvälittäjää = 1 "alue" krediittilaskennassa
-        params["bookmakers"] = ",".join(cfg["allowed_bookmakers"])
+        # terävät vedonvälittäjät aina mukaan arvovetojen viitteeksi
+        sharp = ["pinnacle", "betfair_ex_eu", "matchbook", "smarkets"]
+        params["bookmakers"] = ",".join(dict.fromkeys([k for k in cfg["allowed_bookmakers"] if not k.startswith("kambi_")] + sharp))
     else:
         params["regions"] = ",".join(cfg["regions"])
     return api_get(f"/sports/{sport}/odds", params)
@@ -287,6 +293,21 @@ def sync_db(db, arbs, now):
     return new, len(closed)
 
 
+def sync_values(db, vals, now):
+    """Palauttaa arvovedot, joista ei ole ilmoitettu 3 vuorokauden sisällä."""
+    db.execute("CREATE TABLE IF NOT EXISTS vals (key TEXT PRIMARY KEY, first_seen REAL, last_seen REAL, max_ev REAL)")
+    new = []
+    for v in vals:
+        row = db.execute("SELECT first_seen FROM vals WHERE key=?", (v["key"],)).fetchone()
+        if row is None or now - row[0] > 3 * 86400:
+            db.execute("INSERT OR REPLACE INTO vals VALUES (?,?,?,?)", (v["key"], now, now, v["ev"]))
+            new.append(v)
+        else:
+            db.execute("UPDATE vals SET last_seen=?, max_ev=MAX(max_ev, ?) WHERE key=?", (now, v["ev"], v["key"]))
+    db.commit()
+    return new
+
+
 def fmt_dur(sec):
     sec = int(sec)
     if sec < 60:
@@ -448,6 +469,21 @@ def run_once(cfg, db, demo_file=None):
 
     arbs = find_arbs(events, cfg, now)
     new, n_closed = sync_db(db, arbs, now)
+
+    # Arvovedot samasta datasta
+    import value as valmod
+    vals = [v for v in valmod.find_values(events, cfg, now) if not v["suspicious"]]
+    new_vals = sync_values(db, vals, now)
+    sharp_n = sum(1 for e in events if any(b["key"] in valmod.SHARP for b in e.get("bookmakers") or []))
+    print(f"  Arvovedot: {len(vals)} (≥ {cfg.get('value_min_ev', 4):g} % EV), uusia {len(new_vals)} · Pinnacle/pörssi {sharp_n} ottelussa")
+    for v in vals[:10]:
+        print("   ", valmod.value_text(v).replace("\n", " | "))
+    for v in new_vals[: cfg.get("value_notify_max", 5)]:
+        send_telegram(cfg, valmod.value_text(v))
+        send_push({"outcomes": {}, "payload": {
+            "title": f"💎 +{v['ev'] * 100:.1f} % · {v['outcome']} @ {v['title']} {v['raw']:.2f}",
+            "body": f"{v['event']} · {v['market']} · oikea {v['fair']:.2f} · {v['ref']}",
+            "tag": v["key"][:120], "url": "/#arvo"}})
     new_keys = {a["key"] for a in new}
     stamp = datetime.now().strftime("%H:%M:%S")
     print(f"\n[{stamp}] {len(events)} ottelua, {len(arbs)} arbitraasia "
