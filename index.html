@@ -1907,6 +1907,8 @@ function liveFor(w){
 function updWatchBadge(){ const n = followed().length, d = $("#dotWatch"); if (d){ d.hidden = !n; d.textContent = n; } }
 async function liveTick(force){
   const F = followed();
+  const lockLive = sureTab === "lock" && sureLock && sureLock.days && sureLock.days[todayKey()] && sureLock.days[todayKey()].picks.some(p => !p.result && Date.parse(p.start) < Date.now() + 600e3);
+  if (!F.length && lockLive){ try { const r = await fetch("/api/live", { cache: "no-store" }); if (r.ok) liveData = await r.json(); } catch {} renderLocked(); return; }
   if (!F.length){ liveData = null; renderWatch(); renderHomeLive(); return; }
   const now = Date.now();
   const any = F.some(w => Date.parse(w.start) < now + 15 * 60e3);
@@ -1920,7 +1922,7 @@ async function liveTick(force){
     liveScores[k] = sc; });
   LS.set("live_scores", liveScores);
   if (goals.length){ localNotify(goals); goals.forEach(g => flashKeys.add(g.k)); }
-  renderWatch(); renderHomeLive();
+  renderWatch(); renderHomeLive(); if (sureTab === "lock") renderLocked();
 }
 const flashKeys = new Set();
 function startLive(){ clearInterval(liveTimer); liveTick(true); liveTimer = setInterval(() => { if (!document.hidden) liveTick(false); }, 15000); }
@@ -1993,14 +1995,27 @@ function renderSureTabs(){
   const d = sureLock && sureLock.days && sureLock.days[todayKey()];
   el.innerHTML = `<button data-st="now" class="${sureTab === "now" ? "on" : ""}">Nyt</button><button data-st="lock" class="${sureTab === "lock" ? "on" : ""}">Lukittu${d ? " " + new Date(d.locked * 1000).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }) : " klo 10"}</button><button data-st="hist">Historia</button>`;
 }
+// alustava tulos heti pelin päätyttyä (ESPN / Kambi live) – virallinen kirjaus tulee taustahausta
+function provisional(p){
+  if (!liveData || p.result) return null;
+  const w = { home: p.home, away: p.away, start: p.start };
+  const L = liveFor(w); const g = L && ((L.e && (L.e.completed || L.e.state === "post")) ? L.e : (L.k || L.e)); if (!g) return null;
+  const h = +g.score[0], a = +g.score[1]; if (!isFinite(h) || !isFinite(a)) return null;
+  const done = g.completed || g.state === "post", extra = /OT|SO|AET|Pen|ja/i.test(g.detail || "");
+  const win = p.market === "h2h_3_way" && extra ? "Draw" : h > a ? p.home : a > h ? p.away : "Draw";
+  const ok = OddsMerge.sim(p.pick, win) >= 0.8 || p.pick === win;
+  return { done, live: g.state === "in", txt: `${h}–${a}${extra ? " (ja)" : ""}`, ok, per: g.period || g.detail || "", clock: g.clock };
+}
 function lockedRow(p, i){
-  const res = p.result === "won" ? `<span class="tag ok">✓ ${esc(p.final || "")}</span>` : p.result === "lost" ? `<span class="tag no">✗ ${esc(p.final || "")}</span>` : p.result === "void" ? `<span class="tag">Ei tulosta</span>` : Date.parse(p.start) < Date.now() ? `<span class="tag y">Käynnissä / odottaa</span>` : "";
+  const pv = provisional(p);
+  const res = pv && pv.done ? `<span class="tag ${pv.ok ? "ok" : "no"}">${pv.ok ? "✓" : "✗"} ${esc(pv.txt)} · alustava</span>` : pv && pv.live ? `<span class="tag y"><span class="lv" style="color:inherit"><i></i></span> ${esc(pv.txt)} ${esc(pv.per)}${pv.clock ? " " + pv.clock.min + "'" : ""} · ${pv.ok ? "menossa läpi" : "ei nyt läpi"}</span>` : p.result === "won" ? `<span class="tag ok">✓ ${esc(p.final || "")}</span>` : p.result === "lost" ? `<span class="tag no">✗ ${esc(p.final || "")}</span>` : p.result === "void" ? `<span class="tag">Ei tulosta</span>` : Date.parse(p.start) < Date.now() ? `<span class="tag y">Käynnissä / odottaa</span>` : "";
   return `<div class="hlc sure${i === 0 ? " top1" : ""}"><i class="rk">${i + 1}</i><div><span style="margin:0 0 2px">${esc(p.league)} · ${esc(fmtTime(p.start))}</span><b>${esc(ocLabel(p.pick))}</b><span>${esc(p.event)} · ${esc(p.book)}</span>
     <ul class="sw"><li>${esc(p.ref)}: ${(p.p * 100).toFixed(0)} % (oikea ${(1 / p.p).toFixed(2)})</li>${res ? `<li style="list-style:none;margin-left:-16px;margin-top:4px">${res}</li>` : ""}</ul></div>
     <div class="r num">${p.odds.toFixed(2)}<small>${(p.p * 100).toFixed(0)} %</small></div></div>`;
 }
 function renderLocked(){
   const el = $("#hSure"); if (!el) return;
+  if (!liveData && !renderLocked.f){ renderLocked.f = 1; fetch("/api/live").then(r => r.ok ? r.json() : null).then(d => { if (d){ liveData = d; if (sureTab === "lock") renderLocked(); } }).catch(() => {}).finally(() => { renderLocked.f = 0; }); }
   const d = sureLock && sureLock.days && sureLock.days[todayKey()];
   el.innerHTML = d && d.picks.length ? d.picks.map(lockedRow).join("") + `<p class="hint" style="margin:4px 4px 0">Lukittu ${new Date(d.locked * 1000).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })} – tämä lista ei enää muutu. Tulokset päivittyvät pelien jälkeen. Mukana vain sarjat, joiden tulos saadaan haettua automaattisesti.</p>`
     : `<div class="empty" style="padding:18px"><b>${sureLock ? "Tämän päivän listaa ei ole vielä lukittu" : "Haetaan…"}</b>Taustahaku lukitsee päivän top 5:n klo 10 alkaen ensimmäisellä ajollaan.</div>`;

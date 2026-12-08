@@ -171,7 +171,7 @@ def _liiga():
 
 def settle(day_picks, now):
     """Täydentää ratkenneiden kohteiden tuloksen. Palauttaa muuttuneiden määrän."""
-    todo = [p for p in day_picks if p.get("result") is None and valmod._ts(p["start"]) and now > valmod._ts(p["start"]) + 2.5 * 3600]
+    todo = [p for p in day_picks if p.get("result") is None and valmod._ts(p["start"]) and now > valmod._ts(p["start"]) + 1.6 * 3600]
     if not todo:
         return 0
     days = sorted({datetime.fromtimestamp(valmod._ts(p["start"]), timezone.utc).strftime("%Y-%m-%d") for p in todo})
@@ -217,9 +217,15 @@ def run(events, cfg, now):
     local = datetime.fromtimestamp(now, TZ)
     today = local.strftime("%Y-%m-%d")
     changed, msg = False, []
-    if local.hour >= LOCK_HOUR and today not in data["days"]:
+    cur = data["days"].get(today)
+    # Kertaluonteinen uudelleenlukitus: vanhalla säännöllä (ilman tulosrajausta) lukittu lista vaihdetaan,
+    # jos yksikään sen peli ei ole vielä alkanut
+    relock = cur is not None and cur.get("v", 1) < 2 and all(valmod._ts(p["start"]) > now for p in cur["picks"])
+    if local.hour >= LOCK_HOUR and (cur is None or relock):
         picks = pick_top5(events, cfg, now)
-        data["days"][today] = {"locked": int(now), "picks": picks}
+        data["days"][today] = {"locked": int(now), "picks": picks, "v": 2}
+        if relock:
+            data["days"][today]["note"] = "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
         changed = True
         msg.append(f"lukittu {len(picks)}")
         print(f"  Varmimmat lukittu {today} klo {local.strftime('%H.%M')}: " + "; ".join(f"{p['pick']} {p['odds']:.2f} ({p['event']})" for p in picks))
