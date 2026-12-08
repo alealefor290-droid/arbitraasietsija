@@ -100,6 +100,16 @@ module.exports = async (req, res) => {
   let ids;
   try { ids = await leagueIds(); } catch (e) { return res.status(200).json({ events: [], count: 0, errors: ['sarjapuu: ' + e.message] }); }
   if (q.probe) return res.status(200).json({ ids });
+  if (q.probe4) {
+    const id = String(q.probe4).replace(/\D/g, '');
+    const vars = ['', 'marketGroupCodes=BLDR_FAST_TRACK', 'marketGroupCode=BLDR_FAST_TRACK', 'groupCodes=BLDR_FAST_TRACK', 'marketGroupCodesIncluded=BLDR_FAST_TRACK', 'includeMarketGroupCodes=BLDR_FAST_TRACK', 'boostedOnly=true', 'onlyBoosted=true', 'hasBoostedOutcome=true', 'marketTypes=BLDR_FAST_TRACK', 'marketSortsIncluded=BLDR_FAST_TRACK', 'priceTypes=LP_BOOST', 'tags=BOOSTED'];
+    const out = await Promise.all(vars.map(async v => { try {
+      const d = await getJson(`${BASE}/event-list?eventIds=${id}&eventSortsIncluded=MTCH&includeChildMarkets=true&${v}&${Q}`, 15000);
+      const ms = ((d.data && d.data.events) || []).flatMap(e => e.markets || []);
+      return { v, n: ms.length, boosted: ms.filter(m => m.hasBoostedOutcome).length, bytes: JSON.stringify(d).length };
+    } catch (e) { return { v, error: e.message }; } }));
+    return res.status(200).json(out);
+  }
   if (q.probe3) {
     const id = String(q.probe3).replace(/\D/g, '');
     const out = [];
