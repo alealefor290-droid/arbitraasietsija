@@ -183,6 +183,27 @@ function label(key, sel, ev, player) {
   if (k === 'sog') return { market: `Laukaukset maalia kohti yli/alle ${b}${pp}`, outcome: `${player} ${sel === 'over' ? 'yli' : 'alle'} ${b}` };
   return { market: key, outcome: sel };
 }
+// --- pelaajamalli: kauden tahti otteluittain (Poisson), vastustajan puolustus huomioiden ---
+const poisCdf = (l, k) => { let p = Math.exp(-l), s = p; for (let i = 1; i <= k; i++) { p *= l / i; s += p; } return s; };
+function playerModel(M, key, sel, game) {
+  if (!M || !M.players) return null;
+  const [k, a, b, c] = key.split('|');
+  const pk = k === 'sog' ? c : c === undefined ? b : c;
+  const pl = M.players[k === 'sog' ? c : key.split('|')[3]];
+  if (!pl || pl.gp < 5) return null;
+  if (pl.injured || pl.suspended) return { p: 0, why: pl.injured ? 'loukkaantunut' : 'pelikielto', pl };
+  const own = OM.sim(pl.team, game.home) >= OM.sim(pl.team, game.away) ? 'home' : 'away';
+  const opp = M.teams && M.teams[Object.keys(M.teams).find(t => OM.sim(t, own === 'home' ? game.away : game.home) >= 0.8)];
+  const oppF = opp && opp.gp ? Math.sqrt((opp.ga / opp.gp) / (M.avg / 2)) : 1;   // vahvempi vastustajan puolustus -> vähemmän
+  let rate, n;
+  if (k === 'sog') { rate = pl.s / pl.gp; n = Math.floor(+b) + 1; }
+  else { rate = (k === 'score' ? pl.g : k === 'ast' ? pl.a : pl.pts) / pl.gp * oppF; n = +a; }
+  if (!(rate > 0)) return null;
+  // kutistus: alle 15 ottelun otoksessa tahtia vedetään hieman kohti 80 %:a omasta tasosta
+  const w = Math.min(1, pl.gp / 15); rate = rate * (0.8 + 0.2 * w);
+  const pOver = 1 - poisCdf(rate, n - 1);
+  return { p: sel === 'yes' || sel === 'over' ? pOver : 1 - pOver, rate, pl };
+}
 const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 function analyze(ev, books) {
@@ -311,12 +332,27 @@ module.exports = async (req, res) => {
       out.veikkaus = ((d.data.events[0] || {}).markets || []).filter(m => /PLAYER|GOALSCORER|ASSIST|POINT/.test(m.groupCode)).map(m => `${m.groupCode} | ${m.name} | ${(m.outcomes || []).slice(0, 2).map(o => o.name + ' ' + ((o.prices || [])[0] || {}).decimal).join(' ; ')}`); } catch (e) { out.vErr = e.message; }
     return res.status(200).json(out);
   }
+  // pelaajamalli (NHL ja Liiga): omista tilastoista laskettu todennäköisyys pelaajavedoille
+  let MODEL = null;
+  if (lg === 'nhl' || lg === 'liiga') {
+    try { const host = req.headers && req.headers.host ? `https://${req.headers.host}` : 'https://arbitraasietsija.vercel.app'; MODEL = await getJson(`${host}/api/model?league=${lg}`, 40000); if (MODEL.error) MODEL = null; }
+    catch (e) { errors.push('Malli: ' + e.message); }
+  }
   // 5) analyysi
   const picks = [];
   for (const g of games) {
     const ev = { home: g.home, away: g.away };
     for (const p of analyze(ev, g.books)) {
       if (p.book) p.title = g.books[p.book].title;
+      if (p.player && MODEL) {
+        const m = playerModel(MODEL, p.key, p.sel, g);
+        if (m) {
+          p.model = +m.p.toFixed(4); p.modelEv = +(m.p * p.odds - 1).toFixed(4);
+          if (m.why) p.modelNote = m.why; else p.modelNote = `${m.pl.name}: ${m.pl.gp} ottelua, ${p.key.startsWith('sog') ? (m.pl.s / m.pl.gp).toFixed(1) + ' laukausta' : p.key.startsWith('ast') ? (m.pl.a / m.pl.gp).toFixed(2) + ' syöttöä' : p.key.startsWith('pts') ? (m.pl.pts / m.pl.gp).toFixed(2) + ' pistettä' : (m.pl.g / m.pl.gp).toFixed(2) + ' maalia'}/ottelu`;
+          if (m.why || p.modelEv < -0.08) continue;              // malli on selvästi eri mieltä tai pelaaja ei pelaa -> pois
+          if (p.kind === 'diff' && p.modelEv >= 0.06) { p.kind = 'value'; p.fair = 1 / m.p; p.ev = p.modelEv; p.est = false; p.refs = ['Pelaajamalli']; }
+        }
+      }
       if (p.legs) p.legs.forEach(l => { l.title = g.books[l.book].title; });
       picks.push({ ...p, event: `${g.home} – ${g.away}`, home: g.home, away: g.away, start: g.start, league: lg });
     }
