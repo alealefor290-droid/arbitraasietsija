@@ -1,11 +1,12 @@
 # Automaattinen arbitraasihaku: GitHub ajaa python/arb_finder.py:n ajastetusti ja lähettää uudet arbitraasit Telegramiin.
 #
-# Uusista arbitraaseista tehdään issue (tunniste "arbitraasi"), josta GitHub-sovellus ilmoittaa puhelimeen.
+# Uusista arbitraaseista lähetetään ilmoitus puhelimeen asennettuun Arbitraasietsijä-sovellukseen.
 #
 # Salaisuudet (Settings → Secrets and variables → Actions → New repository secret):
-#   ODDS_API_KEY       The Odds API -avain (pakollinen)
-#   TELEGRAM_TOKEN     botin token (@BotFather) – valinnainen, jos haluat hälytykset myös Telegramiin
-#   TELEGRAM_CHAT_ID   oma chat id – valinnainen
+#   ODDS_API_KEY        The Odds API -avain
+#   VAPID_PRIVATE_KEY   ilmoitusten allekirjoitusavain (sovelluksen VAPID_PUBLIC-avaimen pari)
+#   PUSH_SUBSCRIPTION   sovelluksesta kopioitu tilaus (Ilmoitukset puhelimeen → Ota käyttöön)
+#   TELEGRAM_TOKEN, TELEGRAM_CHAT_ID   valinnaiset, jos haluat hälytykset myös Telegramiin
 #
 # Asetukset (sarjat, markkinat, vedonvälittäjät, panos) ovat tiedostossa python/config.ci.json.
 # Ajot näkyvät GitHubissa: Actions → Arbitraasihaku. Voit ajaa myös käsin: Run workflow.
@@ -22,7 +23,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: arbitraasihaku
@@ -39,6 +39,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Asenna salauskirjasto ilmoituksia varten
+        run: pip install --quiet cryptography
+
       # Historia (arbs.db) säilyy ajojen välillä välimuistissa, jotta samasta arbitraasista ei hälytetä uudelleen.
       - name: Palauta historia
         uses: actions/cache/restore@v4
@@ -53,8 +56,8 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          GITHUB_TOKEN: ${{ github.token }}
-          ARB_GITHUB_ISSUES: '1'
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
         run: |
           if [ -z "$ODDS_API_KEY" ]; then echo "::error::Salaisuus ODDS_API_KEY puuttuu."; exit 1; fi
           python3 arb_finder.py --config config.ci.json

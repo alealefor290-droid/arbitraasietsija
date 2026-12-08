@@ -31,15 +31,17 @@ Avaa Vercelin antama osoite puhelimella ja lisää sovellus kotinäytölle (iPho
 
 Ilmainen The Odds API -taso antaa 500 krediittiä kuukaudessa. Yksi haku maksaa sarjat × markkinat × alueet krediittiä.
 
-### 3. Automaattinen haku
+### 3. Automaattinen haku ja ilmoitukset puhelimeen
 
-GitHub Actions ajaa `python/arb_finder.py`:n kahden tunnin välein. Jokaisesta uudesta arbitraasista tehdään issue (tunniste `arbitraasi`), josta GitHub-sovellus lähettää ilmoituksen puhelimeen.
+GitHub Actions ajaa `python/arb_finder.py`:n kahden tunnin välein ja lähettää uudet arbitraasit ilmoituksena puhelimeen asennettuun sovellukseen (Web Push, `python/webpush.py`).
 
-1. Lisää GitHubissa **Settings → Secrets and variables → Actions → New repository secret**: `ODDS_API_KEY`.
-2. Kokeile: **Actions → Arbitraasihaku → Run workflow**.
-3. Asenna puhelimeen GitHub-sovellus ja salli sen ilmoitukset.
+1. Lisää GitHubissa **Settings → Secrets and variables → Actions → New repository secret**: `ODDS_API_KEY` ja `VAPID_PRIVATE_KEY`.
+2. Avaa sovellus puhelimen kotinäytöltä → **Ilmoitukset puhelimeen → Ota ilmoitukset käyttöön** → kopioi tilaus ja lisää se salaisuudeksi `PUSH_SUBSCRIPTION`.
+3. Kokeile: **Actions → Testi-ilmoitus → Run workflow**, sitten **Actions → Arbitraasihaku → Run workflow**.
 
-Hälytykset myös Telegramiin (valinnainen): luo botti **@BotFather**illa, lähetä sille viesti, hae chat id osoitteesta `https://api.telegram.org/bot<TOKEN>/getUpdates` ja lisää salaisuudet `TELEGRAM_TOKEN` ja `TELEGRAM_CHAT_ID`.
+iPhonessa ilmoitukset toimivat vain kotinäytölle asennetussa sovelluksessa (iOS 16.4+). Jos vaihdat puhelinta tai poistat sovelluksen, ota ilmoitukset uudelleen käyttöön ja päivitä `PUSH_SUBSCRIPTION`.
+
+Hälytykset myös Telegramiin (valinnainen): salaisuudet `TELEGRAM_TOKEN` ja `TELEGRAM_CHAT_ID`.
 
 Sarjat, markkinat ja vedonvälittäjät muutetaan tiedostossa `python/config.ci.json`, hakuväli tiedostossa `.github/workflows/haku.yml` (`cron`).
 
@@ -53,6 +55,8 @@ Sarjat, markkinat ja vedonvälittäjät muutetaan tiedostossa `python/config.ci.
 | `vercel.json` | Vercelin otsakkeet |
 | `python/` | Komentoriviversio: Telegram-hälytykset ja SQLite-historia. `config.ci.json` on automaattihaun asetukset |
 | `.github/workflows/haku.yml` | Automaattinen haku GitHub Actionsissa |
+| `.github/workflows/testi-ilmoitus.yml` | Testi-ilmoitus puhelimeen |
+| `python/webpush.py` | Ilmoitusten salaus ja lähetys (RFC 8291, VAPID) |
 
 Kun muutat sovellusta, nosta `sw.js`:n `CACHE`-versiota, jotta puhelimet hakevat uuden version.
 

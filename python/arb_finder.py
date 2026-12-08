@@ -33,6 +33,7 @@ import os
 import sqlite3
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -375,6 +376,48 @@ def send_github_issue(a):
         return False
 
 
+# ================================================================ Web Push sovellukseen
+
+def send_push(a):
+    """
+    Ilmoitus puhelimeen asennettuun Arbitraasietsijä-sovellukseen. Käytössä kun
+    PUSH_SUBSCRIPTION (sovelluksen antama JSON, yksi tai lista) ja VAPID_PRIVATE_KEY on asetettu.
+    """
+    subs_raw, priv = os.environ.get("PUSH_SUBSCRIPTION"), os.environ.get("VAPID_PRIVATE_KEY")
+    if not (subs_raw and priv):
+        return False
+    try:
+        import webpush
+    except ImportError as e:
+        print(f"  Push ei käytössä: {e} (asenna cryptography)")
+        return False
+    try:
+        subs = json.loads(subs_raw)
+    except ValueError:
+        print("  PUSH_SUBSCRIPTION ei ole kelvollista JSONia – kopioi se sovelluksesta uudelleen.")
+        return False
+    if isinstance(subs, dict):
+        subs = [subs]
+    legs = ", ".join(f"{n} {v[1]:.2f} @ {v[3]}" for n, v in a["outcomes"].items())
+    payload = a.get("payload") or {
+        "title": f"{'⚠️ ' if a['suspicious'] else ''}+{a['worst_pct']:.2f} % · {a['event']}",
+        "body": f"{a['market']} · {legs}",
+        "tag": a["key"][:120],
+        "url": "/",
+    }
+    ok = False
+    for s in subs:
+        try:
+            webpush.send(s, payload, priv, os.environ.get("VAPID_SUBJECT", "https://arbitraasietsija.vercel.app"))
+            ok = True
+        except urllib.error.HTTPError as e:
+            hint = " – tilaus on vanhentunut, ota ilmoitukset uudelleen käyttöön sovelluksessa" if e.code in (404, 410) else ""
+            print(f"  Push-virhe {e.code}{hint}")
+        except Exception as e:
+            print(f"  Push-virhe: {e}")
+    return ok
+
+
 # ================================================================ pääsilmukka
 
 def run_once(cfg, db, demo_file=None):
@@ -404,6 +447,7 @@ def run_once(cfg, db, demo_file=None):
     for a in new:
         send_telegram(cfg, arb_text(a))
         send_github_issue(a)
+        send_push(a)
 
 
 def main():
@@ -414,7 +458,13 @@ def main():
     p.add_argument("--stats", action="store_true")
     p.add_argument("--tg-test", action="store_true")
     p.add_argument("--bookmakers", action="store_true")
+    p.add_argument("--push-test", action="store_true", help="lähetä testi-ilmoitus sovellukseen")
     args = p.parse_args()
+
+    if args.push_test:
+        test = {"outcomes": {}, "payload": {"title": "✅ Arbitraasietsijä",
+                                            "body": "Ilmoitukset toimivat.", "tag": "testi", "url": "/"}}
+        return print("Testi-ilmoitus lähetetty." if send_push(test) else "Lähetys epäonnistui.")
 
     cfg = load_config(args.config)
     db = open_db(cfg["db_path"])

@@ -1,0 +1,29 @@
+# Lähettää testi-ilmoituksen puhelimeen asennettuun sovellukseen. Aja käsin: Actions → Testi-ilmoitus → Run workflow.
+name: Testi-ilmoitus
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet cryptography
+      - name: Lähetä testi-ilmoitus
+        working-directory: python
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+        run: |
+          if [ -z "$VAPID_PRIVATE_KEY" ]; then echo "::error::Salaisuus VAPID_PRIVATE_KEY puuttuu."; exit 1; fi
+          if [ -z "$PUSH_SUBSCRIPTION" ]; then echo "::error::Salaisuus PUSH_SUBSCRIPTION puuttuu. Kopioi se sovelluksesta: Ilmoitukset puhelimeen → Ota käyttöön."; exit 1; fi
+          out=$(python3 arb_finder.py --push-test); echo "$out"
+          echo "$out" | grep -q "lähetetty" || exit 1

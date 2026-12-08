@@ -144,8 +144,31 @@ input[type=text],input[type=password],input[type=number],textarea{width:100%;min
       <input type="text" id="comm">
       <span>Muoto avain=prosentti, pilkulla erotettuna. Vähennetään voitosta ennen laskentaa.</span>
     </label>
-    <label class="chip" style="width:max-content"><input type="checkbox" id="notify"> Selainilmoitus uusista arbitraaseista</label>
+    <label class="chip" style="width:max-content"><input type="checkbox" id="notify"> Ilmoitus, kun sovellus on auki</label>
     <p class="hint" id="cost"></p>
+  </div>
+</details>
+
+<style>
+#pushd textarea{font:13px/1.4 "JetBrains Mono",ui-monospace,monospace;min-height:110px;resize:vertical}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+.ok{color:var(--good);font-weight:600}
+</style>
+<details id="pushd">
+  <summary>Ilmoitukset puhelimeen</summary>
+  <div class="pane">
+    <p style="margin:0">Automaattihaku pyörii GitHubissa kahden tunnin välein, vaikka sovellus olisi kiinni, ja lähettää uudet arbitraasit ilmoituksena tähän sovellukseen.</p>
+    <p class="hint" id="pushHint"></p>
+    <button class="pri" id="pushOn" style="justify-self:start">Ota ilmoitukset käyttöön</button>
+    <div id="pushOut" hidden>
+      <ol class="steps">
+        <li>Kopioi alla oleva tilaus.</li>
+        <li>Avaa <a href="https://github.com/alealefor290-droid/arbitraasietsija/settings/secrets/actions/new" target="_blank" rel="noopener">GitHubin salaisuudet</a> ja lisää se nimellä <b>PUSH_SUBSCRIPTION</b>.</li>
+        <li>Testaa: Actions → Testi-ilmoitus → Run workflow.</li>
+      </ol>
+      <textarea id="pushSub" readonly aria-label="Ilmoitustilaus"></textarea>
+      <button id="pushCopy" style="justify-self:start;margin-top:8px">Kopioi tilaus</button>
+    </div>
   </div>
 </details>
 
@@ -441,6 +464,45 @@ const DEMO = [
   {key:"unibet_eu",title:"Unibet",markets:[{key:"h2h",outcomes:[{name:"Manchester City",price:1.57},{name:"Chelsea",price:5.5},{name:"Draw",price:4.9}]}]},
   {key:"onexbet",title:"1xBet",markets:[{key:"h2h",outcomes:[{name:"Manchester City",price:1.55},{name:"Chelsea",price:9.9},{name:"Draw",price:4.4}]}]}]}
 ];
+
+/* ---------- Web Push ---------- */
+const VAPID_PUBLIC = "BNZuzk59oJ_Ihi8duZt0rSKLshWVerepwdTKHeactBzvFw5AxBkc3WIaqcFZl5i1yWvx_XJgOa93QawxaQW-8Og";
+const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+function pushHint(){
+  const h = $("#pushHint");
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)){
+    h.textContent = iOS && !standalone ? "iPhonessa ilmoitukset toimivat vain kotinäytölle asennetussa sovelluksessa: Jaa → Lisää Koti-valikkoon, ja avaa sovellus sieltä." : "Tämä selain ei tue ilmoituksia.";
+    $("#pushOn").disabled = true; return false;
+  }
+  h.textContent = iOS && !standalone ? "Avaa sovellus kotinäytöltä ennen käyttöönottoa." : "";
+  return true;
+}
+async function showSub(sub){
+  $("#pushSub").value = JSON.stringify(sub);
+  $("#pushOut").hidden = false;
+  $("#pushOn").textContent = "Ilmoitukset käytössä tällä laitteella";
+}
+$("#pushOn").addEventListener("click", async e => {
+  if (!pushHint()) return;
+  e.target.disabled = true; showErr("");
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") throw new Error("Ilmoituksia ei sallittu. Salli ne puhelimen asetuksista.");
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
+    await showSub(sub.toJSON());
+  } catch (x){ showErr("Ilmoitusten käyttöönotto epäonnistui: " + x.message); }
+  e.target.disabled = false;
+});
+$("#pushCopy").addEventListener("click", async e => {
+  const t = $("#pushSub"); t.select();
+  try { await navigator.clipboard.writeText(t.value); e.target.textContent = "Kopioitu ✓"; } catch { e.target.textContent = "Valitse teksti ja kopioi"; }
+  setTimeout(() => e.target.textContent = "Kopioi tilaus", 2500);
+});
+if (pushHint() && "serviceWorker" in navigator) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(s => s && showSub(s.toJSON())).catch(() => {});
 
 renderSettings(); renderHist();
 if (!cfg.key) $("#setd").open = true;
