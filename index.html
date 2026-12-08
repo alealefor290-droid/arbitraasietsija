@@ -173,6 +173,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   <button class="bell" id="bell" aria-label="Ilmoitukset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot" id="bellN" hidden></span></button>
   <a class="corner" href="#seuranta" aria-label="Seuranta"><span class="lv"><i></i></span>Seuranta<span class="dot" id="dotWatch" hidden></span></a>
   </div>
+  <svg class="hart" viewBox="0 0 260 150" aria-hidden="true"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#7136C9" stop-opacity="0"/><stop offset=".55" stop-color="#963CFF" stop-opacity=".8"/><stop offset="1" stop-color="#B77AFF" stop-opacity=".25"/></linearGradient></defs><path d="M0 120 C 60 100, 110 140, 160 80 S 240 20, 270 10" fill="none" stroke="url(#hg)" stroke-width="2" opacity="0.25"/><path d="M0 117 C 60 94, 110 138, 160 75 S 240 24, 270 12" fill="none" stroke="url(#hg)" stroke-width="1.4" opacity="0.3"/><path d="M0 114 C 60 88, 110 136, 160 70 S 240 28, 270 14" fill="none" stroke="url(#hg)" stroke-width="1.4" opacity="0.35"/><path d="M0 111 C 60 82, 110 134, 160 65 S 240 32, 270 16" fill="none" stroke="url(#hg)" stroke-width="2" opacity="0.4"/><path d="M0 108 C 60 76, 110 132, 160 60 S 240 36, 270 18" fill="none" stroke="url(#hg)" stroke-width="1.4" opacity="0.45"/><path d="M0 105 C 60 70, 110 130, 160 55 S 240 40, 270 20" fill="none" stroke="url(#hg)" stroke-width="1.4" opacity="0.25"/><path d="M0 102 C 60 64, 110 128, 160 50 S 240 44, 270 22" fill="none" stroke="url(#hg)" stroke-width="2" opacity="0.3"/><path d="M0 99 C 60 58, 110 126, 160 45 S 240 48, 270 24" fill="none" stroke="url(#hg)" stroke-width="1.4" opacity="0.35"/><path d="M0 96 C 60 52, 110 124, 160 40 S 240 52, 270 26" fill="none" stroke="url(#hg)" stroke-width="1.4" opacity="0.4"/><path d="M0 93 C 60 46, 110 122, 160 35 S 240 56, 270 28" fill="none" stroke="url(#hg)" stroke-width="2" opacity="0.45"/><path d="M0 90 C 60 40, 110 120, 160 30 S 240 60, 270 30" fill="none" stroke="url(#hg)" stroke-width="1.4" opacity="0.25"/><path d="M0 87 C 60 34, 110 118, 160 25 S 240 64, 270 32" fill="none" stroke="url(#hg)" stroke-width="1.4" opacity="0.3"/><path d="M0 84 C 60 28, 110 116, 160 20 S 240 68, 270 34" fill="none" stroke="url(#hg)" stroke-width="2" opacity="0.35"/><path d="M0 81 C 60 22, 110 114, 160 15 S 240 72, 270 36" fill="none" stroke="url(#hg)" stroke-width="1.4" opacity="0.4"/></svg>
   <h1 id="ttl">Vedot</h1>
   <span class="sub" id="sub"></span>
   <div class="ticker" id="ticker" aria-label="Kerrointaulu" hidden><div class="tr" id="tickTr"></div></div>
@@ -202,8 +203,6 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 <section id="v-koti" data-title="Päivän analyysit">
   <div class="err" id="homeErr" role="alert"></div>
   <div class="lvs" id="hLive" hidden></div>
-  <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srchQ" type="search" placeholder="Hae joukkuetta, pelaajaa tai sarjaa" autocomplete="off" aria-label="Haku"><div class="srr" id="srchR" hidden></div></div>
-  <div class="ovw" id="hOvw"></div>
   <div class="chips row dayf" role="radiogroup" aria-label="Päivä"></div>
   <div class="hero">
     <div class="hero-h"><h3 style="margin:0">Päivän varmimmat</h3><span class="badge">5 + 3 + 3</span></div>
@@ -211,9 +210,10 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
     <div class="chips row" id="sureF" role="radiogroup" aria-label="Laji" style="margin-bottom:8px"></div>
     <div class="hl" id="hSure"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
   </div>
+  <div class="stt" id="hStats"></div>
+  <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srchQ" type="search" placeholder="Hae joukkuetta, pelaajaa tai sarjaa" autocomplete="off" aria-label="Haku"><div class="srr" id="srchR" hidden></div></div>
   <h3 id="hNewsH">Uutisvinkit <span class="hint" style="font-weight:400" id="hNewsSt"></span></h3>
   <div class="hl" id="hNews"></div>
-  <div class="stt" id="hStats" hidden></div>
   <h3 style="font-size:16px!important">Parhaat kohteet tänään <span class="chev">›</span></h3>
   <div id="hBest"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
   <div class="qtiles" id="hQuick" hidden></div>
@@ -912,6 +912,18 @@ nav .dot{background:var(--acc)!important;color:#fff!important}
 @keyframes th{0%,80%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .mrow{background:var(--elev)!important}
 #v-avustaja .note{text-align:center;font-size:12px}
+/* etusivun yläosa kuvan mukaan */
+header{position:relative}
+.hart{position:absolute;right:-14px;top:44px;width:56%;max-width:260px;height:auto;pointer-events:none;z-index:-1;filter:drop-shadow(0 0 10px rgba(150,60,255,.45));opacity:0;transition:opacity .3s}
+body[data-v=koti] .hart{opacity:1}
+body[data-v=koti] header h1{font-size:32px!important}
+body[data-v=koti] .sub{font-size:15px!important;color:#D9D4EA!important}
+#hStats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 18px}
+#hStats>div{position:relative;padding:18px 16px 16px!important;border-radius:20px!important;background:linear-gradient(160deg,rgba(60,44,120,.45),rgba(26,22,52,.55))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(160,130,255,.22),0 10px 30px rgba(0,0,0,.3)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+#hStats svg{width:34px!important;height:34px!important;color:#B77AFF!important;stroke-width:1.8}
+#hStats b{display:block;font:700 34px/1.05 var(--f)!important;margin-top:14px!important;color:#fff!important;letter-spacing:-.02em}
+#hStats span{display:block;font:500 16px/1.3 var(--f)!important;color:#E8E4F5!important;margin-top:2px}
+#hOvw{display:none!important}
 /* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
 html,body{height:100%;overflow:hidden}
 .app>*{flex-shrink:0}
@@ -1468,7 +1480,7 @@ function show(v){
 function setSub(){
   const s = {
     vedot: lastArb ? `Viimeksi ${hhmm(lastArb)}${credits !== null ? ` · ${credits} krediittiä jäljellä` : ""}` : "Arbitraasit vedonvälittäjien välillä",
-    koti: valUpdated ? `${lastEvents.length} ottelua kaikista lajeista · ${fromCache ? "päivitetään… (näytetään " + hhmm(valUpdated) + " tiedot)" : "päivitetty " + hhmm(valUpdated)}` : "Kaikki olennainen yhdellä silmäyksellä",
+    koti: valUpdated ? `AI on analysoinut ${lastEvents.length} kohdetta${fromCache ? " · päivitetään…" : ""}` : "AI analysoi kohteita…",
     arvo: valUpdated ? `Viimeksi ${hhmm(valUpdated)} · ${lastEvents.length} ottelua` : "Kertoimet, jotka ovat oikeaa hintaa paremmat",
     meemit: memeData ? `${memeData.count} tokenia tarkistettu · ${hhmm(memeData.updated)}` : "Uudet Solana-meemikolikot",
     historia: "Mitä on löytynyt",
@@ -2965,8 +2977,8 @@ function renderStatsBest(){
   const best0 = allBets[0], ov = $("#hOvw");
   if (ov) ov.innerHTML = `<div class="t"><i></i>Päivän analyysi · päivitetty ${hhmm(valUpdated)}</div>
     <h2>${nVal ? `${nVal} arvokohdetta ${lastEvents.length} ottelusta.${best0 ? ` Kärjessä ${esc(best0.pick)}${best0.odds ? " " + best0.odds.toFixed(2) : ""} (${esc(best0.tag)}).` : ""}` : `Analysoitu ${lastEvents.length} ottelua – ei vahvoja arvokohteita juuri nyt.`}</h2>
-    <div class="g"><div><b>${nVal}</b><span>Arvokohdetta</span></div><div><b>${lastEvents.length}</b><span>Ottelua</span></div><div><b style="color:var(--pos)">${best0 ? esc(best0.tag) : "–"}</b><span>Paras arvo</span></div></div>`;
-  $("#hStats").innerHTML = `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><b>${nVal}</b><span>Arvokohdetta</span></div>
+    <div class="g"><div><b>${nVal}</b><span>Value-kohdetta</span></div><div><b>${lastEvents.length}</b><span>Ottelua</span></div><div><b style="color:var(--pos)">${best0 ? esc(best0.tag) : "–"}</b><span>Paras arvo</span></div></div>`;
+  $("#hStats").innerHTML = `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><b>${nVal}</b><span>Value-kohdetta</span></div>
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><b>${lastEvents.length}</b><span>Analysoitua ottelua</span></div>`;
   // paras arvo per ottelu (päämarkkina)
   const now = Date.now(), byEv = new Map();
