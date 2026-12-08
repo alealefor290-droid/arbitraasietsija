@@ -30,6 +30,9 @@
     },
     "api/odds.js": {
       "maxDuration": 30
+    },
+    "api/smarkets.js": {
+      "maxDuration": 30
     }
   }
 }

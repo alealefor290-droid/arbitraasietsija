@@ -111,6 +111,8 @@ module.exports = async (req, res) => {
     }
     const need = draw ? 3 : 2;
     if (outcomes.length !== need || cs.length !== need) continue;
+    // ohut markkina (iso hintaero) ei kelpaa vertailukohdaksi
+    if (outcomes.reduce((t, o) => t + 1 / o.price, 0) > 1.08) continue;
     const regular = /regular time|60 min/i.test(m.name);
     const key = e._type === 'football_match' ? 'h2h' : regular ? 'h2h_3_way' : 'h2h';
     if (key === 'h2h_3_way' && !draw) continue;
