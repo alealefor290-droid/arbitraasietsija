@@ -17,7 +17,13 @@ module.exports = async (req, res) => {
     const ev = (lv.events || []).map(r => r.event).filter(e => e.state === 'NOT_STARTED')[+q.i || 0];
     out.kEvent = ev && { id: ev.id, name: ev.name, start: ev.start };
     if (ev) {
-      const d = await getJson(`${KB}/ub/betoffer/event/${ev.id}.json?${KQ}&includeParticipants=true`);
+      const tries = [`${KB}/ub/betoffer/event/${ev.id}.json?${KQ}&includeParticipants=true`, `${KB}/ub/betoffer/event/${ev.id}.json?lang=en_GB&market=FI`,
+        `${KB}/ub/betoffer/event/${ev.id}.json?${KQ}&includeParticipants=true&onlyMain=false&type=2`, `${KB}/paf/betoffer/event/${ev.id}.json?${KQ}`,
+        `https://eu1.offering-api.kambicdn.com/offering/v2018/ub/betoffer/event/${ev.id}.json?${KQ}`, `${KB}/ub/event/${ev.id}.json?${KQ}`,
+        `${KB}/ub/betoffer/event/${ev.id}.json?${KQ}&includeParticipants=true&range_size=200&ncid=1`];
+      out.tries = []; let d = null;
+      for (const u of tries) { try { const x = await getJson(u); out.tries.push(u.split('v2018/')[1] + ' OK ' + Object.keys(x).join(',')); if (!d && x.betOffers) d = x; } catch (e) { out.tries.push(u.split('kambicdn.com/')[1] + ' ' + e.message); } }
+      if (!d) throw new Error('ei betOffers');
       const crit = {};
       for (const bo of d.betOffers || []) {
         const k = `${(bo.criterion || {}).englishLabel} | ${(bo.betOfferType || {}).englishName}`;
