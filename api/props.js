@@ -274,6 +274,14 @@ module.exports = async (req, res) => {
     for (const e of (d.data && d.data.events) || []) { const g = games.find(x => String(x.vid) === String(e.id)); if (g) g.books.veikkaus = { title: 'Veikkaus', family: 'veikkaus', list: veikkausMarkets(e, sport) }; }
   });
   await smarkets(games, sport, until, errors);
+  if (q.labels) {   // rakenteen tarkistus: pelaajamarkkinoiden nimet
+    const g = games.find(x => x.kid && x.vid) || games[0]; const out = { game: g && `${g.home} – ${g.away}` };
+    try { const d = await getJson(`${KB}/ub/betoffer/event/${g.kid}.json?${KQ}&includeParticipants=true`);
+      out.kambi = [...new Set((d.betOffers || []).filter(b => (b.betOfferType || {}).englishName === 'Player Occurrence Line' || /player|assist|point/i.test((b.criterion || {}).englishLabel || '')).map(b => `${b.criterion.englishLabel} | ${b.betOfferType.englishName} | ${(b.outcomes || [])[0] && [b.outcomes[0].type, b.outcomes[0].line, b.outcomes[0].participant].join('/')}`))]; } catch (e) { out.kErr = e.message; }
+    try { const d = await getJson(`${VB}/event-list?eventIds=${g.vid}&eventSortsIncluded=MTCH&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=1&includeChildMarkets=true&${VQ}`, 25000);
+      out.veikkaus = ((d.data.events[0] || {}).markets || []).filter(m => /PLAYER|GOALSCORER|ASSIST|POINT/.test(m.groupCode)).map(m => `${m.groupCode} | ${m.name} | ${(m.outcomes || []).slice(0, 2).map(o => o.name + ' ' + ((o.prices || [])[0] || {}).decimal).join(' ; ')}`); } catch (e) { out.vErr = e.message; }
+    return res.status(200).json(out);
+  }
   // 5) analyysi
   const picks = [];
   for (const g of games) {
