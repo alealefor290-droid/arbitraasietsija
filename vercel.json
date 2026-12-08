@@ -39,6 +39,9 @@
     },
     "api/article.js": {
       "maxDuration": 20
+    },
+    "api/props.js": {
+      "maxDuration": 60
     }
   }
 }

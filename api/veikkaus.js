@@ -176,3 +176,5 @@ module.exports = async (req, res) => {
   res.status(200).json({ updated: now, leagues: Object.fromEntries(tags.map(x => [x, ids[x].name])), missing: want.filter(x => !ids[x]), count: events.length, errors, events });
 };
 module.exports.convert = convert;
+module.exports.leagueIds = leagueIds;
+module.exports.LEAGUES = LEAGUES;
