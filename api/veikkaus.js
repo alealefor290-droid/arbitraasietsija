@@ -1,52 +1,127 @@
 // Vercel-palvelinfunktio: GET /api/veikkaus
 // Veikkauksen pitkävetokertoimet sen julkisesta sisältörajapinnasta (sama, jolla veikkaus.fi
 // näyttää kertoimet kirjautumattomalle kävijälle). Ei kirjautumista eikä avaimia.
-// ?probe=1 palauttaa tiiviin näytteen rakenteesta.
+// Palauttaa tapahtumat The Odds API -muodossa (bookmaker key "veikkaus").
+//
+//   leagues=liiga,nhl,epl,...   sarjat (oletus kaikki alla olevat)
+//   hours=240                   kuinka pitkälle eteenpäin
+//   probe=1                     vianmääritys: löydetyt sarjatunnukset
 
 const BASE = 'https://vedot-icasino.veikkaus.fi/api/openbet/content';
 const Q = 'channel=I&lang=fi-FI';
 
-async function getJson(url, ms = 15000) {
+// Sarjan tunnistus Veikkauksen sarjapuusta: laji (taso 2) + sarjan nimi (taso 4)
+const LEAGUES = {
+  liiga: { sport: /jääkiekko/i, name: /^liiga$/i, label: 'Liiga' },
+  nhl: { sport: /jääkiekko/i, name: /^nhl$/i, label: 'NHL' },
+  shl: { sport: /jääkiekko/i, name: /(^|, )shl$/i, label: 'SHL' },
+  epl: { sport: /jalkapallo/i, name: /valioliiga$|premier league$/i, label: 'Premier League' },
+  laliga: { sport: /jalkapallo/i, name: /(laliga|la liga)$/i, label: 'La Liga' },
+  bundesliga: { sport: /jalkapallo/i, name: /(bundesliiga|bundesliga)$/i, label: 'Bundesliga' },
+  seriea: { sport: /jalkapallo/i, name: /serie a$/i, label: 'Serie A' },
+  ligue1: { sport: /jalkapallo/i, name: /ligue 1$/i, label: 'Ligue 1' },
+  ucl: { sport: /jalkapallo/i, name: /^(uefa )?(mestarien liiga|champions league)$/i, label: 'Champions League' },
+  uel: { sport: /jalkapallo/i, name: /^(uefa )?(eurooppa-liiga|europa league)$/i, label: 'Europa League' },
+  veikkausliiga: { sport: /jalkapallo/i, name: /^veikkausliiga$/i, label: 'Veikkausliiga' },
+  nba: { sport: /koripallo/i, name: /^nba$/i, label: 'NBA' },
+};
+
+async function getJson(url, ms = 20000) {
   const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (arbitraasietsija)' }, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
 }
-function walk(node, path, out) {
-  if (!node || typeof node !== 'object') return;
-  const kids = node.children || node.drilldownTags || node.nodes || [];
-  out.push({ id: node.id, name: node.name, level: node.level, code: node.code, path: path.join(' / '), kids: kids.length });
-  for (const k of kids) walk(k, path.concat(node.name || ''), out);
+
+// Sarjapuu on iso (~1,3 Mt): pidetään lämpimän funktion muistissa 6 h
+let treeCache = null;
+async function leagueIds() {
+  if (treeCache && Date.now() - treeCache.t < 6 * 3600e3) return treeCache.ids;
+  const tree = await getJson(`${BASE}/drilldown-tree?parent=2&${Q}`, 25000);
+  const ids = {};
+  const walk = (nodes, sport) => {
+    for (const n of nodes || []) {
+      const nm = String(n.name || '').trim();
+      const sp = n.levelNumber === 2 ? nm : sport;
+      if (n.levelNumber >= 3 && sp && !/naiset|women|u\d{2}|nuoriso|youth/i.test(nm)) {
+        for (const [id, L] of Object.entries(LEAGUES)) if (!ids[id] && L.sport.test(sp) && L.name.test(nm)) ids[id] = { tag: n.id, name: nm };
+      }
+      walk(n.drilldownNodes, sp);
+    }
+  };
+  walk((tree.data && tree.data.drilldownNodes) || [], null);
+  treeCache = { t: Date.now(), ids };
+  return ids;
+}
+
+const dec = o => { const p = (o.prices || [])[0]; return p && +p.decimal > 1 ? +p.decimal : null; };
+const ok = x => x && x.active !== false && x.displayed !== false && (!x.status || x.status === 'ACTIVE');
+
+function convert(e, label, now) {
+  const home = (e.teams || []).find(t => t.side === 'HOME'), away = (e.teams || []).find(t => t.side === 'AWAY');
+  if (!home || !away || e.started || e.liveNow) return null;
+  const sport = String((e.category && e.category.name) || '').toLowerCase();
+  const hockey = /jääkiekko/.test(sport), soccer = /jalkapallo/.test(sport);
+  const markets = [];
+  for (const m of e.markets || []) {
+    if (!ok(m)) continue;
+    const outs = (m.outcomes || []).filter(ok);
+    const by = st => outs.find(o => o.subType === st);
+    const gc = m.groupCode;
+    if (gc === 'MATCH_RESULT' || gc === 'MATCH_RESULT_NO_OVERTIME' || gc === 'MONEY_LINE') {
+      const h = by('H'), d = by('D'), a = by('A');
+      if (!h || !a || !dec(h) || !dec(a)) continue;
+      const three = !!(d && dec(d));
+      // Jääkiekon 1X2 on varsinainen peliaika (h2h_3_way); MONEY_LINE sisältää jatkoajan (h2h)
+      const key = three ? (soccer ? 'h2h' : 'h2h_3_way') : (soccer ? null : 'h2h');
+      if (!key || markets.some(x => x.key === key)) continue;
+      const oc = [{ name: home.name, price: dec(h) }, { name: away.name, price: dec(a) }];
+      if (three) oc.splice(1, 0, { name: 'Draw', price: dec(d) });
+      markets.push({ key, outcomes: oc });
+    } else if (soccer && gc === 'TOTAL_GOALS_OVER/UNDER' && m.handicapValue != null && outs.length === 2) {
+      const ov = outs.find(o => /^(yli|over|\+)/i.test(o.name || '')), un = outs.find(o => /^(alle|under|-)/i.test(o.name || ''));
+      if (!ov || !un || !dec(ov) || !dec(un)) continue;
+      const line = Math.abs(+m.handicapValue);
+      if (markets.some(x => x.key === 'totals' && x.outcomes[0].point === line)) continue;
+      markets.push({ key: 'totals', outcomes: [{ name: 'Over', price: dec(ov), point: line }, { name: 'Under', price: dec(un), point: line }] });
+    }
+  }
+  if (!markets.length) return null;
+  return { id: `veikkaus-${e.id}`, source: 'veikkaus', sport_key: 'veikkaus', sport_title: label, commence_time: e.startTime,
+    home_team: home.name, away_team: away.name,
+    bookmakers: [{ key: 'veikkaus', title: 'Veikkaus', last_update: new Date(now).toISOString(), markets }] };
 }
 
 module.exports = async (req, res) => {
   const q = req.query || {};
-  if (q.probe) {
-    const out = {};
-    try {
-      const tree = await getJson(`${BASE}/drilldown-tree?parent=2&${Q}`);
-      out.treeTopKeys = Object.keys(tree);
-      const root = tree.data || tree;
-      const rootArr = Array.isArray(root) ? root : (root.drilldownTags || root.children || root.tree || [root]);
-      out.rootSample = JSON.stringify(rootArr[0] || root).slice(0, 400);
-      const flat = []; (Array.isArray(rootArr) ? rootArr : [rootArr]).forEach(n => walk(n, [], flat));
-      out.nodeCount = flat.length;
-      const rx = /^(liiga|nhl|shl|valioliiga|premier league|laliga|la liga|bundesliiga|bundesliga|serie a|ligue 1|mestarien liiga|eurooppa-liiga|nba|veikkausliiga|englanti, valioliiga|espanja, laliga|saksa, bundesliiga|italia, serie a|ranska, ligue 1)$/i;
-      out.matches = flat.filter(n => rx.test(String(n.name || '').trim())).slice(0, 40);
-      out.sports = flat.filter(n => n.level === 2).map(n => `${n.id}:${n.name}`).join(' | ');
-    } catch (e) { out.treeError = e.message; }
-    try {
-      const ev = await getJson(`${BASE}/event-list?drilldownTagIds=${q.tag || 550}&eventSortsIncluded=MTCH&maxEventsPerDrilldownTagId=50&excludeExpiredMarkets=true&excludeEventsWithNoMarkets=true&excludeResultedEvents=true&${Q}`);
-      const evs = (ev.data && ev.data.events) || [];
-      out.events = evs.length;
-      const ids = evs.slice(0, 3).map(e => e.id).join(',');
-      for (const combi of String(q.combi || '55').split(',')) {
-        const mk = await getJson(`${BASE}/event-list?eventIds=${ids}&eventSortsIncluded=MTCH&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=${combi}&includeChildMarkets=true&${Q}`);
-        const e0 = ((mk.data && mk.data.events) || [])[0] || {};
-        out['combi' + combi] = { name: e0.name, sport: e0.category && e0.category.name, teams: (e0.teams || []).map(t => `${t.side}:${t.name}`),
-          markets: (e0.markets || []).map(m => `${m.groupCode}|${m.name}|${m.handicapValue}|${(m.outcomes || []).map(o => `${o.subType}:${o.name}=${o.prices && o.prices[0] && o.prices[0].decimal}`).join(',')}`) };
-      }
-    } catch (e) { out.eventError = e.message; }
-    return res.status(200).json(out);
-  }
-  res.status(200).json({ events: [], count: 0, errors: ['ei vielä käytössä'] });
+  const want = String(q.leagues || Object.keys(LEAGUES).join(',')).split(',').filter(x => LEAGUES[x]);
+  const hours = Math.min(336, Math.max(1, +q.hours || 240));
+  const now = Date.now(), errors = [];
+  let ids;
+  try { ids = await leagueIds(); } catch (e) { return res.status(200).json({ events: [], count: 0, errors: ['sarjapuu: ' + e.message] }); }
+  if (q.probe) return res.status(200).json({ ids });
+  const tags = want.filter(x => ids[x]);
+  const tagToLabel = {}; tags.forEach(x => { tagToLabel[ids[x].tag] = LEAGUES[x].label; });
+  const from = new Date(now).toISOString(), to = new Date(now + hours * 3600e3).toISOString();
+  let list = [];
+  try {
+    const d = await getJson(`${BASE}/event-list?drilldownTagIds=${tags.map(x => ids[x].tag).join(',')}&eventSortsIncluded=MTCH&maxEventsPerDrilldownTagId=60&orderEventsBy=startTime&excludeExpiredMarkets=true&excludeEventsWithNoMarkets=true&excludeResultedEvents=true&excludeSettledEvents=true&startTimeFrom=${from}&startTimeTo=${to}&${Q}`);
+    list = ((d.data && d.data.events) || []).filter(e => !e.started);
+  } catch (e) { errors.push('ottelut: ' + e.message); }
+  const label = {}; list.forEach(e => { label[e.id] = tagToLabel[e.competitionDrilldownTagId] || (e.type && e.type.name) || ''; });
+  const chunks = []; for (let i = 0; i < list.length; i += 25) chunks.push(list.slice(i, i + 25).map(e => e.id));
+  const events = [];
+  let ci = 0;
+  const worker = async () => {
+    while (ci < chunks.length) {
+      const c = chunks[ci++];
+      try {
+        const d = await getJson(`${BASE}/event-list?eventIds=${c.join(',')}&eventSortsIncluded=MTCH&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=55&orderMarketsBy=displayOrder&includeChildMarkets=true&${Q}`);
+        for (const e of (d.data && d.data.events) || []) { const x = convert(e, label[e.id] || '', now); if (x) events.push(x); }
+      } catch (e) { errors.push('kertoimet: ' + e.message); }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
+  res.status(200).json({ updated: now, leagues: Object.fromEntries(tags.map(x => [x, ids[x].name])), missing: want.filter(x => !ids[x]), count: events.length, errors, events });
 };
+module.exports.convert = convert;
