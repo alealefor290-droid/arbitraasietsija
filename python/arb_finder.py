@@ -430,42 +430,30 @@ def send_github_issue(a):
 
 def send_push(a):
     """
-    Ilmoitus puhelimeen asennettuun Arbitraasietsijä-sovellukseen. Käytössä kun
-    PUSH_SUBSCRIPTION (sovelluksen antama JSON, yksi tai lista) ja VAPID_PRIVATE_KEY on asetettu.
+    Ilmoitus puhelimeen asennettuun sovellukseen: kaikille Supabasen käyttäjille omien asetustensa mukaan
+    (SUPABASE_URL + SUPABASE_SERVICE_KEY) sekä vanhaan PUSH_SUBSCRIPTION-salaisuuteen. Vaatii VAPID_PRIVATE_KEY:n.
     """
-    subs_raw, priv = os.environ.get("PUSH_SUBSCRIPTION"), os.environ.get("VAPID_PRIVATE_KEY")
-    if not (subs_raw and priv):
+    if not os.environ.get("VAPID_PRIVATE_KEY"):
         return False
     try:
-        import webpush
+        import members
     except ImportError as e:
         print(f"  Push ei käytössä: {e} (asenna cryptography)")
         return False
-    subs, err = webpush.parse_subscriptions(subs_raw)
-    if err:
-        print("  " + err)
-        return False
-    legs = ", ".join(f"{n} {v[1]:.2f} @ {v[3]}" for n, v in a["outcomes"].items())
-    payload = a.get("payload") or {
-        "title": f"{'⚠️ ' if a['suspicious'] else ''}+{a['worst_pct']:.2f} % · {a['event']}",
-        "body": f"{a['market']} · {legs}",
-        "tag": a["key"][:120],
-        "url": "/",
-    }
-    ok = False
-    for s in subs:
-        try:
-            webpush.send(s, payload, priv, os.environ.get("VAPID_SUBJECT", "https://arbitraasietsija.vercel.app"))
-            ok = True
-        except urllib.error.HTTPError as e:
-            hint = " – tilaus on vanhentunut, ota ilmoitukset uudelleen käyttöön sovelluksessa" if e.code in (404, 410) else ""
-            print(f"  Push-virhe {e.code}{hint}")
-        except Exception as e:
-            print(f"  Push-virhe: {e}")
-    return ok
-
-
-# ================================================================ pääsilmukka
+    payload = a.get("payload")
+    if not payload:
+        legs = ", ".join(f"{n} {v[1]:.2f} @ {v[3]}" for n, v in a["outcomes"].items())
+        payload = {"title": f"{'⚠️ ' if a['suspicious'] else ''}+{a['worst_pct']:.2f} % · {a['event']}",
+                   "body": f"{a['market']} · {legs}", "tag": a["key"][:120], "url": "/"}
+    title = payload.get("title", "")
+    kind = a.get("kind") or ("value" if title.startswith("💎") else "move" if title.startswith("📈") else "boost" if title.startswith("🚀")
+                             else "props" if title[:1] in ("🎯", "⚖") else "test" if a.get("test") else "arb")
+    ev = a.get("ev")
+    if ev is None:
+        import re as _re
+        m = _re.search(r"\+(\d+(?:\.\d+)?) %", title)
+        ev = float(m.group(1)) / 100 if m and kind in ("value", "props", "move") else None
+    return members.send(payload, kind, a.get("lg") or a.get("sport") or "", ev) > 0
 
 def run_once(cfg, db, demo_file=None):
     now = time.time()
@@ -532,7 +520,7 @@ def run_once(cfg, db, demo_file=None):
         print(f"    📈 {mv['event']} | {mv['outcome']} {mv['p0'] * 100:.0f} % → {mv['p'] * 100:.0f} % | {mv['title']} yhä {mv['raw']:.2f} (+{mv['ev'] * 100:.1f} % EV)")
         send_push({"outcomes": {}, "payload": {
             "title": f"📈 {mv['outcome']} {mv['p0'] * 100:.0f} → {mv['p'] * 100:.0f} % · {mv['title']} yhä {mv['raw']:.2f}",
-            "body": f"{mv['event']} · +{mv['ev'] * 100:.1f} % EV · viite {mv['ref']}", "tag": mv["key"][:120], "url": "/#arvo"}})
+            "body": f"{mv['event']} · +{mv['ev'] * 100:.1f} % EV · viite {mv['ref']}", "tag": mv["key"][:120], "url": "/#arvo"}, "lg": mv.get("sport", "")})
     valmod.mark_moves_sent(db, moves[: cfg.get("move_notify_max", 4)], now)
 
     # Veikkauksen buustit: ilmoitus uusista (voittajavedoille odotettu tuotto oikeaa hintaa vasten)
@@ -565,7 +553,7 @@ def run_once(cfg, db, demo_file=None):
             print(f"    🚀 {bo['event']} | {bo['outcome']} {bo['base']:.2f} → {bo['boosted']:.2f} ({tail})")
             send_push({"outcomes": {}, "payload": {
                 "title": f"🚀 Buusti {bo['base']:.2f} → {bo['boosted']:.2f} · {tail}",
-                "body": f"{bo['outcome']} · {bo['event']} ({bo['league']})", "tag": "boost-" + bo["id"], "url": "/#arvo"}})
+                "body": f"{bo['outcome']} · {bo['event']} ({bo['league']})", "tag": "boost-" + bo["id"], "url": "/#arvo"}, "lg": bo.get("league", "")})
             db.execute("INSERT OR REPLACE INTO boosts_sent VALUES (?,?)", (bo["id"], now))
         db.execute("DELETE FROM boosts_sent WHERE t < ?", (now - 7 * 86400,))
         db.commit()
@@ -591,7 +579,7 @@ def run_once(cfg, db, demo_file=None):
                 title = f"🎯 +{p['ev'] * 100:.1f} % EV · {p['outcome']} {p['odds']:.2f}"
                 body = f"{p['market']} · {p['event']} @ {p['title']} (oikea {p['fair']:.2f}, {' + '.join(p.get('refs') or [])})"
             print(f"    {title} | {body}")
-            send_push({"outcomes": {}, "payload": {"title": title, "body": body, "tag": "prop-" + str(abs(hash(k)) % 10**9), "url": "/#arvo"}})
+            send_push({"outcomes": {}, "kind": "props", "lg": p.get("league", ""), "ev": p.get("ev"), "payload": {"title": title, "body": body, "tag": "prop-" + str(abs(hash(k)) % 10**9), "url": "/#arvo"}})
             db.execute("INSERT OR REPLACE INTO props_sent VALUES (?,?)", (k, now))
         db.execute("DELETE FROM props_sent WHERE t < ?", (now - 4 * 86400,))
         db.commit()
@@ -609,7 +597,7 @@ def run_once(cfg, db, demo_file=None):
         send_push({"outcomes": {}, "payload": {
             "title": f"💎 +{v['ev'] * 100:.1f} % · {v['outcome']} @ {v['title']} {v['raw']:.2f}",
             "body": f"{v['event']} · {v['market']} · oikea {v['fair']:.2f} · {v['ref']}",
-            "tag": v["key"][:120], "url": "/#arvo"}})
+            "tag": v["key"][:120], "url": "/#arvo"}, "kind": "value", "ev": v["ev"], "lg": v.get("sport", "")})
     new_keys = {a["key"] for a in new}
     stamp = datetime.now().strftime("%H:%M:%S")
     print(f"\n[{stamp}] {len(events)} ottelua, {len(arbs)} arbitraasia "
@@ -635,7 +623,7 @@ def main():
     args = p.parse_args()
 
     if args.push_test:
-        test = {"outcomes": {}, "payload": {"title": "✅ Arbitraasietsijä",
+        test = {"outcomes": {}, "kind": "test", "payload": {"title": "✅ Arbitraasietsijä",
                                             "body": "Ilmoitukset toimivat.", "tag": "testi", "url": "/"}}
         return print("Testi-ilmoitus lähetetty." if send_push(test) else "Lähetys epäonnistui.")
 

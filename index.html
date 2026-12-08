@@ -156,6 +156,16 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   el.addEventListener("click", done); setTimeout(done, rm ? 500 : 1500);
 })();
 </script>
+<div id="gate" hidden><div class="ig"></div><div class="glow g1"></div><div class="glow g2"></div>
+  <form id="gForm" class="gbox" autocomplete="off">
+    <div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#0A1005" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></div>
+    <div class="wd">ARBIT</div>
+    <p class="gt">Sovellus on kutsupohjainen. Syötä kaverilta saamasi kutsukoodi.</p>
+    <label class="f">Nimesi<input id="gName" maxlength="40" placeholder="esim. Aleksi" required></label>
+    <label class="f">Kutsukoodi<input id="gCode" maxlength="20" placeholder="ABCD1234" required style="text-transform:uppercase;letter-spacing:.08em"></label>
+    <button class="btn pri" id="gGo">Liity</button>
+    <p class="gerr" id="gErr" role="alert"></p>
+  </form></div>
 <div class="app">
 <header>
   <span class="co"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></span>Arbit</span>
@@ -429,6 +439,23 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
     <p style="margin:0">GitHub hakee taustalla arbitraasit 2 tunnin ja meemikolikot 30 minuutin välein ja lähettää ilmoituksen tähän sovellukseen, vaikka se olisi kiinni.</p>
     <p class="hint" id="pushHint"></p>
     <button class="btn pri" id="pushOn">Ota ilmoitukset käyttöön</button>
+    <div id="memBox" hidden>
+      <p class="hint" id="memWho" style="margin:12px 0 6px"></p>
+      <div class="lab">Mistä haluat taustailmoitukset</div>
+      <div class="chips" id="prefTypes"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <label class="f">Arvovedot vähintään<select id="prefEv"><option value="2">+2 %</option><option value="3">+3 %</option><option value="4">+4 %</option><option value="5">+5 %</option><option value="7">+7 %</option><option value="10">+10 %</option></select></label>
+        <label class="chip" style="align-self:end"><input type="checkbox" id="prefOwn"> Vain omat sarjat</label>
+      </div>
+      <p class="hint" id="prefOk" style="margin:6px 0 0"></p>
+      <div id="adminBox" hidden style="margin-top:14px">
+        <div class="lab">Kutsu kaveri</div>
+        <button class="btn sm" id="invNew">Luo kutsukoodi</button>
+        <div id="invOut"></div>
+        <details class="flt" id="memList" style="margin-top:10px"><summary>Käyttäjät</summary><div class="lst" id="memRows" style="padding:0 12px 12px"></div></details>
+      </div>
+      <button class="btn sm" id="memOut" style="margin-top:12px">Kirjaudu ulos tältä laitteelta</button>
+    </div>
     <div id="pushOut" hidden>
       <ol class="steps">
         <li>Kopioi tilaus.</li>
@@ -556,6 +583,14 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 .qt b{font:800 21px/1.1 var(--f);color:var(--sun)}.qt span{font-size:11px;color:var(--mut);line-height:1.2;text-align:center}
 .qt.mm b{color:var(--meme)}
 .mmc .r{color:var(--meme)!important}
+#gate{position:fixed;inset:0;z-index:90;background:#05070C;display:grid;place-items:center;overflow:auto;padding:24px}
+#gate .ig,#gate .glow{position:absolute;pointer-events:none}
+#gate .ig{inset:0;background-image:linear-gradient(rgba(184,255,59,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(184,255,59,.05) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(circle at 50% 40%,#000,transparent 70%);mask-image:radial-gradient(circle at 50% 40%,#000,transparent 70%)}
+#gate .glow{width:480px;height:480px;border-radius:50%;filter:blur(70px);opacity:.45}#gate .g1{background:#B8FF3B;top:-260px;right:-220px}#gate .g2{background:#7C3AED;bottom:-280px;left:-240px}
+.gbox{position:relative;width:min(360px,100%);display:grid;gap:12px;justify-items:stretch;text-align:center}
+.gbox .mk{justify-self:center;width:72px;height:72px;border-radius:20px;background:#B8FF3B;display:grid;place-items:center;box-shadow:0 0 50px rgba(184,255,59,.5)}
+.gbox .mk svg{width:62%;height:62%}.gbox .wd{font:400 38px/1 var(--d);letter-spacing:.3em;margin-right:-.3em}
+.gt{color:var(--mut);margin:0 0 6px;font-size:14.5px}.gbox label.f{text-align:left}.gerr{color:#FF8E8E;min-height:20px;margin:0;font-size:14px}
 .lv{display:inline-flex;align-items:center;gap:5px;font:700 11px var(--mono);color:#FF5C5C;letter-spacing:.06em}
 .lv i{width:7px;height:7px;border-radius:50%;background:#FF5C5C;box-shadow:0 0 8px #FF5C5C;animation:pl 1.2s ease-in-out infinite}
 .corner .lv i{background:var(--sun);box-shadow:0 0 8px var(--sun)}
@@ -1915,6 +1950,81 @@ $("#sureTabs").addEventListener("click", e => { const b = e.target.closest("[dat
   if (b.dataset.st === "hist"){ openSureHist(); return; }
   sureTab = b.dataset.st; renderSureTabs(); $("#sureF").hidden = sureTab === "lock"; sureTab === "lock" ? renderLocked() : renderSure(); });
 
+
+/* ================= jäsenet: kutsukoodi, omat ilmoitusasetukset (Supabase) ================= */
+const SB_URL = "", SB_ANON = "";   // Supabase-projektin osoite ja julkinen anon-avain (julkisia, ei salaisuuksia)
+const SB_ON = !!(SB_URL && SB_ANON);
+let member = LS.get("member", null);
+async function sbRpc(fn, args){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}`, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+  const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch {}
+  if (!r.ok) throw new Error((d && (d.message || d.hint)) || "HTTP " + r.status);
+  return d;
+}
+function showGate(msg){
+  const g = $("#gate"); g.hidden = false;
+  const code = new URLSearchParams(location.search).get("koodi"); if (code && !$("#gCode").value) $("#gCode").value = code;
+  $("#gErr").textContent = msg || "";
+}
+$("#gForm").addEventListener("submit", async e => {
+  e.preventDefault(); const b = $("#gGo"); b.disabled = true; $("#gErr").textContent = "";
+  try {
+    const d = await sbRpc("join_with_code", { p_code: $("#gCode").value.trim(), p_name: $("#gName").value.trim() });
+    member = { token: d.token, name: d.name, is_admin: d.is_admin, prefs: {} }; LS.set("member", member);
+    $("#gate").hidden = true; history.replaceState(null, "", location.pathname + location.hash);
+    renderMember(); syncSub();
+  } catch (x){ $("#gErr").textContent = /kelpaa/.test(x.message) ? "Kutsukoodi ei kelpaa tai se on jo käytetty." : "Liittyminen epäonnistui: " + x.message; }
+  b.disabled = false;
+});
+async function initMember(){
+  if (!SB_ON) return;
+  if (!member){ showGate(); return; }
+  try { const d = await sbRpc("me", { p_token: member.token }); member = { ...member, name: d.name, is_admin: d.is_admin, prefs: d.prefs || {} }; LS.set("member", member); renderMember(); syncSub(); }
+  catch (x){ if (/kelpaa/.test(x.message)){ LS.set("member", null); member = null; showGate("Käyttöoikeutesi on poistettu. Pyydä uusi kutsukoodi."); } }
+}
+// tilaus tallentuu automaattisesti – ei kopiointia
+async function syncSub(){
+  if (!SB_ON || !member || !("serviceWorker" in navigator) || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  try { const reg = await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription(); if (s) await sbRpc("save_sub", { p_token: member.token, p_sub: s.toJSON(), p_ua: navigator.userAgent }); $("#pushOut").hidden = true; } catch {}
+}
+const PREF_TYPES = [["arb", "Arbitraasit"], ["value", "Arvovedot"], ["move", "Kertoimien liikkeet"], ["boost", "Buustit"], ["props", "Muut vedot"], ["meme", "Meemikolikot"]];
+const defPrefs = () => ({ types: Object.fromEntries(PREF_TYPES.map(([k]) => [k, true])), minEv: 4, leagues: [] });
+function renderMember(){
+  const box = $("#memBox"); if (!box) return;
+  box.hidden = !SB_ON || !member;
+  if (!member) return;
+  const p = { ...defPrefs(), ...(member.prefs || {}) }; p.types = { ...defPrefs().types, ...(p.types || {}) };
+  $("#memWho").textContent = `Kirjautunut: ${member.name}${member.is_admin ? " (ylläpitäjä)" : ""}`;
+  $("#prefTypes").innerHTML = PREF_TYPES.map(([k, t]) => `<label class="chip"><input type="checkbox" data-pt="${k}" ${p.types[k] ? "checked" : ""}>${t}</label>`).join("");
+  $("#prefEv").value = String(p.minEv ?? 4);
+  $("#prefOwn").checked = (p.leagues || []).length > 0;
+  $("#adminBox").hidden = !member.is_admin;
+}
+let prefTimer = null;
+function savePrefs(){
+  if (!member) return;
+  const p = { types: Object.fromEntries($$("[data-pt]").map(x => [x.dataset.pt, x.checked])), minEv: +$("#prefEv").value, leagues: $("#prefOwn").checked ? cfg.tipLeagues.filter(l => l !== "muut") : [] };
+  member.prefs = p; LS.set("member", member);
+  clearTimeout(prefTimer); prefTimer = setTimeout(() => sbRpc("save_prefs", { p_token: member.token, p_prefs: p }).then(() => { $("#prefOk").textContent = "Tallennettu ✓"; setTimeout(() => $("#prefOk").textContent = "", 2000); }).catch(x => { $("#prefOk").textContent = "Tallennus epäonnistui: " + x.message; }), 600);
+}
+$("#memBox").addEventListener("change", e => { if (e.target.closest("#prefTypes") || e.target.id === "prefEv" || e.target.id === "prefOwn") savePrefs(); });
+$("#invNew").addEventListener("click", async () => {
+  try {
+    const code = await sbRpc("create_invite", { p_token: member.token, p_uses: 1 });
+    const link = `${location.origin}/?koodi=${encodeURIComponent(code)}`;
+    $("#invOut").innerHTML = `<p style="margin:8px 0 4px">Kutsukoodi: <b class="num" style="font:400 22px var(--d);letter-spacing:.06em">${esc(code)}</b></p><p class="hint" style="margin:0 0 8px">Kertakäyttöinen, voimassa 14 päivää. Linkki täyttää koodin valmiiksi.</p><button class="btn sm" id="invShare">Jaa kaverille</button>`;
+    $("#invShare").onclick = async () => { const text = `Liity Arbitiin: ${link}\nKutsukoodi: ${code}\n(iPhonessa: avaa Safarissa → Jaa → Lisää Koti-valikkoon)`;
+      try { if (navigator.share) await navigator.share({ title: "Arbit-kutsu", text }); else { await navigator.clipboard.writeText(text); $("#invShare").textContent = "Kopioitu ✓"; } } catch {} };
+  } catch (x){ $("#invOut").textContent = "Kutsun luonti epäonnistui: " + x.message; }
+});
+$("#memList").addEventListener("toggle", async e => {
+  if (!e.target.open) return;
+  try { const L = await sbRpc("members", { p_token: member.token });
+    $("#memRows").innerHTML = L.map(m => `<div class="row"><div><b>${esc(m.name)}${m.admin ? " · ylläpitäjä" : ""}</b><span>Viimeksi ${esc(new Date(m.last_seen).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))} · ${m.devices} laitetta ilmoituksissa</span></div></div>`).join(""); }
+  catch (x){ $("#memRows").textContent = x.message; }
+}, true);
+$("#memOut").addEventListener("click", () => { LS.set("member", null); member = null; renderMember(); showGate(); });
+
 /* --- kerrointaulu: juokseva rivi parhaista kohteista --- */
 function renderTicker(){
   const T = [];
@@ -1963,7 +2073,7 @@ function renderHome(){
   $("#homeLg").innerHTML = TIP_LEAGUES.map(l => `<label class="chip"><input type="checkbox" data-hlg="${l.id}" ${cfg.tipLeagues.includes(l.id) ? "checked" : ""}>${l.label}</label>`).join("");
   setSub();
 }
-$("#homeLg").addEventListener("change", () => { cfg.tipLeagues = $$("[data-hlg]:checked").map(x => x.dataset.hlg); save(); renderTipLeagues(); renderValues(); renderTips(); loadTipNews(false); });
+$("#homeLg").addEventListener("change", () => { cfg.tipLeagues = $$("[data-hlg]:checked").map(x => x.dataset.hlg); save(); if (member && $("#prefOwn").checked) savePrefs(); renderTipLeagues(); renderValues(); renderTips(); loadTipNews(false); });
 $("#hTop").addEventListener("click", e => {
   const c = e.target.closest(".hlc"); if (!c) return;
   if (c.dataset.b){ show("arvo"); $("#tipSeg [data-t=buustit]").click(); return; }
@@ -2275,7 +2385,7 @@ function pushHint(){
   }
   h.textContent = iOS && !standalone ? "Avaa sovellus kotinäytöltä ennen käyttöönottoa." : ""; return true;
 }
-function showSub(sub){ $("#pushSub").value = JSON.stringify(sub); $("#pushOut").hidden = false; $("#pushOn").textContent = "✓ Ilmoitukset käytössä tällä laitteella"; }
+function showSub(sub){ $("#pushSub").value = JSON.stringify(sub); $("#pushOut").hidden = SB_ON && !!member; $("#pushOn").textContent = "✓ Ilmoitukset käytössä tällä laitteella"; }
 $("#pushOn").addEventListener("click", async e => {
   if (!pushHint()) return;
   const b = e.currentTarget; b.disabled = true;
@@ -2286,6 +2396,7 @@ $("#pushOn").addEventListener("click", async e => {
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
     showSub(sub.toJSON());
+    if (SB_ON && member){ await sbRpc("save_sub", { p_token: member.token, p_sub: sub.toJSON(), p_ua: navigator.userAgent }); $("#pushOut").hidden = true; $("#pushHint").textContent = "Ilmoitukset tulevat nyt myös, kun sovellus on kiinni. Valitse alta, mistä haluat ilmoitukset."; }
   } catch (x){ $("#pushHint").textContent = "Käyttöönotto epäonnistui: " + x.message; }
   b.disabled = false;
 });
@@ -2307,7 +2418,7 @@ const DEMO = [
 ];
 
 /* ================= käynnistys ================= */
-renderSettings(); renderMemeFilters(); renderTipLeagues(); renderDayChips(); renderSureChips(); updWatchBadge(); startLive(); renderSureTabs(); loadSureLock();
+renderSettings(); renderMemeFilters(); renderTipLeagues(); renderDayChips(); renderSureChips(); updWatchBadge(); startLive(); renderSureTabs(); loadSureLock(); initMember();
 setTimeout(() => { if (!memeData) scanMeme(); }, 2500);
 if (pushHint() && "serviceWorker" in navigator) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(s => s && showSub(s.toJSON())).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});

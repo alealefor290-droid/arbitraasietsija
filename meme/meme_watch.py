@@ -217,29 +217,17 @@ def notify(pair, rep, dry):
     print(f"\n{title}\n{body}\n{pair.get('url')}")
     if dry:
         return True
+    payload = {"title": title, "body": body, "tag": "meme-" + bt.get("address", "")[:40],
+               "url": pair.get("url") or "/"}
     try:
-        import webpush
+        import members
+        n = members.send(payload, "meme")
     except ImportError as e:
         print(f"  Push ei käytössä: {e}")
         return False
-    subs_raw, priv = os.environ.get("PUSH_SUBSCRIPTION"), os.environ.get("VAPID_PRIVATE_KEY")
-    if not (subs_raw and priv):
-        print("  PUSH_SUBSCRIPTION / VAPID_PRIVATE_KEY puuttuu – ilmoitusta ei lähetetty")
-        return False
-    subs, err = webpush.parse_subscriptions(subs_raw)
-    if err:
-        print("  " + err)
-        return False
-    payload = {"title": title, "body": body, "tag": "meme-" + bt.get("address", "")[:40],
-               "url": pair.get("url") or "/"}
-    ok = False
-    for s in subs:
-        try:
-            webpush.send(s, payload, priv, os.environ.get("VAPID_SUBJECT", "https://arbitraasietsija.vercel.app"))
-            ok = True
-        except Exception as e:
-            print(f"  Push-virhe: {e}")
-    return ok
+    if not n:
+        print("  Ilmoitusta ei lähetetty (ei vastaanottajia tai VAPID_PRIVATE_KEY puuttuu)")
+    return n > 0
 
 
 # ================================================================ tila

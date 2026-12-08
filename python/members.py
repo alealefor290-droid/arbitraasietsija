@@ -1,0 +1,104 @@
+"""Ilmoitusten vastaanottajat: Supabasen käyttäjät omine asetuksineen + vanha PUSH_SUBSCRIPTION-salaisuus.
+
+Käyttäjän asetukset (prefs): {"types": {"arb": true, "value": true, ...}, "minEv": 4, "leagues": ["liiga", ...]}
+Tyhjä leagues = kaikki sarjat. Vanhentuneet tilaukset (404/410) poistetaan automaattisesti.
+"""
+import json
+import os
+import re
+import urllib.request
+
+LG_RX = {
+    "liiga": r"\bliiga\b|icehockey_liiga", "nhl": r"\bnhl\b", "shl": r"\bshl\b|sweden_hockey",
+    "epl": r"premier league(?! 2)|\bepl\b|soccer_epl|valioliiga", "laliga": r"la ?liga(?! 2)|spain_la_liga",
+    "bundesliga": r"^bundesliga$|germany_bundesliga$|bundesliiga", "seriea": r"serie a\b|italy_serie_a", "ligue1": r"ligue 1|france_ligue_one",
+    "ucl": r"champions league|\bucl\b|champs_league|mestarien liiga", "uel": r"europa league|\buel\b|europa_league|eurooppa-liiga",
+    "nba": r"\bnba\b", "veikkausliiga": r"veikkausliiga",
+}
+DEFAULT = {"types": {"arb": True, "value": True, "move": True, "boost": True, "props": True, "meme": True, "goal": True}, "minEv": 4, "leagues": []}
+_cache = None
+
+
+def _sb(path, method="GET", body=None):
+    url, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY", "")
+    req = urllib.request.Request(f"{url}/rest/v1/{path}", method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        t = r.read().decode()
+        return json.loads(t) if t else None
+
+
+def recipients():
+    """[(sub, prefs | None)] – None = vanha salaisuus, saa kaiken."""
+    global _cache
+    if _cache is not None:
+        return _cache
+    out, seen = [], set()
+    if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_KEY"):
+        try:
+            for r in _sb("push_subs?select=endpoint,sub,users(prefs,name)") or []:
+                p = dict(DEFAULT)
+                up = ((r.get("users") or {}).get("prefs")) or {}
+                p.update({k: v for k, v in up.items() if v is not None})
+                p["types"] = {**DEFAULT["types"], **(up.get("types") or {})}
+                out.append((r["sub"], p))
+                seen.add(r["endpoint"])
+        except Exception as e:
+            print(f"  Supabase: tilausten haku epäonnistui ({e})")
+    raw = os.environ.get("PUSH_SUBSCRIPTION")
+    if raw:
+        try:
+            import webpush
+            subs, err = webpush.parse_subscriptions(raw)
+            out += [(s, None) for s in subs if s.get("endpoint") not in seen]
+        except Exception:
+            pass
+    _cache = out
+    return out
+
+
+def wants(prefs, kind, league="", ev=None):
+    if prefs is None:
+        return True
+    if not prefs["types"].get(kind, True):
+        return False
+    if ev is not None and kind in ("value", "props", "move") and ev * 100 < float(prefs.get("minEv") or 0):
+        return False
+    lgs = prefs.get("leagues") or []
+    if lgs and league and kind not in ("meme",):
+        lg = str(league).lower()
+        if lg in lgs:
+            return True
+        if not any(re.search(LG_RX[l], lg, re.I) for l in lgs if l in LG_RX):
+            return False
+    return True
+
+
+def drop(endpoint):
+    try:
+        _sb("push_subs?endpoint=eq." + urllib.request.quote(endpoint, safe=""), method="DELETE")
+        print("  Vanhentunut tilaus poistettu")
+    except Exception:
+        pass
+
+
+def send(payload, kind, league="", ev=None):
+    """Lähettää ilmoituksen kaikille, joiden asetukset sen sallivat. Palauttaa onnistuneiden määrän."""
+    priv = os.environ.get("VAPID_PRIVATE_KEY")
+    if not priv:
+        return 0
+    import webpush
+    n = 0
+    for sub, prefs in recipients():
+        if not wants(prefs, kind, league, ev):
+            continue
+        try:
+            webpush.send(sub, payload, priv, os.environ.get("VAPID_SUBJECT", "https://arbitraasietsija.vercel.app"))
+            n += 1
+        except Exception as e:
+            msg = str(e)
+            if prefs is not None and re.search(r"\b(404|410)\b", msg):
+                drop(sub.get("endpoint", ""))
+            else:
+                print(f"  Push-virhe: {msg[:120]}")
+    return n
