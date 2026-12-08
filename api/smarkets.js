@@ -74,7 +74,7 @@ module.exports = async (req, res) => {
   const cands = [];
   for (const e of list) {
     const [home, away] = e.name.split(' vs ').map(s => s.trim());
-    const ms = (byEvent[e.id] || []).filter(m => /^(full-time result|match odds|winner|match result|moneyline|winner \(including overtime\)|regular time result|60 minute result)$/i.test(m.name));
+    const ms = (byEvent[e.id] || []).filter(m => /^(full-time result|match odds|match result|moneyline|winner( \(.*\))?)$/i.test(m.name));
     for (const m of ms) cands.push({ e, m, home, away });
   }
   const contracts = {};
@@ -111,8 +111,10 @@ module.exports = async (req, res) => {
     }
     const need = draw ? 3 : 2;
     if (outcomes.length !== need || cs.length !== need) continue;
-    const key = e._type === 'football_match' ? 'h2h' : draw ? 'h2h_3_way' : 'h2h';
-    if (/regular time|60 minute/i.test(m.name) && key === 'h2h') continue;
+    const regular = /regular time|60 min/i.test(m.name);
+    const key = e._type === 'football_match' ? 'h2h' : regular ? 'h2h_3_way' : 'h2h';
+    if (key === 'h2h_3_way' && !draw) continue;
+    if (key === 'h2h' && e._type !== 'football_match' && draw) continue;
     const ev = out[e.id] || (out[e.id] = {
       id: `smk_${e.id}`, sport_key: e._type, sport_title: TITLE[e._type] || e._type,
       commence_time: e.start_datetime, home_team: home, away_team: away,
