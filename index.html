@@ -2560,7 +2560,7 @@ function modelPanel(ev, A){
 const ESPN_PATH = { epl: "soccer/eng.1", laliga: "soccer/esp.1", bundesliga: "soccer/ger.1", seriea: "soccer/ita.1", ligue1: "soccer/fra.1", ucl: "soccer/uefa.champions", uel: "soccer/uefa.europa", veikkausliiga: "soccer/fin.1" };
 async function loadCtx(id, path, ev){
   try {
-    const r = await fetch(`/api/context?path=${path}&home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}&start=${encodeURIComponent(ev.commence_time)}`);
+    const r = await fetch(`/api/model?ctx=1&path=${path}&home=${encodeURIComponent(ev.home_team)}&away=${encodeURIComponent(ev.away_team)}&start=${encodeURIComponent(ev.commence_time)}`);
     const d = r.ok ? await r.json() : null, el = document.getElementById(id); if (!d || !el) return;
     const L = [];
     if (d.lineups){

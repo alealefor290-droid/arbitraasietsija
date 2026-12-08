@@ -204,7 +204,9 @@ async function tennis() {
   });
 }
 
+const contextHandler = require('../lib/context.js');
 module.exports = async (req, res) => {
+  if ((req.query || {}).ctx) return contextHandler(req, res);
   const lg = String((req.query || {}).league || 'nhl');
   try {
     let d;
