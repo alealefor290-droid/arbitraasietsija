@@ -391,13 +391,10 @@ def send_push(a):
     except ImportError as e:
         print(f"  Push ei käytössä: {e} (asenna cryptography)")
         return False
-    try:
-        subs = json.loads(subs_raw)
-    except ValueError:
-        print("  PUSH_SUBSCRIPTION ei ole kelvollista JSONia – kopioi se sovelluksesta uudelleen.")
+    subs, err = webpush.parse_subscriptions(subs_raw)
+    if err:
+        print("  " + err)
         return False
-    if isinstance(subs, dict):
-        subs = [subs]
     legs = ", ".join(f"{n} {v[1]:.2f} @ {v[3]}" for n, v in a["outcomes"].items())
     payload = a.get("payload") or {
         "title": f"{'⚠️ ' if a['suspicious'] else ''}+{a['worst_pct']:.2f} % · {a['event']}",

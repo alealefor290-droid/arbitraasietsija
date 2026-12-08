@@ -226,8 +226,10 @@ def notify(pair, rep, dry):
     if not (subs_raw and priv):
         print("  PUSH_SUBSCRIPTION / VAPID_PRIVATE_KEY puuttuu – ilmoitusta ei lähetetty")
         return False
-    subs = json.loads(subs_raw)
-    subs = [subs] if isinstance(subs, dict) else subs
+    subs, err = webpush.parse_subscriptions(subs_raw)
+    if err:
+        print("  " + err)
+        return False
     payload = {"title": title, "body": body, "tag": "meme-" + bt.get("address", "")[:40],
                "url": pair.get("url") or "/"}
     ok = False

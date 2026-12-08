@@ -74,6 +74,40 @@ def vapid_headers(endpoint, private_b64, subject):
     return {"Authorization": f"vapid t={jwt}, k={b64e(_pub_bytes(key.public_key()))}"}
 
 
+def parse_subscriptions(raw):
+    """
+    Lukee PUSH_SUBSCRIPTION-salaisuuden sallivasti: yksi tilaus, lista tai useampi peräkkäin.
+    Sietää ylimääräiset välilyönnit, rivinvaihdot ja ympäröivät lainausmerkit.
+    Palauttaa (tilaukset, virheviesti).
+    """
+    raw = (raw or "").strip().strip("'").strip()
+    if raw.startswith('"') and raw.endswith('"'):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            raw = raw[1:-1]
+    a, b = raw.find("{"), raw.rfind("}")
+    if a < 0 or b < a:
+        hint = ("näyttää API-avaimelta" if len(raw) == 32 and raw.isalnum() else
+                "näyttää VAPID-avaimelta" if len(raw) == 43 else "")
+        return [], (f"PUSH_SUBSCRIPTION ei ole sovelluksen tilaus ({len(raw)} merkkiä"
+                    + (f", {hint}" if hint else "") + "). Kopioi se sovelluksesta: "
+                    "Ilmoitukset puhelimeen → Ota ilmoitukset käyttöön → Kopioi tilaus.")
+    body = raw[a:b + 1]
+    try:
+        data = json.loads(body if raw[:a].strip() != "[" else "[" + body + "]")
+    except ValueError:
+        try:
+            data = json.loads("[" + body.replace("}{", "},{").replace("}\n{", "},{") + "]")
+        except ValueError:
+            return [], "PUSH_SUBSCRIPTION on katkennut tai muuttunut kopioidessa. Kopioi tilaus sovelluksesta uudelleen kokonaan."
+    subs = data if isinstance(data, list) else [data]
+    subs = [x for x in subs if isinstance(x, dict) and x.get("endpoint") and (x.get("keys") or {}).get("p256dh")]
+    if not subs:
+        return [], "PUSH_SUBSCRIPTION:sta puuttuu endpoint tai avaimet. Kopioi tilaus sovelluksesta uudelleen."
+    return subs, None
+
+
 def send(subscription, payload, private_b64, subject, ttl=3600):
     body = encrypt(json.dumps(payload, ensure_ascii=False).encode(),
                    b64d(subscription["keys"]["p256dh"]), b64d(subscription["keys"]["auth"]))
