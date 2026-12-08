@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arbit</title>
 <meta name="description" content="Vedonlyönnin arbitraasit ja uudet meemikolikot puhelimeesi.">
-<meta name="theme-color" content="#0E0E0D">
+<meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEBE4" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -38,12 +39,14 @@ header{padding:calc(18px + env(safe-area-inset-top)) 18px 4px;position:relative;
 header::before{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-84px;top:-124px;border-radius:50%;background:var(--sun)}
 .co{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:var(--surface);border-radius:99px;padding:4px 12px 4px 4px}
 .logo{width:26px;height:26px;border-radius:9px;background:var(--sun);color:var(--sun-ink);display:inline-grid;place-items:center;font:800 13px var(--f);transform:rotate(-4deg)}
+.corner{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;text-decoration:none;padding:4px 11px 4px 4px;border-radius:99px;background:var(--surface);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--edge)}
+.corner .dot{position:static;margin-left:2px}
 header h1{font:800 36px/1.02 var(--f);letter-spacing:-.025em;margin:14px 0 4px}
 .sub{display:block;color:var(--mut);font-size:14px;min-height:21px}
 main{flex:1;padding:8px 16px calc(120px + env(safe-area-inset-bottom))}
 
 /* Alavalikko */
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(540px,calc(100% - 20px));display:grid;grid-template-columns:repeat(5,1fr);background:light-dark(#1E1E1C,#232321);border:1px solid light-dark(transparent,#33322E);border-radius:24px;padding:4px;z-index:10;box-shadow:0 10px 30px rgba(20,20,18,.28)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(540px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);background:light-dark(#1E1E1C,#232321);border:1px solid light-dark(transparent,#33322E);border-radius:24px;padding:4px;z-index:10;box-shadow:0 10px 30px rgba(20,20,18,.28)}
 nav button{position:relative;background:none;border:0;color:#9C9A93;font:500 11px var(--f);display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;min-height:58px;cursor:pointer;border-radius:20px}
 nav button.on{color:var(--sun)}
 nav button.on::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sun)}
@@ -96,16 +99,80 @@ h3{font:700 13px var(--f);color:var(--mut);margin:22px 4px 10px;letter-spacing:.
 .seg button{border:0;background:none;color:var(--mut);font:600 14px var(--f);padding:8px 4px;border-radius:12px;min-height:42px;cursor:pointer}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .seg button b{font-weight:700;margin-left:4px;color:var(--brick)}
+
+/* ===== Lasiteema (sama kuin Timburissa): himmeät lasipinnat oranssin hehkun päällä ===== */
+:root{--surface:light-dark(rgba(255,255,255,.58),rgba(255,255,255,.075));--raise:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06));
+--fill:light-dark(rgba(20,20,18,.06),rgba(255,255,255,.1));--line:light-dark(rgba(20,20,18,.1),rgba(255,255,255,.14));
+--glass:blur(20px) saturate(170%);--edge:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.16)),inset 0 0 0 1px var(--line)}
+body{background:light-dark(#ECEBE4,#060606)}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+ background:radial-gradient(38% 30% at 88% 4%,color-mix(in srgb,var(--sun) 85%,transparent),transparent 70%),
+ radial-gradient(34% 26% at 6% 62%,color-mix(in srgb,#FF8A3D 55%,transparent),transparent 70%),
+ radial-gradient(30% 22% at 80% 96%,color-mix(in srgb,var(--sun) 45%,transparent),transparent 70%)}
+.app{background:transparent}
+header::before{display:none}
+.card,.empty,.co,.chip,.seg,.board,.arb,.val,.tok,.mt,.stat,.lst,details.flt,.news a,.why li,.err{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--edge)}
+.board{background:color-mix(in srgb,var(--sun) 12%,var(--surface));color:var(--ink)}
+.board::after{display:none}
+.board .lbl,.board .meta,.big small,.live{color:var(--mut)}
+.board .meta b{color:var(--ink)}
+.btn{background:var(--fill);box-shadow:var(--edge)}
+.btn.dk{background:var(--fill);color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn.pri{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px color-mix(in srgb,var(--sun) 35%,transparent)}
+.btn.pri:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.seg{background:var(--surface)}
+.seg button.on{background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.16))}
+.legs,.pick,.mx div,.oc div,.vstat div{background:var(--raise)}
+.pick{background:color-mix(in srgb,var(--sun) 16%,var(--raise))}
+nav{background:light-dark(rgba(255,255,255,.55),rgba(18,18,16,.5));-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:0;box-shadow:var(--edge),0 12px 34px rgba(0,0,0,.35)}
+nav button{color:light-dark(#5E5C55,#A9A79F)}
+nav button.on{color:var(--sun);background:color-mix(in srgb,var(--sun) 16%,transparent)}
+nav button.on::after{display:none}
+.sheet{background:light-dark(rgba(250,250,246,.9),rgba(22,22,20,.86));-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--edge),0 -10px 40px rgba(0,0,0,.4)}
+input[type=text],input[type=password],input[type=number],textarea{border:1px solid var(--line)}
+.chips.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px}
+.chips.row::-webkit-scrollbar{display:none}
+.chips.row .chip{flex:none}
+@media (prefers-reduced-transparency:reduce){:root{--surface:light-dark(#fff,#1C1C1A);--raise:light-dark(#F7F7F3,#262624)}body::before{opacity:.35}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
   <span class="co"><span class="logo">%</span>Arbit</span>
+  <a class="corner" href="#vedot" aria-label="Arbitraasietsijä"><span class="logo" style="width:22px;height:22px;font-size:12px">%</span>Arbitraasit<span class="dot" id="dotArb" hidden></span></a>
   <h1 id="ttl">Vedot</h1>
   <span class="sub" id="sub"></span>
 </header>
 <main>
+
+<!-- ========================= ETUSIVU: VETOUUTISET ========================= -->
+<style>
+.hl{display:grid;gap:8px;margin-bottom:6px}
+.hlc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--edge);border-radius:18px;padding:11px 14px;cursor:pointer}
+.hlc b{display:block;font-weight:700;font-size:15.5px;line-height:1.25}
+.hlc span{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.hlc .r{text-align:right;font:800 20px/1 var(--f)}
+.hlc .r small{display:block;font:600 11.5px var(--f);color:var(--ok-ink);margin-top:3px}
+.feed{display:grid;gap:10px}
+.fi{background:var(--surface);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--edge);border-radius:20px;padding:13px 14px}
+.fi .src{font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.fi a.t{display:block;font:700 16.5px/1.3 var(--f);text-decoration:none;margin:5px 0 8px}
+.fi .m{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line);cursor:pointer;font-size:13.5px}
+.fi .m b{font-weight:700}
+.fi .odds{display:flex;gap:6px;font-weight:700}
+.fi .odds span{background:var(--raise);border-radius:9px;padding:3px 8px;font-size:13.5px}
+</style>
+<section id="v-koti" data-title="Vetouutiset">
+  <div class="err" id="homeErr" role="alert"></div>
+  <h3 style="margin-top:6px">Päivän vinkit</h3>
+  <div class="hl" id="hTop"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
+  <h3>Uutiset otteluista</h3>
+  <div class="chips row" id="homeLg"></div>
+  <div class="feed" id="hFeed"><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:85%"></div></div>
+  <p class="note">Ei sijoitusneuvo. Arvoveto kannattaa vasta pitkällä aikavälillä.</p>
+</section>
 
 <!-- ========================= VEDOT ========================= -->
 <style>
@@ -126,20 +193,19 @@ h3{font:700 13px var(--f);color:var(--mut);margin:22px 4px 10px;letter-spacing:.
 .arb .sum{margin:12px 2px 0;font-size:14px;color:var(--mut)}
 .arb .sum b{color:var(--ink)}
 </style>
-<section id="v-vedot" data-title="Vedot">
+<section id="v-vedot" data-title="Arbitraasit" hidden>
   <div class="board">
     <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Arbitraaseja nyt</span><span class="live" id="arbLive"><i></i><span>Automaattihaku pois</span></span></div>
     <div class="big num" id="arbCount">–</div>
-    <div class="meta" id="arbMeta">Hae kertoimet tai kokeile demoa.</div>
+    <div class="meta" id="arbMeta">Vedot, joilla voitto on varma lopputuloksesta riippumatta.</div>
     <div class="btns">
-      <button class="btn pri" id="run">Hae kertoimet</button>
+      <button class="btn pri" id="run">Päivitä</button>
       <button class="btn dk" id="auto" aria-pressed="false">Auto</button>
-      <button class="btn dk" id="demo">Demo</button>
     </div>
   </div>
   <div class="err" id="err" role="alert"></div>
   <div id="results"></div>
-  <p class="note">Tarkista kerroin aina vedonvälittäjän sivulta ennen pelaamista. Yli 5 %:n arbitraasit ovat yleensä vanhentuneita kertoimia tai sääntöeroja.</p>
+  <p class="note">Tarkista kerroin aina vedonvälittäjän sivulta ennen pelaamista.</p>
 </section>
 
 <!-- ========================= ARVO ========================= -->
@@ -168,17 +234,16 @@ h3{font:700 13px var(--f);color:var(--mut);margin:22px 4px 10px;letter-spacing:.
 </style>
 <section id="v-arvo" data-title="Vinkit" hidden>
   <div class="board">
-    <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Arvovetoja valituissa sarjoissa</span><span class="live" id="valLive"><i></i><span id="valSrc">Ei dataa</span></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Arvovedot</span><span class="live" id="valLive"><i></i><span id="valSrc">Ei dataa</span></span></div>
     <div class="big num" id="valCount">–</div>
-    <div class="meta" id="valMeta">Hakee kaikkien lähteiden kertoimet ja vertaa niitä katteettomaan oikeaan hintaan.</div>
+    <div class="meta" id="valMeta">Haetaan kertoimia…</div>
     <div class="btns">
-      <button class="btn pri" id="valRun">Hae kertoimet</button>
-      <button class="btn dk" id="valWide">Laaja haku</button>
+      <button class="btn pri" id="valRun">Päivitä</button>
     </div>
   </div>
   <div class="err" id="valErr" role="alert"></div>
-  <div class="chips" id="tipLg" style="margin:0 0 10px"></div>
-  <div class="seg" id="tipSeg"><button data-t="arvo" class="on">Arvo<b id="nTArvo"></b></button><button data-t="liike">Liike<b id="nTLiike"></b></button><button data-t="uutiset">Uutiset<b id="nTUut"></b></button><button data-t="ottelut">Ottelut<b id="nTOtt"></b></button></div>
+  <div class="chips row" id="tipLg"></div>
+  <div class="seg" id="tipSeg"><button data-t="arvo" class="on">Arvo<b id="nTArvo"></b></button><button data-t="liike">Liike<b id="nTLiike"></b></button><button data-t="uutiset" hidden>Uutiset<b id="nTUut"></b></button><button data-t="ottelut">Ottelut<b id="nTOtt"></b></button></div>
   <div id="tArvo">
   <div class="vf">
     <div class="seg" id="valSeg"><button data-ev="2">2 %+</button><button data-ev="3">3 %+</button><button data-ev="5">5 %+</button><button data-ev="8">8 %+</button></div>
@@ -186,10 +251,10 @@ h3{font:700 13px var(--f);color:var(--mut);margin:22px 4px 10px;letter-spacing:.
   </div>
   <div id="valList"></div>
   </div>
-  <div id="tLiike" hidden><p class="note" style="margin:0 4px 10px">Kertoimet tallentuvat jokaisella haulla. Kun oikea hinta (Pinnacle, pörssit, ennustemarkkinat tai konsensus) liikkuu mutta jokin vedonvälittäjä ei ole vielä seurannut, sen kerroin on hetken liian hyvä.</p><div id="mvList"></div></div>
-  <div id="tUutiset" hidden><p class="note" style="margin:0 4px 10px">Valittujen sarjojen seuraavien otteluiden tuoreimmat loukkaantumis-, pelikielto- ja kokoonpanouutiset (Google News, 3 vrk).</p><div id="nwList"></div></div>
+  <div id="tLiike" hidden><p class="note" style="margin:0 4px 10px">Oikea hinta liikkunut, mutta vedonvälittäjä ei vielä seurannut.</p><div id="mvList"></div></div>
+  <div id="tUutiset" hidden><div id="nwList"></div></div>
   <div id="tOttelut" hidden><div id="mtList"></div></div>
-  <p class="note">Oikea hinta lasketaan Pinnaclen ja pörssien (Betfair, Matchbook, Smarkets) kertoimista, joista on poistettu kate. Jos niitä ei ole, käytetään vähintään neljän vedonvälittäjän mediaania. Panos on ¼ Kelly, enintään 5 % kokonaispanoksesta. Arvovedot voittavat vain pitkällä aikavälillä – yksittäinen veto häviää usein.</p>
+  <p class="note">Arvoveto kannattaa pitkällä aikavälillä – yksittäinen veto häviää usein.</p>
 </section>
 
 <!-- ========================= MEEMIT ========================= -->
@@ -222,11 +287,11 @@ details.flt[open] summary::after{content:"–"}
 </style>
 <section id="v-meemit" data-title="Meemit" hidden>
   <div class="board">
-    <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Solana · ehdot täyttäviä</span><span class="live" id="memeLive"><i></i><span>Pysäytetty</span></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Uudet meemikolikot (Solana)</span><span class="live" id="memeLive"><i></i><span>Pysäytetty</span></span></div>
     <div class="big num" id="memePass">–</div>
     <div class="meta" id="memeMeta">Hakee DexScreeneristä ja RugCheckistä, ei avaimia.</div>
     <div class="btns">
-      <button class="btn pri" id="memeRun">Päivitä nyt</button>
+      <button class="btn pri" id="memeRun">Päivitä</button>
       <button class="btn dk on" id="memeAuto" aria-pressed="true">Live 30 s</button>
     </div>
   </div>
@@ -241,7 +306,7 @@ details.flt[open] summary::after{content:"–"}
     <summary>Ehdot</summary>
     <div class="fg" id="memeF"></div>
   </details>
-  <p class="note">Live-tila tarkistaa 30 sekunnin välein, kun sovellus on auki. Taustalla GitHub tarkistaa 30 minuutin välein ja lähettää ilmoituksen. Ei sijoitusneuvo: valtaosa uusista meemikolikoista menettää arvonsa.</p>
+  <p class="note">Ei sijoitusneuvo: valtaosa uusista meemikolikoista menettää arvonsa.</p>
 </section>
 
 <!-- ========================= HISTORIA ========================= -->
@@ -294,8 +359,13 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 .ok{color:var(--ok-ink);font-weight:600}
 </style>
 <section id="v-asetukset" data-title="Asetukset" hidden>
-  <h2>Ilmoitukset</h2>
-  <div class="card set" id="pushd">
+  <h2>Asetukset</h2>
+  <div class="card set">
+    <div class="btns"><button class="btn sm" id="valWide">Laaja haku (kaikki sarjat)</button><button class="btn sm" id="demo">Kokeile demoa</button><button class="btn sm" id="goHist">Historia</button></div>
+    <p class="hint">Laaja haku hakee The Odds API:sta kaikki käynnissä olevat sarjat ja näyttää krediittihinnan ennen hakua.</p>
+  </div>
+<details class="flt"><summary>Ilmoitukset</summary>
+  <div class="set" style="padding:0 16px 16px" id="pushd">
     <p style="margin:0">GitHub hakee taustalla arbitraasit 2 tunnin ja meemikolikot 30 minuutin välein ja lähettää ilmoituksen tähän sovellukseen, vaikka se olisi kiinni.</p>
     <p class="hint" id="pushHint"></p>
     <button class="btn pri" id="pushOn">Ota ilmoitukset käyttöön</button>
@@ -309,20 +379,20 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
       <button class="btn sm" id="pushCopy" style="margin-top:8px">Kopioi tilaus</button>
     </div>
     <label class="chip" style="width:max-content"><input type="checkbox" id="notify"> Ilmoita myös, kun sovellus on auki</label>
-  </div>
+  </div></details>
 
-  <h2>Lähteet</h2>
-  <div class="card set" id="srcd">
+<details class="flt"><summary>Lähteet</summary>
+  <div class="set" style="padding:0 16px 16px" id="srcd">
     <p style="margin:0">Kambi-vedonvälittäjien kertoimet haetaan niiden julkisesta syötteestä ilman avainta. Ne yhdistetään The Odds API:n kertoimiin, jos avain on asetettu.</p>
     <div><div class="lab">Kambi-vedonvälittäjät</div><div class="chips" id="kops"></div></div>
     <div><div class="lab">Kambi-lajit</div><div class="chips" id="ksports"></div></div>
     <label class="chip" style="width:max-content"><input type="checkbox" id="veikkaus"> Veikkaus (Liiga, NHL, SHL, NBA, suuret jalkapallosarjat)</label>
     <label class="chip" style="width:max-content"><input type="checkbox" id="predMarkets"> Polymarket + Kalshi vertailukohdaksi</label>
     <p class="hint">Kambi-sivustoilla on usein lähes samat kertoimet keskenään, joten arbitraasit syntyvät yleensä niiden ja muiden vedonvälittäjien välillä.</p>
-  </div>
+  </div></details>
 
-  <h2>Kertoimet (The Odds API)</h2>
-  <div class="card set" id="setd">
+<details class="flt"><summary>Kertoimet (The Odds API)</summary>
+  <div class="set" style="padding:0 16px 16px" id="setd">
     <label class="f">The Odds API -avain
       <input type="password" id="key" autocomplete="off" placeholder="32 merkkiä">
       <span>Avain tallentuu vain tämän laitteen muistiin.</span>
@@ -345,16 +415,16 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
     </div>
     <label class="f">Pörssien komissiot %<input type="text" id="comm"><span>avain=prosentti, pilkulla erotettuna</span></label>
     <p class="hint" id="cost"></p>
-  </div>
+  </div></details>
 
-  <h2>Taustahaku</h2>
-  <div class="card set">
+<details class="flt"><summary>Taustahaku</summary>
+  <div class="set" style="padding:0 16px 16px">
     <p style="margin:0">Haut pyörivät GitHub Actionsissa. Sieltä näet ajot ja voit käynnistää haun käsin.</p>
     <div class="btns">
       <a class="btn sm" href="https://github.com/alealefor290-droid/arbitraasietsija/actions" target="_blank" rel="noopener">Avaa Actions</a>
       <a class="btn sm" href="https://github.com/alealefor290-droid/arbitraasietsija/blob/main/meme/config.json" target="_blank" rel="noopener">Taustahaun ehdot</a>
     </div>
-  </div>
+  </div></details>
 </section>
 </main>
 
@@ -402,10 +472,9 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden></div>
 
 <nav id="nav" aria-label="Päävalikko">
-  <button data-v="vedot" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/></svg>Vedot<span class="dot" id="dotArb" hidden></span></button>
+  <button data-v="koti" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2z"/><path d="M19 9h1a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M8 9h7M8 13h7M8 17h4"/></svg>Uutiset</button>
   <button data-v="arvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/></svg>Vinkit<span class="dot" id="dotVal" hidden></span></button>
   <button data-v="meemit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 2.5 4.5 5.5 4.5 9.5 0 1.6-.3 3.1-.8 4.5H8.3c-.5-1.4-.8-2.9-.8-4.5C7.5 8.5 9 5.5 12 3z"/><circle cx="12" cy="10" r="1.6"/><path d="M8.3 17 6 20l3-1M15.7 17 18 20l-3-1M12 17v4"/></svg>Meemit<span class="dot" id="dotMeme" hidden></span></button>
-  <button data-v="historia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Historia</button>
   <button data-v="asetukset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Asetukset</button>
 </nav>
 </div>
@@ -639,13 +708,15 @@ const pct = x => x == null ? "–" : (x > 0 ? "+" : "") + (Math.abs(x) >= 100 ? 
 const age = m => m == null ? "?" : m < 60 ? Math.round(m) + " min" : m < 1440 ? (m / 60).toFixed(1).replace(".0", "") + " h" : Math.round(m / 1440) + " vrk";
 
 /* ================= navigaatio ================= */
-const VIEWS = ["vedot", "arvo", "meemit", "historia", "asetukset"];
+const VIEWS = ["koti", "vedot", "arvo", "meemit", "historia", "asetukset"];
 let view = "vedot";
 function show(v){
-  if (!VIEWS.includes(v)) v = "vedot";
+  if (!VIEWS.includes(v)) v = "koti";
   view = v;
   VIEWS.forEach(x => { $("#v-" + x).hidden = x !== v; });
-  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "historia" && b.dataset.v === "asetukset")));
+  $(".corner").style.display = v === "vedot" ? "none" : "";
+  if (v === "koti") renderHome();
   $("#ttl").textContent = $("#v-" + v).dataset.title;
   if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
   if (v === "meemit"){ $("#dotMeme").hidden = true; memeStart(); } else memeStop();
@@ -657,6 +728,7 @@ function show(v){
 function setSub(){
   const s = {
     vedot: lastArb ? `Viimeksi ${hhmm(lastArb)}${credits !== null ? ` · ${credits} krediittiä jäljellä` : ""}` : "Arbitraasit vedonvälittäjien välillä",
+    koti: valUpdated ? `${upcoming(72).length} ottelua seuraavan 3 vrk aikana · päivitetty ${hhmm(valUpdated)}` : "Uutiset ja vinkit valituista sarjoista",
     arvo: valUpdated ? `Viimeksi ${hhmm(valUpdated)} · ${lastEvents.length} ottelua` : "Kertoimet, jotka ovat oikeaa hintaa paremmat",
     meemit: memeData ? `${memeData.count} tokenia tarkistettu · ${hhmm(memeData.updated)}` : "Uudet Solana-meemikolikot",
     historia: "Mitä on löytynyt",
@@ -752,10 +824,10 @@ async function fetchKambi(sports){
   if (!r.ok) throw new Error(r.status === 404 ? "palvelinfunktio puuttuu (toimii vain julkaistussa sovelluksessa)" : "HTTP " + r.status);
   return r.json();
 }
-async function run(demo, wide){
+async function run(demo, wide, opts){
   toastErr("#err", ""); toastErr("#valErr", "");
   const sports = wide || cfg.sports;
-  const useOA = !!cfg.key && sports.length && cfg.markets.length;
+  const useOA = !(opts && opts.free) && !!cfg.key && sports.length && cfg.markets.length;
   const useK = (cfg.kambiOps.length && cfg.kambiSports.length) || cfg.veikkaus !== false;
   if (!demo && !useOA && !useK){ const m = "Lisää API-avain tai valitse Kambi-vedonvälittäjät asetuksista."; toastErr("#err", m); toastErr("#valErr", m); return; }
   ["#run", "#valRun", "#valWide"].forEach(x => $(x).disabled = true);
@@ -802,6 +874,7 @@ async function run(demo, wide){
   computeValues(!demo);
   if (!demo) recordHistory(events, now);
   renderTips();
+  if (!demo) loadTipNews(false);
 
   if (errs.length){
     const g = {}; errs.forEach(e => { const i = e.indexOf(": "); const m = i > 0 ? e.slice(i + 2) : e; (g[m] = g[m] || []).push(i > 0 ? e.slice(0, i) : ""); });
@@ -860,12 +933,6 @@ function renderValues(){
       <h4>${esc(v.event)}</h4>
       <div class="when">${esc(v.sport)} · ${esc(fmtTime(v.start))}</div>
       <div class="pick"><div><b>${esc(v.outcome)}</b><span>${esc(v.title)}</span></div><div class="od num">${v.raw.toFixed(2)}<span>oikea ${v.fair.toFixed(2)}</span></div></div>
-      <div class="vstat num">
-        <div><span>Todennäköisyys</span><b>${(v.p * 100).toFixed(1)} %</b></div>
-        <div><span>Panos (¼ Kelly)</span><b>${eur(v.stake)}</b></div>
-        <div><span>Viite</span><b style="font-size:13px">${esc(v.ref)}</b></div>
-      </div>
-      ${v.others.length > 1 ? `<div class="oth">${v.others.map(o => `<span class="tag${o.mine ? "" : " dim"}">${esc(o.title)} ${o.raw.toFixed(2)}</span>`).join("")}</div>` : ""}
       <div class="more"><span>Perustelu ja uutiset</span><span>›</span></div>
     </article>`).join("");
 }
@@ -1018,7 +1085,46 @@ function renderTips(){
     : `<div class="empty"><b>${upcoming(72).length ? "Ei tuoreita loukkaantumisuutisia" : "Ei otteluita seuraavan 3 vrk aikana"}</b>${upcoming(72).length ? `<button class="btn sm" id="nwRe" style="margin-top:10px">Hae uutiset</button>` : ""}</div>`;
   const re = $("#nwRe"); if (re) re.onclick = () => loadTipNews(true);
   $("#nTArvo").textContent = valList.filter(v => v.ev * 100 >= cfg.valEv && inTipLeagues(v.lg)).length || "";
+  renderHome();
 }
+/* --- etusivu: päivän vinkit + uutisvirta --- */
+let homeEvents = [];
+function renderHome(){
+  if (!$("#hTop")) return;
+  const now = Date.now();
+  if (!valUpdated){ return; }
+  // Päivän vinkit: parhaat arvovedot + liikkeet, joissa vedonvälittäjä ei ole seurannut
+  const vals = valList.filter(v => v.ev >= 0.03 && !v.susp && inTipLeagues(v.lg)).slice(0, 3);
+  const mvs = movements().filter(m => m.lag).slice(0, 2);
+  const items = vals.map((v, i) => `<div class="hlc" data-v="${valList.indexOf(v)}"><div><b>${esc(v.event)}</b><span>Arvoveto: <b style="display:inline;font-size:inherit;color:var(--ink)">${esc(v.outcome)}</b> · ${esc(v.title)} · ${esc(fmtTime(v.start))}</span></div><div class="r num">${v.raw.toFixed(2)}<small>+${(v.ev * 100).toFixed(1)} %</small></div></div>`)
+    .concat(mvs.map(m => { const r = m.rows.find(x => x.lag.length); const l = r.lag[0]; return `<div class="hlc" data-k="${esc(m.k)}"><div><b>${esc(m.h.n)}</b><span>Liike: <b style="display:inline;font-size:inherit;color:var(--ink)">${esc(ocLabel(r.n))}</b> ${(r.p0 * 100).toFixed(0)} → ${(r.p1 * 100).toFixed(0)} % · ${esc(l.title)} ei vielä seurannut</span></div><div class="r num">${l.raw.toFixed(2)}${l.ev > 0 ? `<small>+${(l.ev * 100).toFixed(1)} %</small>` : ""}</div></div>`; }));
+  $("#hTop").innerHTML = items.length ? items.join("") : `<div class="empty" style="padding:18px"><b>Ei vahvoja vinkkejä juuri nyt</b>Vinkit päivittyvät, kun kertoimet liikkuvat.</div>`;
+  // Uutisvirta
+  const evs = upcoming(72);
+  homeEvents = evs;
+  const feed = [];
+  evs.forEach((ev, i) => { const n = tipNews[evKey(ev)]; if (n) n.items.forEach(it => feed.push({ it, ev, i })); });
+  feed.sort((a, b) => (b.it.match - a.it.match) || (Date.parse(b.it.date) - Date.parse(a.it.date)));
+  const seen = new Set();
+  const list = feed.filter(f => { const k = f.it.title.slice(0, 60); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 40);
+  $("#hFeed").innerHTML = list.length ? list.map(f => {
+    const A = mainGroup(f.ev, now), lg = TIP_LEAGUES.find(l => l.id === leagueOf(f.ev));
+    const odds = A ? A.names.map(n => { let best = 0; Object.keys(A.g.books).forEach(bk => { if (!VALUE.SHARP[bk]) { const o = A.g.books[bk].outs[n]; if (o && o.raw > best) best = o.raw; } }); return `<span>${best ? best.toFixed(2) : "–"}</span>`; }).join("") : "";
+    return `<article class="fi"><div class="src"><span>${f.it.injury ? '<span class="tag no" style="margin-right:6px">Loukkaantumiset</span>' : ""}${esc(f.it.source)}</span><span>${esc(new Date(f.it.date).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))}</span></div>
+      <a class="t" href="${safeUrl(f.it.url)}" target="_blank" rel="noopener">${esc(f.it.title)}</a>
+      <div class="m" data-e="${f.i}"><div><b>${esc(f.ev.home_team)} – ${esc(f.ev.away_team)}</b><br><span style="color:var(--mut);font-size:12.5px">${esc(lg ? lg.label : "")} · ${esc(fmtTime(f.ev.commence_time))}</span></div><div class="odds num">${odds}</div></div></article>`;
+  }).join("") : tipNewsBusy ? `<div class="empty"><b>Haetaan uutisia…</b></div>` : `<div class="empty"><b>${evs.length ? "Ei tuoreita uutisia valituista otteluista" : "Ei otteluita seuraavan 3 vrk aikana"}</b>${evs.length ? "Uutiset haetaan Google Newsista: loukkaantumiset, pelikiellot ja kokoonpanot." : ""}</div>`;
+  $("#homeLg").innerHTML = TIP_LEAGUES.map(l => `<label class="chip"><input type="checkbox" data-hlg="${l.id}" ${cfg.tipLeagues.includes(l.id) ? "checked" : ""}>${l.label}</label>`).join("");
+  setSub();
+}
+$("#homeLg").addEventListener("change", () => { cfg.tipLeagues = $$("[data-hlg]:checked").map(x => x.dataset.hlg); save(); renderTipLeagues(); renderValues(); renderTips(); loadTipNews(false); });
+$("#hTop").addEventListener("click", e => {
+  const c = e.target.closest(".hlc"); if (!c) return;
+  if (c.dataset.v != null && valList[+c.dataset.v]) openVal(valList[+c.dataset.v]);
+  else if (c.dataset.k){ const ev = lastEvents.find(x => evKey(x) === c.dataset.k); if (ev) openMatch(ev); }
+});
+$("#hFeed").addEventListener("click", e => { const m = e.target.closest(".m[data-e]"); if (m && homeEvents[+m.dataset.e]) openMatch(homeEvents[+m.dataset.e]); });
+
 let tipEvents = [];
 ["#mtList", "#nwList"].forEach(sel => {
   $(sel).addEventListener("click", e => { if (e.target.closest("a,button")) return; const c = e.target.closest(".mt[data-e]"); if (c && tipEvents[+c.dataset.e]) openMatch(tipEvents[+c.dataset.e]); });
@@ -1122,11 +1228,11 @@ $("#valWide").addEventListener("click", async e => {
   const cost = keys.length * cfg.markets.length * regions;
   if (Date.now() - wideArmed > 6000){
     wideArmed = Date.now(); b.textContent = `Vahvista: ~${cost} krediittiä`; b.classList.add("on");
-    setTimeout(() => { if (Date.now() - wideArmed >= 6000){ b.textContent = "Laaja haku"; b.classList.remove("on"); } }, 6100);
+    setTimeout(() => { if (Date.now() - wideArmed >= 6000){ b.textContent = "Laaja haku (kaikki sarjat)"; b.classList.remove("on"); } }, 6100);
     return;
   }
-  wideArmed = 0; b.textContent = "Laaja haku"; b.classList.remove("on");
-  run(false, keys);
+  wideArmed = 0; b.textContent = "Laaja haku (kaikki sarjat)"; b.classList.remove("on");
+  show("arvo"); run(false, keys);
 });
 
 function renderArbs(arbs, fresh, demo){
@@ -1158,7 +1264,8 @@ function syncHist(arbs, now){
   return fresh;
 }
 $("#run").addEventListener("click", () => run(false));
-$("#demo").addEventListener("click", () => run(true));
+$("#demo").addEventListener("click", () => { show("vedot"); run(true); });
+$("#goHist").addEventListener("click", () => show("historia"));
 $("#auto").addEventListener("click", e => {
   const b = e.currentTarget;
   if (timer){ clearInterval(timer); timer = null; b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); b.textContent = "Auto"; setLive("#arbLive", false, "Automaattihaku pois"); return; }
@@ -1346,8 +1453,10 @@ const DEMO = [
 renderSettings(); renderMemeFilters(); renderTipLeagues();
 if (pushHint() && "serviceWorker" in navigator) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(s => s && showSub(s.toJSON())).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
-show(location.hash.slice(1) || "vedot");
-if (!cfg.key) $("#arbMeta").textContent = cfg.kambiOps.length ? "Kambi-vedonvälittäjät haetaan ilman avainta. Paina Hae kertoimet." : "Lisää API-avain asetuksista tai kokeile demoa.";
+show(location.hash.slice(1) || "koti");
+// Avattaessa haetaan heti ilmaisista lähteistä (Veikkaus, Kambi, ennustemarkkinat) – ei kuluta krediittejä
+if (cfg.veikkaus !== false || cfg.kambiOps.length) run(false, null, { free: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && valUpdated && Date.now() - valUpdated > 10 * 60e3) run(false, null, { free: true }); });
 }
 </script>
 </body>
