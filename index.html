@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arbit</title>
 <meta name="description" content="Vedonlyönnin arbitraasit ja uudet meemikolikot puhelimeesi.">
-<meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ECEBE4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#05070C">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Arbit">
 <link href="/vendor/rubik/rubik.css" rel="stylesheet">
 <style>
@@ -138,12 +138,29 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="ig"></div><div class="glow g1"></div><div class="glow g2"></div>
+  <div class="tape t1">HIFK 1.92 <i>▲</i> · Over 5.5 2.07 · <i>+4.6 % EV</i> · Chelsea 5.90 · Tappara −1.5 3.24 · <i>ARB +1.8 %</i> · NHL 1.88 · Kärpät 2.45 · <i>+7.0 % EV</i> · BTTS 1.72 ·</div>
+  <div class="tape t2"><u>$PEPE +312 %</u> · <u>$WIF +48 %</u> · SOL 5m <u>▲</u> · LIQ $84k · <u>$BONK +21 %</u> · <u>$MOODENG +97 %</u> · VOL 1h $1.2M · <u>$POPCAT +33 %</u> ·</div>
+  <div class="tape t3">1X2 · 2.30 BUUSTI · Asian −0.25 1.95 · Puck Line +1.5 1.34 · <i>CLV +3.1 %</i> · Kelly ¼ · 1.80–2.20 · Smarkets · Veikkaus · Unibet ·</div>
+  <div class="tape t4"><i>▲ 52 %</i> · ▼ 31 % · <i>▲ 61 %</i> · ODDS 1.94 · FAIR 1.88 · <i>EDGE +3.2 %</i> · <u>RUG ✓</u> · <u>MINT ✓</u> ·</div>
+  <div class="ctr"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#0A1005" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></div>
+  <div class="wd">ARBIT</div><div class="tg"><b>Kertoimet</b> · Arvovedot · <em>Meemit</em></div><div class="bar"><i></i></div></div></div>
+<script>
+(function(){ var el = document.getElementById("intro");
+  var seen = false; try { seen = sessionStorage.getItem("intro") === "1"; sessionStorage.setItem("intro", "1"); } catch (e) {}
+  if (seen){ el.remove(); return; }
+  var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function done(){ if (!el.isConnected) return; el.classList.add("out"); setTimeout(function(){ el.remove(); }, 500); }
+  el.addEventListener("click", done); setTimeout(done, rm ? 700 : 2300);
+})();
+</script>
 <div class="app">
 <header>
-  <span class="co"><span class="logo">%</span>Arbit</span>
-  <a class="corner" href="#vedot" aria-label="Arbitraasietsijä"><span class="logo" style="width:22px;height:22px;font-size:12px">%</span>Arbitraasit<span class="dot" id="dotArb" hidden></span></a>
+  <span class="co"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></span>Arbit</span>
+  <a class="corner" href="#vedot" aria-label="Arbitraasietsijä"><span class="logo" style="width:22px;height:22px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></span>Arbitraasit<span class="dot" id="dotArb" hidden></span></a>
   <h1 id="ttl">Vedot</h1>
   <span class="sub" id="sub"></span>
+  <div class="ticker" id="ticker" aria-label="Kerrointaulu" hidden><div class="tr" id="tickTr"></div></div>
 </header>
 <main>
 
@@ -505,6 +522,70 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 </nav>
 </div>
 
+<style id="theme">
+/* ===== Arbit: vedonlyönnin ja kryptokaupan ilme – yönsininen pohja, neonvihreä raha, kulta kertoimille, violetti meemeille ===== */
+:root{color-scheme:dark;--sun:#B8FF3B;--sun-ink:#0A1005;--meme:#A78BFA;--gold:#FFC93C;
+--bg:#07090F;--ink:#EEF2F7;--mut:#8D97A9;--brick:#FFC93C;--soft:rgba(184,255,59,.12);
+--surface:rgba(255,255,255,.055);--raise:rgba(255,255,255,.045);--fill:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);
+--ok:rgba(184,255,59,.14);--ok-ink:#C9FF6E;--no:rgba(255,92,92,.14);--no-ink:#FF8E8E;--board:#0C1120;
+--edge:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px var(--line);--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+body{background:#05070C}
+body::before{background:radial-gradient(42% 26% at 95% 0%,rgba(184,255,59,.2),transparent 70%),radial-gradient(40% 30% at 0% 72%,rgba(139,92,246,.2),transparent 70%),radial-gradient(30% 18% at 72% 100%,rgba(56,189,248,.1),transparent 70%);transition:background .6s}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:30px 30px;-webkit-mask-image:linear-gradient(#000,transparent 65%);mask-image:linear-gradient(#000,transparent 65%)}
+body[data-v=meemit]::before{background:radial-gradient(44% 28% at 95% 0%,rgba(167,139,250,.28),transparent 70%),radial-gradient(40% 30% at 0% 72%,rgba(236,72,153,.16),transparent 70%),radial-gradient(30% 18% at 72% 100%,rgba(56,189,248,.12),transparent 70%)}
+body[data-v=meemit]{--sun:var(--meme);--sun-ink:#130A2B;--brick:#C4B5FD}
+.logo{background:var(--sun);color:var(--sun-ink);transform:none;border-radius:8px;box-shadow:0 0 18px color-mix(in srgb,var(--sun) 45%,transparent)}
+.logo svg{width:70%;height:70%}
+header h1{letter-spacing:-.03em}
+header h1::after{content:"";display:block;width:38px;height:4px;border-radius:4px;margin-top:8px;background:var(--sun);box-shadow:0 0 14px var(--sun)}
+.num,.big,.od,.r.num,.hlc .r{font-feature-settings:"tnum"}
+.hlc .r{color:var(--gold);font-weight:800}
+.hlc .r small{color:var(--ok-ink)}
+.board{background:linear-gradient(135deg,color-mix(in srgb,var(--sun) 14%,var(--board)),var(--board) 60%);border:1px solid color-mix(in srgb,var(--sun) 22%,transparent)}
+.board .big{color:var(--sun);text-shadow:0 0 24px color-mix(in srgb,var(--sun) 40%,transparent)}
+.tag.ok{background:var(--ok);color:var(--ok-ink)}
+.tag.y{background:rgba(255,201,60,.14);color:var(--gold)}
+.chip:has(input:checked){background:color-mix(in srgb,var(--sun) 16%,rgba(255,255,255,.04));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sun) 55%,transparent)}
+.dayf .chip:has(input:checked){background:var(--sun);color:var(--sun-ink);box-shadow:0 0 16px color-mix(in srgb,var(--sun) 35%,transparent)}
+nav{background:rgba(10,13,22,.62)}
+nav button.on{color:var(--sun);background:color-mix(in srgb,var(--sun) 13%,transparent)}
+.sheet{background:rgba(12,15,25,.9)}
+.mt,.val,.arb,.tok,.hlc{border-left:2px solid transparent}
+.val:not(.susp),.hlc.sure{border-left-color:color-mix(in srgb,var(--sun) 55%,transparent)}
+/* Kerrointaulu: juokseva ticker */
+.ticker{position:relative;overflow:hidden;margin:8px -18px 2px;padding:7px 0;border-block:1px solid var(--line);background:rgba(255,255,255,.025);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker .tr{display:inline-flex;gap:26px;white-space:nowrap;padding-left:100%;animation:tick var(--dur,40s) linear infinite;font:600 13px var(--mono)}
+.ticker span{color:var(--mut)}.ticker b{color:var(--ink);font-weight:700}.ticker .up{color:var(--sun)}.ticker .dn{color:#FF7A7A}.ticker .au{color:var(--gold)}.ticker .mm{color:var(--meme)}
+@keyframes tick{to{transform:translateX(-100%)}}
+/* Intro */
+#intro{position:fixed;inset:0;z-index:100;background:#05070C;display:grid;place-items:center;overflow:hidden;cursor:pointer;transition:opacity .45s,visibility .45s}
+#intro.out{opacity:0;visibility:hidden}
+#intro .ig{position:absolute;inset:0;background-image:linear-gradient(rgba(184,255,59,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(184,255,59,.06) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(circle at 50% 45%,#000,transparent 65%);mask-image:radial-gradient(circle at 50% 45%,#000,transparent 65%);animation:igz 2.4s ease-out both}
+#intro .glow{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(70px);opacity:.55}
+#intro .g1{background:#B8FF3B;top:-260px;right:-220px;animation:gl 2.4s ease-out both}
+#intro .g2{background:#7C3AED;bottom:-280px;left:-240px;animation:gl 2.4s ease-out .15s both}
+#intro .tape{position:absolute;left:0;white-space:nowrap;font:600 15px var(--mono);color:rgba(238,242,247,.16);display:flex;gap:30px}
+#intro .t1{top:16%;animation:tp 7s linear both}#intro .t2{top:28%;animation:tp 9s linear reverse both}#intro .t3{bottom:24%;animation:tp 8s linear both}#intro .t4{bottom:12%;animation:tp 10s linear reverse both}
+#intro .tape i{font-style:normal;color:rgba(184,255,59,.35)}#intro .tape u{text-decoration:none;color:rgba(167,139,250,.4)}
+#intro .ctr{position:relative;text-align:center;display:grid;justify-items:center;gap:14px}
+#intro .mk{width:92px;height:92px;border-radius:26px;background:#B8FF3B;display:grid;place-items:center;box-shadow:0 0 60px rgba(184,255,59,.55),inset 0 1px 0 rgba(255,255,255,.6);animation:mk .7s cubic-bezier(.2,1.4,.4,1) .15s both}
+#intro .mk svg{width:62%;height:62%}
+#intro .mk path{stroke-dasharray:60;stroke-dashoffset:60;animation:dr .8s ease-out .55s forwards}
+#intro .wd{font:900 46px/1 var(--f);letter-spacing:.32em;margin-right:-.32em;color:#EEF2F7;animation:wd .8s ease-out .45s both}
+#intro .tg{font:500 14px var(--f);color:#8D97A9;letter-spacing:.06em;animation:fd .6s ease-out .9s both}
+#intro .tg b{color:#B8FF3B;font-weight:600}#intro .tg em{font-style:normal;color:#A78BFA;font-weight:600}
+#intro .bar{width:150px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;animation:fd .4s ease-out 1s both}
+#intro .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#B8FF3B,#A78BFA);transform-origin:left;animation:ld 1.2s ease-in-out 1s both}
+@keyframes mk{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes dr{to{stroke-dashoffset:0}}
+@keyframes wd{from{letter-spacing:.9em;opacity:0;filter:blur(8px)}to{opacity:1}}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes ld{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes tp{from{transform:translateX(-40%)}to{transform:translateX(0)}}
+@keyframes gl{from{opacity:0;transform:scale(.6)}to{opacity:.55}}
+@keyframes igz{from{transform:scale(1.25);opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ticker .tr{animation:none;padding-left:16px}}
+</style>
 <script src="/lib/oddsmerge.js"></script>
 <script id="core">
 /* Puhdas laskentalogiikka – sama kuin arb_finder.py:ssä. */
@@ -753,7 +834,7 @@ const VIEWS = ["koti", "vedot", "arvo", "kassa", "meemit", "historia", "asetukse
 let view = "vedot";
 function show(v){
   if (!VIEWS.includes(v)) v = "koti";
-  view = v;
+  view = v; document.body.dataset.v = v;
   VIEWS.forEach(x => { $("#v-" + x).hidden = x !== v; });
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "historia" && b.dataset.v === "asetukset")));
   $(".corner").style.display = v === "vedot" ? "none" : "";
@@ -1465,12 +1546,25 @@ $("#hSure").addEventListener("click", e => { const c = e.target.closest("[data-s
   const v = valList.find(v => v.evo === x.ev && v.n === x.n);
   if (v) openVal(v); else openMatch(x.ev); });
 
+/* --- kerrointaulu: juokseva rivi parhaista kohteista --- */
+function renderTicker(){
+  const T = [];
+  valList.filter(v => !v.susp).slice(0, 6).forEach(v => T.push(`<span><b>${esc(v.outcome)}</b> ${v.raw.toFixed(2)} <span class="up">+${(v.ev * 100).toFixed(1)} %</span></span>`));
+  (boostData && boostData.boosts || []).slice(0, 4).forEach(b => T.push(`<span><span class="au">BUUSTI</span> ${esc(b.outcome.length > 34 ? b.outcome.slice(0, 32) + "…" : b.outcome)} ${b.base.toFixed(2)}→<b class="au">${b.boosted.toFixed(2)}</b></span>`));
+  movements().slice(0, 4).forEach(m => { const r = m.rows.slice().sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0]; if (r) T.push(`<span><b>${esc(ocLabel(r.n))}</b> ${(r.p1 * 100).toFixed(0)} % <span class="${r.d > 0 ? "up" : "dn"}">${r.d > 0 ? "▲" : "▼"} ${(Math.abs(r.d) * 100).toFixed(1)}</span></span>`); });
+  (lastArbs && lastArbs.arbs || []).slice(0, 3).forEach(a => T.push(`<span><span class="up">ARB</span> <b>${esc(a.event)}</b> +${a.pct.toFixed(2)} %</span>`));
+  (memeData && memeData.tokens || []).filter(t => t.pass).slice(0, 4).forEach(t => T.push(`<span class="mm">$${esc(t.symbol)}</span>${t.ch1h != null ? ` <span class="${t.ch1h >= 0 ? "up" : "dn"}">${t.ch1h >= 0 ? "+" : ""}${Math.round(t.ch1h)} %</span>` : ""}`));
+  const tk = $("#ticker"); if (!tk) return;
+  tk.hidden = T.length < 2;
+  const html = T.join('<span aria-hidden="true">·</span>');
+  if ($("#tickTr").dataset.h !== html){ $("#tickTr").dataset.h = html; $("#tickTr").innerHTML = html; tk.style.setProperty("--dur", Math.max(25, T.length * 5) + "s"); }
+}
 /* --- etusivu: päivän vinkit + uutisvirta --- */
 let homeEvents = [];
 function renderHome(){
   if (!$("#hTop")) return;
   const now = Date.now();
-  renderSure();
+  renderSure(); renderTicker();
   if (!valUpdated){ return; }
   // Päivän vinkit: parhaat arvovedot + liikkeet, joissa vedonvälittäjä ei ole seurannut
   const vals = valList.filter(v => v.ev >= 0.03 && !v.susp && inTipLeagues(v.lg) && inDay(v.start)).sort((a, b) => valScore(b) - valScore(a)).slice(0, 3);
