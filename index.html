@@ -339,12 +339,6 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
     <p class="hint" id="cost"></p>
   </div>
 
-  <h2>Tekoälyanalyysi</h2>
-  <div class="card set">
-    <p style="margin:0">Arvovedon perustelussa voi pyytää tekoälyanalyysin: Claude hakee verkosta loukkaantumiset, kokoonpanot ja uutiset ja arvioi, onko kerroinero aito. Vaatii Anthropic API -avaimen Vercelin ympäristömuuttujaksi <b>ANTHROPIC_API_KEY</b> (noin 2–5 senttiä per analyysi).</p>
-    <label class="f">Analyysin tunnus<input type="password" id="explainToken" autocomplete="off" placeholder="sama kuin Vercelin EXPLAIN_TOKEN"><span>Suojaa API-avaimesi: aseta sama satunnainen tunnus Verceliin (EXPLAIN_TOKEN) ja tähän.</span></label>
-  </div>
-
   <h2>Taustahaku</h2>
   <div class="card set">
     <p style="margin:0">Haut pyörivät GitHub Actionsissa. Sieltä näet ajot ja voit käynnistää haun käsin.</p>
@@ -374,11 +368,6 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 .news a{display:block;background:var(--surface);border-radius:14px;padding:10px 14px;text-decoration:none}
 .news a b{display:block;font-weight:600;font-size:14.5px;line-height:1.35}
 .news a span{font-size:12.5px;color:var(--mut)}
-.ai{background:var(--surface);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.5}
-.ai ul{margin:6px 0 8px;padding-left:20px}
-.ai p{margin:6px 0}
-.ai .src{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
-.ai .src a{font-size:12.5px;text-decoration:none;padding:4px 10px;border-radius:99px;background:var(--fill)}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--fill),var(--raise),var(--fill));background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}
 @keyframes sk{to{background-position:-200% 0}}
 </style>
@@ -583,7 +572,7 @@ const LS = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const API = "https://api.the-odds-api.com/v4";
-const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, predMarkets: true, explainToken: "", valMaxOdds: 10, valNotifyEv: 5 };
+const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, predMarkets: true, valMaxOdds: 10, valNotifyEv: 5 };
 const KAMBI_OPS = [["ub","Unibet"],["paf","Paf"],["leo","LeoVegas"],["svenskaspel","Svenska Spel"]];
 const KAMBI_SPORTS = [["football","Jalkapallo"],["ice_hockey","Jääkiekko"],["basketball","Koripallo"],["tennis","Tennis"],["handball","Käsipallo"],["volleyball","Lentopallo"],["american_football","Amerikkalainen jalkapallo"],["baseball","Baseball"]];
 const SHARP_KEYS = ["pinnacle", "betfair_ex_eu", "matchbook", "smarkets"];
@@ -647,7 +636,7 @@ function renderSettings(){
   $("#key").value = cfg.key;
   ["regions","bank","round","minp","susp","maxage","interval","comm"].forEach(id => $("#" + id).value = cfg[id]);
   $("#notify").checked = !!cfg.notify;
-  $("#predMarkets").checked = !!cfg.predMarkets; $("#explainToken").value = cfg.explainToken || "";
+  $("#predMarkets").checked = !!cfg.predMarkets;
   let lastGroup = "", h = "";
   sportsList.forEach(([k, t, g]) => {
     if (g !== lastGroup){ h += `<div class="grp">${esc(g)}</div>`; lastGroup = g; }
@@ -677,7 +666,6 @@ $("#v-asetukset").addEventListener("input", e => {
   else if (t.dataset.mkt) cfg.markets = $$("[data-mkt]:checked").map(x => x.dataset.mkt);
   else if (t.dataset.book) cfg.books = $$("[data-book]:checked").map(x => x.dataset.book);
   else if (t.id === "predMarkets") cfg.predMarkets = t.checked;
-  else if (t.id === "explainToken") cfg.explainToken = t.value.trim();
   else if (t.id === "notify"){ cfg.notify = t.checked; if (t.checked && "Notification" in window) Notification.requestPermission().catch(() => {}); }
   else if (t.id && t.id in DEF) cfg[t.id] = t.type === "number" ? parseFloat(t.value) || 0 : t.value.trim();
   save(); renderCost();
@@ -835,11 +823,10 @@ function renderValues(){
         <div><span>Viite</span><b style="font-size:13px">${esc(v.ref)}</b></div>
       </div>
       ${v.others.length > 1 ? `<div class="oth">${v.others.map(o => `<span class="tag${o.mine ? "" : " dim"}">${esc(o.title)} ${o.raw.toFixed(2)}</span>`).join("")}</div>` : ""}
-      <div class="more"><span>Perustelu, uutiset ja analyysi</span><span>›</span></div>
+      <div class="more"><span>Perustelu ja uutiset</span><span>›</span></div>
     </article>`).join("");
 }
 /* ---------- perustelu (alhaalta aukeava paneeli) ---------- */
-const explainCache = LS.get("val_ai", {});
 const pct1 = x => (x * 100).toFixed(1) + " %";
 function whyList(v){
   const L = [], w = [];
@@ -855,16 +842,6 @@ function whyList(v){
   L.push(`Ehdotettu panos ¼ Kelly: <b>${eur(v.stake)}</b> (kokonaispanos ${eur(cfg.bank || 100)}). Pienempi osuus Kellystä vähentää heiluntaa, jos oikea hinta on arvioitu väärin.`);
   return `<ul class="why">${L.map(x => `<li>${x}</li>`).join("")}${w.map(x => `<li class="warn">${x}</li>`).join("")}</ul>`;
 }
-function md(t){
-  const lines = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n+/);
-  let h = "", ul = false;
-  for (const l of lines){
-    const m = l.match(/^\s*[-•*]\s+(.*)/);
-    if (m){ if (!ul){ h += "<ul>"; ul = true; } h += `<li>${m[1]}</li>`; }
-    else { if (ul){ h += "</ul>"; ul = false; } if (l.trim()) h += `<p>${l}</p>`; }
-  }
-  return h + (ul ? "</ul>" : "");
-}
 let sheetBet = null, sheetNews = [];
 function openVal(v){
   sheetBet = v; sheetNews = [];
@@ -875,40 +852,16 @@ function openVal(v){
     <div class="when">${esc(v.market)}</div>
     <div class="pick"><div><b>${esc(v.outcome)}</b><span>${esc(v.title)}</span></div><div class="od num">${v.raw.toFixed(2)}<span>oikea ${v.fair.toFixed(2)} · +${(v.ev * 100).toFixed(1)} % EV</span></div></div>
     <h3>Miksi tämä on arvoveto</h3>${whyList(v)}
-    <h3>Uutiset ja loukkaantumiset</h3><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:85%"></div></div>
-    <h3>Tekoälyanalyysi</h3><div id="shAi"></div>`;
+    <h3>Uutiset ja loukkaantumiset</h3><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:85%"></div></div>`;
   sh.hidden = sc.hidden = false;
   requestAnimationFrame(() => { sh.classList.add("on"); sc.classList.add("on"); });
   sh.scrollTop = 0; $("#shX").focus();
-  renderAi();
   fetch(`/api/news?home=${encodeURIComponent(v.home)}&away=${encodeURIComponent(v.away)}`).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))).then(d => {
     if (sheetBet !== v) return;
     sheetNews = d.items || [];
     $("#shNews").innerHTML = sheetNews.length ? `<div class="news">${sheetNews.map(n => `<a href="${safeUrl(n.url)}" target="_blank" rel="noopener"><b>${n.match ? '<span class="tag y" style="margin-right:6px">Tämä ottelu</span>' : ""}${n.injury ? '<span class="tag no" style="margin-right:6px">Loukkaantumiset</span>' : ""}${esc(n.title)}</b><span>${esc(n.source)}${n.date ? " · " + esc(new Date(n.date).toLocaleDateString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : ""}</span></a>`).join("")}</div>`
       : `<p class="note" style="margin:0">Viimeisen viikon uutisia ei löytynyt.</p>`;
   }).catch(x => { if (sheetBet === v) $("#shNews").innerHTML = `<p class="note" style="margin:0">Uutisten haku epäonnistui (${esc(x.message)}).</p>`; });
-}
-function renderAi(){
-  const v = sheetBet, c = explainCache[v.key];
-  if (c){ $("#shAi").innerHTML = `<div class="ai">${md(c.text)}${c.sources && c.sources.length ? `<div class="src">${c.sources.map(s => `<a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${esc((s.title || s.url).slice(0, 40))}</a>`).join("")}</div>` : ""}<p class="hint" style="margin-top:10px">${esc(new Date(c.created).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))} · ${c.searches || 0} hakua</p></div><button class="btn sm" id="aiGo" style="margin-top:8px">Päivitä analyysi</button>`; }
-  else $("#shAi").innerHTML = `<p class="note" style="margin:0 0 10px">Claude hakee verkosta loukkaantumiset, kokoonpanot ja uutiset ja arvioi, onko kerroinero aito arvo vai selittyykö se tiedolla, jota kerroin ei vielä huomioi.</p><button class="btn pri" id="aiGo">Tee tekoälyanalyysi</button>`;
-  $("#aiGo").onclick = runAi;
-}
-async function runAi(){
-  const v = sheetBet, b = $("#aiGo");
-  b.disabled = true; b.textContent = "Analysoidaan… (10–40 s)";
-  try {
-    const r = await fetch("/api/explain", { method: "POST", headers: { "content-type": "application/json", "x-arbit-token": cfg.explainToken || "" },
-      body: JSON.stringify({ bet: { event: v.event, sport: v.sport, start: v.start, market: v.market, outcome: v.outcome, title: v.title, raw: v.raw.toFixed(2), fair: v.fair.toFixed(2), p: (v.p * 100).toFixed(1), ev: (v.ev * 100).toFixed(1), ref: v.ref, others: v.others }, news: sheetNews.slice(0, 10) }) });
-    const d = await r.json().catch(() => ({}));
-    if (sheetBet !== v) return;
-    if (r.status === 501){ $("#shAi").innerHTML = `<div class="ai"><p><b>Tekoälyanalyysi ei ole vielä käytössä.</b></p><ul><li>Luo API-avain: console.anthropic.com → API Keys.</li><li>Vercel → arbitraasietsija → Settings → Environment Variables: lisää <b>ANTHROPIC_API_KEY</b>.</li><li>Suositus: lisää myös <b>EXPLAIN_TOKEN</b> (mikä tahansa pitkä satunnainen merkkijono) ja kirjoita sama Asetukset → Tekoälyanalyysi.</li><li>Vercel → Deployments → Redeploy.</li></ul></div>`; return; }
-    if (!r.ok) throw new Error(d.message || "HTTP " + r.status);
-    explainCache[v.key] = d;
-    const ks = Object.keys(explainCache); if (ks.length > 60) ks.sort((a, b) => explainCache[a].created - explainCache[b].created).slice(0, ks.length - 60).forEach(k => delete explainCache[k]);
-    LS.set("val_ai", explainCache);
-    renderAi();
-  } catch (x){ if (sheetBet === v){ b.disabled = false; b.textContent = "Yritä uudelleen"; $("#shAi").insertAdjacentHTML("afterbegin", `<p class="note" style="color:var(--no-ink);margin:0 0 8px">Analyysi epäonnistui: ${esc(x.message)}</p>`); } }
 }
 function closeSheet(){
   const sh = $("#sheet"), sc = $("#scrim");
