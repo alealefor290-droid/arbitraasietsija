@@ -74,7 +74,7 @@ def verifiable(ev):
     return bool(VERIFIABLE.search(t)) and not EXCLUDE.search(t + " " + ev.get("home_team", "") + " " + ev.get("away_team", ""))
 
 
-def pick_top5(events, cfg, now):
+def pick_top5(events, cfg, now, min_ev=-0.015):
     cands = []
     for hours in (24, 48):
         cands = []
@@ -99,13 +99,13 @@ def pick_top5(events, cfg, now):
                 o, title = max(offers)
                 p = fair[n]
                 evv = p * o - 1
-                if p <= 0.4 or evv < -0.015:
+                if p <= 0.4 or evv < min_ev:
                     continue
                 sc = p + max(-0.02, evv) * 0.8 + (-0.02 if consensus else 0.01)
                 cands.append({"event": f"{ev['home_team']} – {ev['away_team']}", "home": ev["home_team"], "away": ev["away_team"],
                               "start": ev["commence_time"], "league": ev.get("sport_title") or "", "sport": ev.get("sport_key") or "",
                               "market": mk, "pick": n, "odds": round(o, 2), "book": title, "p": round(p, 4), "ev": round(evv, 4),
-                              "ref": ref, "score": round(sc, 4), "result": None})
+                              "ref": ref, "score": round(sc - (0.05 if evv < -0.015 else 0), 4), "weak": evv < -0.015, "result": None})
         if len(cands) >= 5:
             break
     cands.sort(key=lambda c: -c["score"])
@@ -220,10 +220,13 @@ def run(events, cfg, now):
     cur = data["days"].get(today)
     # Kertaluonteinen uudelleenlukitus: vanhalla säännöllä (ilman tulosrajausta) lukittu lista vaihdetaan,
     # jos yksikään sen peli ei ole vielä alkanut
-    relock = cur is not None and cur.get("v", 1) < 2 and all(valmod._ts(p["start"]) > now for p in cur["picks"])
+    relock = cur is not None and cur.get("v", 1) < 3 and len(cur["picks"]) < 5 and all(valmod._ts(p["start"]) > now for p in cur["picks"])
     if local.hour >= LOCK_HOUR and (cur is None or relock):
         picks = pick_top5(events, cfg, now)
-        data["days"][today] = {"locked": int(now), "picks": picks, "v": 2}
+        if len(picks) < 5:   # täytetään parhailla hieman alakanttiin hinnoitelluilla (merkitään)
+            have = {(p["home"], p["away"]) for p in picks}
+            picks += [p for p in pick_top5(events, cfg, now, -0.06) if (p["home"], p["away"]) not in have][: 5 - len(picks)]
+        data["days"][today] = {"locked": int(now), "picks": picks, "v": 3}
         if relock:
             data["days"][today]["note"] = "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
         changed = True

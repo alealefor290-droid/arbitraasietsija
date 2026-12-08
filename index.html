@@ -2009,7 +2009,7 @@ function provisional(p){
 function lockedRow(p, i){
   const pv = provisional(p);
   const res = pv && pv.done ? `<span class="tag ${pv.ok ? "ok" : "no"}">${pv.ok ? "✓" : "✗"} ${esc(pv.txt)} · alustava</span>` : pv && pv.live ? `<span class="tag y"><span class="lv" style="color:inherit"><i></i></span> ${esc(pv.txt)} ${esc(pv.per)}${pv.clock ? " " + pv.clock.min + "'" : ""} · ${pv.ok ? "menossa läpi" : "ei nyt läpi"}</span>` : p.result === "won" ? `<span class="tag ok">✓ ${esc(p.final || "")}</span>` : p.result === "lost" ? `<span class="tag no">✗ ${esc(p.final || "")}</span>` : p.result === "void" ? `<span class="tag">Ei tulosta</span>` : Date.parse(p.start) < Date.now() ? `<span class="tag y">Käynnissä / odottaa</span>` : "";
-  return `<div class="hlc sure${i === 0 ? " top1" : ""}"><i class="rk">${i + 1}</i><div><span style="margin:0 0 2px">${esc(p.league)} · ${esc(fmtTime(p.start))}</span><b>${esc(ocLabel(p.pick))}</b><span>${esc(p.event)} · ${esc(p.book)}</span>
+  return `<div class="hlc sure${i === 0 ? " top1" : ""}"><i class="rk">${i + 1}</i><div><span style="margin:0 0 2px">${p.weak ? '<span class="tag y" style="margin-right:6px">Alakanttiin</span>' : ""}${esc(p.league)} · ${esc(fmtTime(p.start))}</span><b>${esc(ocLabel(p.pick))}</b><span>${esc(p.event)} · ${esc(p.book)}</span>
     <ul class="sw"><li>${esc(p.ref)}: ${(p.p * 100).toFixed(0)} % (oikea ${(1 / p.p).toFixed(2)})</li>${res ? `<li style="list-style:none;margin-left:-16px;margin-top:4px">${res}</li>` : ""}</ul></div>
     <div class="r num">${p.odds.toFixed(2)}<small>${(p.p * 100).toFixed(0)} %</small></div></div>`;
 }
