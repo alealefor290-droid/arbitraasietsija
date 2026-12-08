@@ -9,4 +9,4 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -s --max-time 60 "https://arbitraasietsija.vercel.app${{ inputs.url }}" | head -c 60000
+      - run: curl -s --max-time 60 "https://arbitraasietsija.vercel.app${{ inputs.url }}" | head -c 600000
