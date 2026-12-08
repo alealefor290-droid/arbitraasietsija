@@ -28,6 +28,11 @@ def convert(row, op, sport, now_iso):
     ev = row.get("event") or {}
     if not ev.get("homeName") or not ev.get("awayName") or ev.get("state") in ("STARTED", "FINISHED"):
         return None
+    # E-urheilu ja virtuaaliottelut pois (esim. "Esports Battle", "Man City (Kavviro)")
+    path_names = " ".join((x.get("englishName") or x.get("name") or "") for x in ev.get("path") or [])
+    if re.search(r"e-?sports?|esoccer|ebasketball|virtual|\bcyber", f"{ev.get('group') or ''} {path_names}", re.I) \
+            or re.search(r"\(.+\)$", ev["homeName"]) or re.search(r"\(.+\)$", ev["awayName"]):
+        return None
     markets = []
     for bo in row.get("betOffers") or []:
         outs = bo.get("outcomes") or []
