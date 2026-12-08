@@ -1,0 +1,159 @@
+"""
+Lisälähteet arbitraasihakuun: Kambi-alustan vedonvälittäjät (Unibet, Paf, ...) ja otteluiden
+yhdistäminen The Odds API:n tapahtumiin. Sama logiikka kuin api/odds.js ja lib/oddsmerge.js.
+"""
+
+import json
+import re
+import time
+import unicodedata
+import urllib.request
+from datetime import datetime, timezone
+
+BASE = "https://eu-offering-api.kambicdn.com/offering/v2018"
+TITLES = {"ub": "Unibet", "paf": "Paf", "ubse": "Unibet SE", "ubnl": "Unibet NL", "ubuk": "Unibet UK",
+          "svenskaspel": "Svenska Spel", "atg": "ATG", "leo": "LeoVegas", "rsnj": "BetRivers"}
+OK = re.compile(r"^[a-z0-9_]{2,20}$")
+
+
+# ================================================================ Kambi
+
+def _get(url, timeout=15):
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0 (arbitraasietsija)"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
+
+
+def convert(row, op, sport, now_iso):
+    ev = row.get("event") or {}
+    if not ev.get("homeName") or not ev.get("awayName") or ev.get("state") in ("STARTED", "FINISHED"):
+        return None
+    markets = []
+    for bo in row.get("betOffers") or []:
+        outs = bo.get("outcomes") or []
+        if not outs or any(o.get("status") not in (None, "OPEN") for o in outs) or any(not o.get("odds") for o in outs):
+            continue
+        typ = ((bo.get("betOfferType") or {}).get("englishName") or "").lower()
+        crit = ((bo.get("criterion") or {}).get("englishLabel") or "").lower()
+        types = [o.get("type") for o in outs]
+        if "OT_ONE" in types and "OT_TWO" in types:
+            if not (typ == "match" or crit in ("full time", "match odds") or crit.startswith("moneyline")):
+                continue
+            three = "OT_CROSS" in types
+            key = "h2h_3_way" if three and sport != "football" else ("h2h" if (three or sport != "football") else None)
+            if not key or any(m["key"] == key for m in markets):
+                continue
+            markets.append({"key": key, "outcomes": [
+                {"name": ev["homeName"] if o["type"] == "OT_ONE" else ev["awayName"] if o["type"] == "OT_TWO" else "Draw",
+                 "price": o["odds"] / 1000} for o in outs]})
+        elif sport == "football" and crit == "total goals" and "OT_OVER" in types and "OT_UNDER" in types and len(outs) == 2:
+            line = (outs[0].get("line") or 0) / 1000
+            if any(m["key"] == "totals" and m["outcomes"][0]["point"] == line for m in markets):
+                continue
+            markets.append({"key": "totals", "outcomes": [
+                {"name": "Over" if o["type"] == "OT_OVER" else "Under", "price": o["odds"] / 1000, "point": line} for o in outs]})
+    if not markets:
+        return None
+    return {"id": f"kambi-{ev.get('id')}", "source": "kambi", "sport_key": f"kambi_{sport}",
+            "sport_title": ev.get("group") or sport, "commence_time": ev.get("start"),
+            "home_team": ev["homeName"], "away_team": ev["awayName"],
+            "bookmakers": [{"key": f"kambi_{op}", "title": TITLES.get(op, op), "last_update": now_iso, "markets": markets}]}
+
+
+def fetch_kambi(ops, sports, market="FI", hours=72):
+    now = time.time()
+    now_iso = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    events, errors = [], []
+    for op in [o for o in ops if OK.match(o)]:
+        for sport in [s for s in sports if OK.match(s)]:
+            url = (f"{BASE}/{op}/listView/{sport}/all/all/all.json?lang=en_GB&market={market}"
+                   f"&client_id=2&channel_id=1&useCombined=true")
+            try:
+                data = _get(url)
+            except Exception as e:
+                errors.append(f"{op}/{sport}: {e}")
+                continue
+            for row in data.get("events") or []:
+                start = (row.get("event") or {}).get("start")
+                try:
+                    t = datetime.fromisoformat(start.replace("Z", "+00:00")).timestamp()
+                except Exception:
+                    continue
+                if t <= now or t > now + hours * 3600:
+                    continue
+                e = convert(row, op, sport, now_iso)
+                if e:
+                    events.append(e)
+    return events, errors
+
+
+# ================================================================ yhdistäminen
+
+STOP = {"fc", "afc", "cf", "sc", "ac", "fk", "bk", "if", "ik", "hc", "the", "club", "cd", "sv", "ssc", "calcio", "hk", "jk", "de", "1", "cfc", "bc", "kk"}
+ALIAS = {"man utd": "manchester united", "man united": "manchester united", "man city": "manchester city", "spurs": "tottenham hotspur",
+         "tottenham": "tottenham hotspur", "wolves": "wolverhampton wanderers", "wolverhampton": "wolverhampton wanderers",
+         "nottm forest": "nottingham forest", "brighton": "brighton and hove albion", "brighton hove albion": "brighton and hove albion",
+         "newcastle": "newcastle united", "west ham": "west ham united", "leeds": "leeds united", "inter": "inter milan",
+         "internazionale": "inter milan", "psg": "paris saint germain", "paris sg": "paris saint germain", "atletico": "atletico madrid",
+         "bayern": "bayern munich", "bayern munchen": "bayern munich", "gladbach": "borussia monchengladbach", "dortmund": "borussia dortmund"}
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", str(s or "").lower())
+    s = "".join(c for c in s if not unicodedata.combining(c)).replace("&", " and ")
+    s = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", s)).strip()
+    s = ALIAS.get(s, s)
+    t = [w for w in s.split(" ") if w and w not in STOP]
+    s = " ".join(t) or s
+    return ALIAS.get(s, s)
+
+
+def sim(a, b):
+    x, y = norm(a), norm(b)
+    if not x or not y:
+        return 0
+    if x == y:
+        return 1
+    if x.startswith(y) or y.startswith(x):
+        return 0.9
+    if x in y or y in x:
+        return 0.8
+    A, B = x.split(" "), y.split(" ")
+    inter = sum(1 for w in A if w in B or any(len(v) > 3 and len(w) > 3 and (v.startswith(w) or w.startswith(v)) for v in B))
+    return inter / max(len(A), len(B))
+
+
+def _ts(s):
+    try:
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp()
+    except Exception:
+        return None
+
+
+def same_event(a, b):
+    ta, tb = _ts(a.get("commence_time")), _ts(b.get("commence_time"))
+    if not ta or not tb or abs(ta - tb) > 20 * 60:
+        return False
+    return sim(a.get("home_team"), b.get("home_team")) >= 0.6 and sim(a.get("away_team"), b.get("away_team")) >= 0.6
+
+
+def merge(base, extra):
+    out = [dict(e, bookmakers=list(e.get("bookmakers") or [])) for e in base]
+    matched = 0
+    for x in extra or []:
+        hit = next((e for e in out if same_event(e, x)), None)
+        if not hit:
+            out.append(x)
+            continue
+        copy = json.loads(json.dumps(x))
+        for bm in copy["bookmakers"]:
+            for m in bm.get("markets") or []:
+                for o in m.get("outcomes") or []:
+                    if o["name"] == copy["home_team"]:
+                        o["name"] = hit["home_team"]
+                    elif o["name"] == copy["away_team"]:
+                        o["name"] = hit["away_team"]
+            if not any(b["key"] == bm["key"] for b in hit["bookmakers"]):
+                hit["bookmakers"].append(bm)
+        matched += 1
+    return out, matched

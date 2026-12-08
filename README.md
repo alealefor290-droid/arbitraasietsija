@@ -6,7 +6,8 @@ Arbitraasietsijä on verkkosovellus (PWA), joka asennetaan puhelimen kotinäytö
 
 ## Mitä toimii
 
-- 1X2/voittaja-, yli/alle- ja tasoitusmarkkinat
+- Lähteet: The Odds API (avain) ja Kambi-vedonvälittäjät (Unibet, Paf, LeoVegas, Svenska Spel) ilman avainta; sama ottelu yhdistetään lähteiden välillä ajan ja joukkueiden nimien perusteella
+- 1X2/voittaja-, yli/alle- ja tasoitusmarkkinat; jääkiekon 1X2 (varsinainen peliaika) pidetään erillään jatkoajan sisältävästä voittajavedosta
 - Pörssien (Betfair, Matchbook, Smarkets) komissio vähennetään kertoimista
 - Vain valitut vedonvälittäjät (ne joilla on tili); haku tehdään vain niille, joten krediittejä ei kulu turhaan
 - Panokset lasketaan ja pyöristetään, voitto näytetään pyöristettyjen panosten pahimman lopputuloksen mukaan
@@ -61,6 +62,8 @@ Ei sijoitusneuvo: valtaosa uusista meemikolikoista menettää arvonsa, eivätkä
 | Tiedosto | Sisältö |
 | --- | --- |
 | `index.html` | Koko sovellus: Vedot, Meemit, Historia, Asetukset. Arbitraasilaskenta `<script id="core">` |
+| `api/odds.js` | Vercel-palvelinfunktio: Kambi-vedonvälittäjien kertoimet The Odds API -muodossa |
+| `lib/oddsmerge.js` | Saman ottelun tunnistus eri lähteistä (selain ja palvelin); Python-vastine `python/sources.py` |
 | `api/meme.js` | Vercel-palvelinfunktio: hakee meemikolikot DexScreeneristä ja RugCheckistä sovellukselle (ei avaimia) |
 | `vendor/rubik/` | Fontti (sama kuin Timburissa) |
 | `sw.js` | Service worker: sovelluksen runko välimuistiin, kertoimet aina verkosta |

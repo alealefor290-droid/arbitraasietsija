@@ -261,7 +261,15 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
     <label class="chip" style="width:max-content"><input type="checkbox" id="notify"> Ilmoita myös, kun sovellus on auki</label>
   </div>
 
-  <h2>Kertoimet</h2>
+  <h2>Lähteet</h2>
+  <div class="card set" id="srcd">
+    <p style="margin:0">Kambi-vedonvälittäjien kertoimet haetaan niiden julkisesta syötteestä ilman avainta. Ne yhdistetään The Odds API:n kertoimiin, jos avain on asetettu.</p>
+    <div><div class="lab">Kambi-vedonvälittäjät</div><div class="chips" id="kops"></div></div>
+    <div><div class="lab">Kambi-lajit</div><div class="chips" id="ksports"></div></div>
+    <p class="hint">Kambi-sivustoilla on usein lähes samat kertoimet keskenään, joten arbitraasit syntyvät yleensä niiden ja muiden vedonvälittäjien välillä.</p>
+  </div>
+
+  <h2>Kertoimet (The Odds API)</h2>
   <div class="card set" id="setd">
     <label class="f">The Odds API -avain
       <input type="password" id="key" autocomplete="off" placeholder="32 merkkiä">
@@ -306,13 +314,14 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 </nav>
 </div>
 
+<script src="/lib/oddsmerge.js"></script>
 <script id="core">
 /* Puhdas laskentalogiikka – sama kuin arb_finder.py:ssä. */
 var ARB = (function(){
   function effOdds(p, book, comm){ var c = comm[book] || 0; return 1 + (p - 1) * (1 - c); }
 
   function collect(ev, o, now){
-    var home = ev.home_team, best = {}, h2h = new Set();
+    var home = ev.home_team, best = {}, h2h = {};
     var allow = new Set(o.books || []);
     (ev.bookmakers || []).forEach(function(bm){
       if (allow.size && !allow.has(bm.key)) return;
@@ -322,7 +331,7 @@ var ARB = (function(){
         if (upd && now - upd > o.maxAgeMs) return;
         (m.outcomes || []).forEach(function(oc){
           var line = null;
-          if (m.key === "h2h") h2h.add(oc.name);
+          if (m.key.indexOf("h2h") === 0) (h2h[m.key] = h2h[m.key] || new Set()).add(oc.name);
           else if (m.key === "spreads") line = oc.name === home ? oc.point : -oc.point;
           else line = oc.point;
           var g = m.key + "|" + line;
@@ -356,14 +365,14 @@ var ARB = (function(){
       var c = collect(ev, o, now);
       c.groups.forEach(function(g){
         var names = Object.keys(g.outs);
-        var req = g.market === "h2h" ? c.h2h : new Set(g.market === "totals" ? ["Over", "Under"] : [ev.home_team, ev.away_team]);
+        var req = g.market.indexOf("h2h") === 0 ? (c.h2h[g.market] || new Set()) : new Set(g.market === "totals" ? ["Over", "Under"] : [ev.home_team, ev.away_team]);
         if (names.length < 2 || names.length !== req.size || !names.every(function(n){ return req.has(n); })) return;
         if (new Set(names.map(function(n){ return g.outs[n].book; })).size < 2) return;
         var s = stakes(g.outs, o.bank, o.round);
         if (s.inv >= 1) return;
         var pct = s.worst / s.total * 100;
         if (pct < o.minp) return;
-        var label = { h2h: "Voittaja", totals: "Yli/alle", spreads: "Tasoitus" }[g.market];
+        var label = { h2h: "Voittaja", h2h_3_way: "1X2 varsinainen peliaika", totals: "Yli/alle", spreads: "Tasoitus" }[g.market] || g.market;
         if (g.line !== null && g.line !== undefined) label += " " + (g.market === "spreads" && g.line > 0 ? "+" : "") + g.line;
         var books = names.slice().sort().map(function(n){ return n + "@" + g.outs[n].book; }).join(",");
         res.push({
@@ -393,7 +402,9 @@ const LS = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const API = "https://api.the-odds-api.com/v4";
-const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false };
+const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis"] };
+const KAMBI_OPS = [["ub","Unibet"],["paf","Paf"],["leo","LeoVegas"],["svenskaspel","Svenska Spel"]];
+const KAMBI_SPORTS = [["football","Jalkapallo"],["ice_hockey","Jääkiekko"],["basketball","Koripallo"],["tennis","Tennis"]];
 const COMMON = [["soccer_epl","Valioliiga","Jalkapallo"],["soccer_spain_la_liga","La Liga","Jalkapallo"],["soccer_germany_bundesliga","Bundesliiga","Jalkapallo"],["soccer_italy_serie_a","Serie A","Jalkapallo"],["soccer_france_ligue_one","Ligue 1","Jalkapallo"],["soccer_uefa_champs_league","Mestarien liiga","Jalkapallo"],["icehockey_nhl","NHL","Jääkiekko"],["basketball_nba","NBA","Koripallo"],["basketball_euroleague","Euroliiga","Koripallo"]];
 const MARKETS = [["h2h","Voittaja / 1X2"],["totals","Yli/alle"],["spreads","Tasoitus"]];
 const MEME_DEF = { minLiq: 15000, minVol: 20000, minTx: 150, minBuy: 0.55, minCh: 20, maxCh: 2000, maxAge: 24, maxRug: 40, minLp: 80, social: 1 };
@@ -457,6 +468,8 @@ function renderSettings(){
     h += `<label class="chip"><input type="checkbox" data-sport="${esc(k)}" ${cfg.sports.includes(k) ? "checked" : ""}>${esc(t)}</label>`;
   });
   $("#sports").innerHTML = h;
+  $("#kops").innerHTML = KAMBI_OPS.map(([k, t]) => `<label class="chip"><input type="checkbox" data-kop="${k}" ${cfg.kambiOps.includes(k) ? "checked" : ""}>${t}</label>`).join("");
+  $("#ksports").innerHTML = KAMBI_SPORTS.map(([k, t]) => `<label class="chip"><input type="checkbox" data-ksp="${k}" ${cfg.kambiSports.includes(k) ? "checked" : ""}>${t}</label>`).join("");
   $("#markets").innerHTML = MARKETS.map(([k, t]) => `<label class="chip"><input type="checkbox" data-mkt="${k}" ${cfg.markets.includes(k) ? "checked" : ""}>${t}</label>`).join("");
   renderBooks(); renderCost();
 }
@@ -472,7 +485,9 @@ function renderCost(){
 }
 $("#v-asetukset").addEventListener("input", e => {
   const t = e.target;
-  if (t.dataset.sport) cfg.sports = $$("[data-sport]:checked").map(x => x.dataset.sport);
+  if (t.dataset.kop) cfg.kambiOps = $$("[data-kop]:checked").map(x => x.dataset.kop);
+  else if (t.dataset.ksp) cfg.kambiSports = $$("[data-ksp]:checked").map(x => x.dataset.ksp);
+  else if (t.dataset.sport) cfg.sports = $$("[data-sport]:checked").map(x => x.dataset.sport);
   else if (t.dataset.mkt) cfg.markets = $$("[data-mkt]:checked").map(x => x.dataset.mkt);
   else if (t.dataset.book) cfg.books = $$("[data-book]:checked").map(x => x.dataset.book);
   else if (t.id === "notify"){ cfg.notify = t.checked; if (t.checked && "Notification" in window) Notification.requestPermission().catch(() => {}); }
@@ -509,24 +524,41 @@ async function fetchSport(sport){
   const rem = r.headers.get("x-requests-remaining"); if (rem !== null) credits = rem;
   return r.json();
 }
+async function fetchKambi(){
+  const p = new URLSearchParams({ ops: cfg.kambiOps.join(","), sports: cfg.kambiSports.join(","), market: "FI" });
+  const r = await fetch("/api/odds?" + p, { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status === 404 ? "palvelinfunktio puuttuu (toimii vain julkaistussa sovelluksessa)" : "HTTP " + r.status);
+  return r.json();
+}
 async function run(demo){
   toastErr("#err", "");
-  if (!demo){
-    if (!cfg.key){ toastErr("#err", "Lisää API-avain asetuksista."); return; }
-    if (!cfg.sports.length || !cfg.markets.length){ toastErr("#err", "Valitse asetuksista vähintään yksi sarja ja markkina."); return; }
-  }
+  const useOA = !!cfg.key && cfg.sports.length && cfg.markets.length;
+  const useK = cfg.kambiOps.length && cfg.kambiSports.length;
+  if (!demo && !useOA && !useK){ toastErr("#err", "Lisää API-avain tai valitse Kambi-vedonvälittäjät asetuksista."); return; }
   $("#run").disabled = true; $("#arbMeta").textContent = "Haetaan…";
   let events = [], errs = [];
   if (demo) events = DEMO;
-  else {
-    const res = await Promise.allSettled(cfg.sports.map(fetchSport));
-    res.forEach((r, i) => r.status === "fulfilled" ? events.push(...r.value) : errs.push(cfg.sports[i] + ": " + r.reason.message));
+  let srcInfo = "";
+  if (!demo){
+    const [oa, kb] = await Promise.all([
+      useOA ? Promise.allSettled(cfg.sports.map(fetchSport)) : Promise.resolve([]),
+      useK ? fetchKambi().catch(x => ({ error: x.message })) : Promise.resolve(null)
+    ]);
+    oa.forEach((r, i) => r.status === "fulfilled" ? events.push(...r.value) : errs.push(cfg.sports[i] + ": " + r.reason.message));
+    if (kb && kb.error) errs.push("Kambi: " + kb.error);
+    else if (kb){
+      if (kb.errors && kb.errors.length) errs.push("Kambi: " + kb.errors.join(", "));
+      const before = events.length;
+      events = OddsMerge.merge(events, kb.events);
+      srcInfo = ` · Kambi ${kb.count}${before ? `, ${events.matched} yhdistetty` : ""}`;
+    }
   }
   events.forEach(ev => (ev.bookmakers || []).forEach(b => { seenBooks[b.key] = b.title || b.key; }));
   if (!demo) LS.set("arb_books", seenBooks);
   renderBooks();
   const now = Date.now();
-  const arbs = ARB.find(events, { markets: demo ? ["h2h","totals","spreads"] : cfg.markets, books: demo ? [] : cfg.books, comm: parseComm(cfg.comm), maxAgeMs: cfg.maxage * 60000, bank: cfg.bank || 100, round: cfg.round, minp: cfg.minp, susp: cfg.susp || 8 }, now);
+  const mk = demo ? ["h2h","totals","spreads"] : [...new Set(cfg.markets.concat(cfg.markets.includes("h2h") ? ["h2h_3_way"] : [], useK ? ["h2h","h2h_3_way","totals"] : []))];
+  const arbs = ARB.find(events, { markets: mk, books: demo ? [] : cfg.books, comm: parseComm(cfg.comm), maxAgeMs: cfg.maxage * 60000, bank: cfg.bank || 100, round: cfg.round, minp: cfg.minp, susp: cfg.susp || 8 }, now);
   const fresh = demo ? new Set(arbs.map(a => a.key)) : syncHist(arbs, now);
   renderArbs(arbs, fresh, demo);
   if (!demo && fresh.size){
@@ -536,7 +568,7 @@ async function run(demo){
   if (errs.length) toastErr("#err", errs.join("\n"));
   lastArb = now;
   $("#arbCount").innerHTML = `${arbs.length}${demo ? "<small>demo</small>" : ""}`;
-  $("#arbMeta").innerHTML = `${events.length} ottelua tarkistettu${timer ? ` · seuraava ${hhmm(nextAt)}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
+  $("#arbMeta").innerHTML = `${events.length} ottelua tarkistettu${srcInfo}${timer ? ` · seuraava ${hhmm(nextAt)}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
   $("#run").disabled = false;
   setSub();
 }
@@ -573,7 +605,7 @@ $("#demo").addEventListener("click", () => run(true));
 $("#auto").addEventListener("click", e => {
   const b = e.currentTarget;
   if (timer){ clearInterval(timer); timer = null; b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); b.textContent = "Auto"; setLive("#arbLive", false, "Automaattihaku pois"); return; }
-  if (!cfg.key){ toastErr("#err", "Lisää API-avain asetuksista."); return; }
+  if (!cfg.key && !cfg.kambiOps.length){ toastErr("#err", "Lisää API-avain tai valitse Kambi-vedonvälittäjät asetuksista."); return; }
   const ms = Math.max(1, cfg.interval) * 60000;
   timer = setInterval(() => { nextAt = Date.now() + ms; run(false); }, ms);
   nextAt = Date.now() + ms;
@@ -758,7 +790,7 @@ renderSettings(); renderMemeFilters();
 if (pushHint() && "serviceWorker" in navigator) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(s => s && showSub(s.toJSON())).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 show(location.hash.slice(1) || "vedot");
-if (!cfg.key) $("#arbMeta").textContent = "Lisää API-avain asetuksista tai kokeile demoa.";
+if (!cfg.key) $("#arbMeta").textContent = cfg.kambiOps.length ? "Kambi-vedonvälittäjät haetaan ilman avainta. Paina Hae kertoimet." : "Lisää API-avain asetuksista tai kokeile demoa.";
 }
 </script>
 </body>

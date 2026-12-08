@@ -65,6 +65,9 @@ DEFAULTS = {
     "skip_started": True,
     "loop_seconds": 300,
     "db_path": "arbs.db",
+    "kambi_operators": [],             # esim. ["ub", "paf"] – ilmainen lisälähde ilman avainta
+    "kambi_sports": ["football", "ice_hockey", "basketball", "tennis"],
+    "kambi_market": "FI",
     "telegram_token": "",
     "telegram_chat_id": ""
 }
@@ -155,7 +158,7 @@ def collect_prices(ev, cfg, now):
     allowed = set(cfg["allowed_bookmakers"])
     blocked = set(cfg["blocked_bookmakers"])
     best = defaultdict(dict)
-    h2h_outcomes = set()
+    h2h_outcomes = defaultdict(set)   # markkina-avain -> lopputulokset (h2h, h2h_3_way)
 
     for bm in ev.get("bookmakers", []):
         key = bm["key"]
@@ -163,15 +166,15 @@ def collect_prices(ev, cfg, now):
             continue
         for m in bm.get("markets", []):
             mkey = m["key"]
-            if mkey not in cfg["markets"]:
+            if mkey not in cfg["markets"] and not (mkey == "h2h_3_way" and "h2h" in cfg["markets"]):
                 continue
             upd = parse_time(m.get("last_update") or bm.get("last_update"))
             if upd and now - upd > cfg["max_odds_age_seconds"]:
                 continue
             for o in m.get("outcomes", []):
                 name, price, point = o["name"], float(o["price"]), o.get("point")
-                if mkey == "h2h":
-                    h2h_outcomes.add(name)
+                if mkey.startswith("h2h"):
+                    h2h_outcomes[mkey].add(name)
                     line = None
                 elif mkey == "spreads":
                     # koti -1.5 on vastaveto vieraalle +1.5 -> sama ryhmä
@@ -208,8 +211,8 @@ def find_arbs(events, cfg, now):
         best, h2h_outcomes = collect_prices(ev, cfg, now)
 
         for (mkey, line), outs in best.items():
-            if mkey == "h2h":
-                required = h2h_outcomes
+            if mkey.startswith("h2h"):
+                required = h2h_outcomes[mkey]
             elif mkey == "totals":
                 required = {"Over", "Under"}
             else:
@@ -227,7 +230,7 @@ def find_arbs(events, cfg, now):
             worst_pct = worst / total * 100
             if worst_pct < cfg["min_profit_pct"]:
                 continue
-            market_label = {"h2h": "Voittaja", "totals": "Yli/alle", "spreads": "Tasoitus"}[mkey]
+            market_label = {"h2h": "Voittaja", "h2h_3_way": "1X2 varsinainen peliaika", "totals": "Yli/alle", "spreads": "Tasoitus"}.get(mkey, mkey)
             if line is not None:
                 market_label += f" {line:+g}" if mkey == "spreads" else f" {line:g}"
             books = ",".join(f"{n}@{v[2]}" for n, v in sorted(outs.items()))
@@ -424,13 +427,20 @@ def run_once(cfg, db, demo_file=None):
         with open(demo_file, encoding="utf-8") as f:
             events = json.load(f)
     else:
-        for sport in resolve_sports(cfg):
+        for sport in (resolve_sports(cfg) if cfg["api_key"] else []):
             try:
                 ev, rem = fetch_odds(cfg, sport)
                 events.extend(ev)
                 print(f"  {sport}: {len(ev)} ottelua (krediittejä jäljellä {rem})")
             except Exception as e:
                 print(f"  {sport}: virhe – {e}")
+
+    if cfg.get("kambi_operators") and not demo_file:
+        import sources
+        kev, kerr = sources.fetch_kambi(cfg["kambi_operators"], cfg["kambi_sports"], cfg.get("kambi_market", "FI"))
+        events, matched = sources.merge(events, kev)
+        print(f"  Kambi ({', '.join(cfg['kambi_operators'])}): {len(kev)} ottelua, {matched} yhdistetty"
+              + (f" – virheet: {'; '.join(kerr)}" if kerr else ""))
 
     arbs = find_arbs(events, cfg, now)
     new, n_closed = sync_db(db, arbs, now)
@@ -471,8 +481,8 @@ def main():
     if args.tg_test:
         ok = send_telegram(cfg, "✅ Arbitraasietsijä on yhteydessä.")
         return print("Testiviesti lähetetty." if ok else "Lähetys epäonnistui – tarkista token ja chat id.")
-    if not args.demo and not cfg["api_key"]:
-        sys.exit("API-avain puuttuu: lisää se config.jsoniin tai ympäristömuuttujaan ODDS_API_KEY.")
+    if not args.demo and not cfg["api_key"] and not cfg.get("kambi_operators"):
+        sys.exit("API-avain puuttuu: lisää se config.jsoniin tai ympäristömuuttujaan ODDS_API_KEY (tai käytä kambi_operators).")
     if args.bookmakers:
         return list_bookmakers(cfg)
 
