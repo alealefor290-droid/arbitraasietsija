@@ -202,6 +202,8 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 <section id="v-koti" data-title="Päivän analyysit">
   <div class="err" id="homeErr" role="alert"></div>
   <div class="lvs" id="hLive" hidden></div>
+  <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srchQ" type="search" placeholder="Hae joukkuetta, pelaajaa tai sarjaa" autocomplete="off" aria-label="Haku"><div class="srr" id="srchR" hidden></div></div>
+  <div class="ovw" id="hOvw"></div>
   <div class="chips row dayf" role="radiogroup" aria-label="Päivä"></div>
   <div class="hero">
     <div class="hero-h"><h3 style="margin:0">Päivän varmimmat</h3><span class="badge">5 + 3 + 3</span></div>
@@ -211,8 +213,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   </div>
   <h3 id="hNewsH">Uutisvinkit <span class="hint" style="font-weight:400" id="hNewsSt"></span></h3>
   <div class="hl" id="hNews"></div>
-  <h3>Muut vedot</h3>
-  <div class="stt" id="hStats"></div>
+  <div class="stt" id="hStats" hidden></div>
   <h3 style="font-size:16px!important">Parhaat kohteet tänään <span class="chev">›</span></h3>
   <div id="hBest"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
   <div class="qtiles" id="hQuick" hidden></div>
@@ -389,7 +390,7 @@ details.flt[open] summary::after{content:"–"}
 </style>
 <section id="v-avustaja" data-title="Avustaja" hidden>
   <div id="chatLog" class="chatlog"></div>
-  <div class="chips row" id="chatEx"></div>
+  <div class="sqg" id="chatEx"></div>
   <form id="chatF" class="chatf"><input id="chatQ" autocomplete="off" placeholder="Kysy mitä tahansa päivän vedoista…" aria-label="Kysymys"><button class="send" aria-label="Lähetä"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
   <p class="note">Tekoäly (ilmainen taso) selittää sovelluksen dataa. Se voi erehtyä – kertoimet ja EV tulevat aina suoraan datasta. Ei sijoitusneuvo.</p>
 </section>
@@ -746,7 +747,7 @@ input,select,textarea{border-radius:12px!important;background:rgba(255,255,255,.
 .oddt td{padding:0 3px}
 .oddt td:first-child{white-space:nowrap}
 .bk{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--f)}
-.bk i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:800 12px var(--f);font-style:normal;color:#fff}
+.bk i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:700 11.5px var(--f);font-style:normal;color:var(--tx2);box-shadow:inset 0 0 0 1px var(--bd2)}
 .oc2{display:block;text-align:center;padding:8px 4px;border-radius:9px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(167,139,250,.12);font:600 14.5px var(--f)}
 .oc2.best{background:rgba(139,92,246,.24);box-shadow:inset 0 0 0 1.5px #A78BFA;color:#fff}
 .oc2 small{display:block;font:500 10.5px var(--f);color:var(--ok-ink)}
@@ -765,55 +766,6 @@ input,select,textarea{border-radius:12px!important;background:rgba(255,255,255,.
 #sureTabs button{border-radius:10px!important;border:0!important}
 #sureTabs button.on{background:linear-gradient(135deg,#8B5CF6,#7C3AED)!important;color:#fff!important}
 #sureTabs button.on::after,#sureTabs::after{display:none!important}
-/* ===== Lasiteema: läpikuultavat, sumeat ja pehmeät pinnat värikkään taustan päällä ===== */
-:root{--gl:rgba(255,255,255,.06);--gl2:rgba(255,255,255,.1);--glb:rgba(255,255,255,.12);--glh:rgba(255,255,255,.22);--blur:saturate(160%) blur(18px)}
-body{background:#07051A!important}
-body::before{inset:0!important;background:
-  radial-gradient(38% 26% at 88% 4%,rgba(139,92,246,.55),transparent 70%),
-  radial-gradient(34% 24% at 6% 30%,rgba(59,130,246,.32),transparent 70%),
-  radial-gradient(40% 26% at 92% 62%,rgba(217,70,239,.24),transparent 70%),
-  radial-gradient(44% 28% at 12% 92%,rgba(99,102,241,.30),transparent 70%)!important;filter:blur(8px)}
-.panel,.hlc,.mt,.val,.fi,.gm,.lst,.tok,.mc,.board,.stt>div,.kpi>div,.hero,.msg.a,.ni,.rli,.mrow,.chatf,.more button{
-  background:linear-gradient(180deg,var(--gl2),var(--gl))!important;
-  -webkit-backdrop-filter:var(--blur)!important;backdrop-filter:var(--blur)!important;
-  box-shadow:inset 0 1px 0 var(--glh),inset 0 0 0 1px var(--glb),0 10px 30px rgba(5,2,20,.28)!important;
-  border-radius:22px!important;border:0!important}
-.hlc.top1,.ni.new,.ox div.hi,.ptiles div.hi{background:linear-gradient(135deg,rgba(167,139,250,.32),rgba(139,92,246,.10))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(196,181,253,.45),0 10px 34px rgba(124,58,237,.25)!important}
-.hero{padding:16px!important}
-.hero .hlc{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03))!important}
-.ox div,.ptiles div,.oc2,.chip,.seg,#sureTabs,.mtabs,input,select,textarea,.btn{background:rgba(255,255,255,.06)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.09)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.chip,.dayf .chip{border-radius:99px!important;padding-inline:14px!important}
-.seg,#sureTabs,.mtabs{border-radius:99px!important}
-.seg button,#sureTabs button,.mtabs button{border-radius:99px!important}
-.seg button.on,#sureTabs button.on,.mtabs button.on,.dayf .chip:has(input:checked),.chip:has(input:checked){background:linear-gradient(135deg,rgba(167,139,250,.9),rgba(124,58,237,.85))!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(124,58,237,.35)!important}
-.btn{border-radius:16px!important;font-weight:600!important}
-.btn.pri{background:linear-gradient(135deg,rgba(167,139,250,.95),rgba(124,58,237,.9))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(124,58,237,.35)!important}
-.ox div,.oc2{border-radius:12px!important}
-.ptiles div{border-radius:16px!important}
-.oc2.best,.ox div.hi{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1.5px rgba(196,181,253,.8)!important;background:rgba(139,92,246,.3)!important}
-.evb{border-radius:99px!important;background:rgba(167,139,250,.18)!important;box-shadow:inset 0 0 0 1px rgba(196,181,253,.35)!important}
-.evb.g{background:rgba(74,222,128,.14)!important;box-shadow:inset 0 0 0 1px rgba(74,222,128,.35)!important}
-.tag{border-radius:99px!important}
-.rk{border-radius:12px!important}
-.bell,.corner{background:rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.1)!important}
-.corner{color:#86EFAC}
-nav{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:540px;border-radius:26px!important;padding:6px!important;
-  background:rgba(20,14,44,.55)!important;-webkit-backdrop-filter:saturate(170%) blur(22px)!important;backdrop-filter:saturate(170%) blur(22px)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.1),0 12px 40px rgba(0,0,0,.45)!important}
-nav button{border-radius:18px!important;min-height:52px!important}
-nav button.on{background:rgba(167,139,250,.18)!important;color:#DDD6FE!important}
-nav button.on::before{display:none!important}
-.sheet{background:rgba(16,11,36,.78)!important;-webkit-backdrop-filter:saturate(160%) blur(26px);backdrop-filter:saturate(160%) blur(26px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 -10px 40px rgba(0,0,0,.4)}
-.sheet.full{background:rgba(10,7,26,.82)!important}
-.pgbar{background:rgba(10,7,26,.55)!important}
-.msg.u{background:linear-gradient(135deg,rgba(167,139,250,.9),rgba(109,40,217,.85))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(124,58,237,.3)!important;border-radius:22px 22px 8px 22px!important}
-.msg.a{border-radius:22px 22px 22px 8px!important}
-.chatf{border-radius:99px!important}
-.dt th,.dt td{border-color:rgba(255,255,255,.07)!important}
-h3{font-weight:650!important}
-.hlc b,.mc h5{font-weight:600!important}
-header h1{font-weight:700!important;letter-spacing:-.025em!important}
-@media (prefers-reduced-transparency:reduce){.panel,.hlc,.mt,.val,.fi,.mc,.hero,nav,.sheet{background:#1A1433!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 /* yksityiskohdat */
 .hlc.sure{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;padding:12px 14px!important;gap:12px!important}
 .hlc.sure .sw{display:none}
@@ -835,6 +787,131 @@ header h1{font-weight:700!important;letter-spacing:-.025em!important}
 .hlc.sure>div>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lgt{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden}
 .btn,.btn.pri{text-transform:none!important;letter-spacing:0!important}
+/* ===================== PREMIUM: hillitty tumma, violetti vain tärkeisiin kohtiin ===================== */
+:root{--bg0:#080A12;--bg1:#0D1020;--card:#14182A;--elev:#1B2035;--acc:#963CFF;--acc2:#B77AFF;--glow:#7136C9;--tx:#F5F3FA;--tx2:#9298AD;--pos:#35D6A0;--neg:#F07183;
+  --bd:rgba(255,255,255,.06);--bd2:rgba(255,255,255,.1);--r:18px;
+  --ink:var(--tx);--mut:var(--tx2);--line:var(--bd);--sun:var(--acc);--ok-ink:var(--pos);--no-ink:var(--neg);--surface:var(--card);--raise:var(--elev);--fill:var(--elev)}
+body{background:var(--bg0)!important;color:var(--tx)}
+body::before{inset:0!important;filter:none!important;background:radial-gradient(70% 32% at 85% -6%,rgba(113,54,201,.22),transparent 70%)!important}
+body::after{display:none!important}
+header{padding-left:20px!important;padding-right:20px!important}
+main{padding-left:20px!important;padding-right:20px!important}
+header h1{font:700 28px/1.15 var(--f)!important;letter-spacing:-.03em!important;margin:22px 0 4px!important}
+.sub{font-size:13.5px!important;color:var(--tx2)!important}
+h3{font:600 17px/1.3 var(--f)!important;letter-spacing:-.015em!important;color:var(--tx)!important;margin:28px 2px 12px!important}
+.hint,.note{color:var(--tx2)!important}
+.logo{color:var(--acc2)!important}.logo svg{filter:none!important}
+/* kortit: tasainen pinta, hento reuna, ei hehkua */
+.panel,.hlc,.mt,.val,.fi,.gm,.lst,.tok,.mc,.board,.stt>div,.kpi>div,.ni,.rli,.mrow,.more button,.msg.a,.arb{
+  background:var(--card)!important;box-shadow:inset 0 0 0 1px var(--bd)!important;border-radius:var(--r)!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.panel{padding:16px!important}
+.hero{background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+.hero::before,.hero::after{display:none!important}
+.hlc.top1{background:var(--card)!important;box-shadow:inset 0 0 0 1px rgba(150,60,255,.45)!important}
+.ox div,.ptiles div,.oc2,.chip,.seg,#sureTabs,.mtabs,input,select,textarea,.btn{background:var(--elev)!important;box-shadow:inset 0 0 0 1px var(--bd)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.chip,.dayf .chip{border-radius:10px!important;font:500 13.5px var(--f)!important;color:var(--tx)!important}
+.seg,#sureTabs,.mtabs{border-radius:12px!important;padding:3px!important}
+.seg button,#sureTabs button,.mtabs button{border-radius:9px!important;font:500 13.5px var(--f)!important;color:var(--tx2)!important}
+.seg button.on,#sureTabs button.on,.mtabs button.on,.dayf .chip:has(input:checked),.chip:has(input:checked){background:var(--acc)!important;color:#fff!important;box-shadow:none!important}
+.btn{border-radius:12px!important;font:600 14.5px var(--f)!important;color:var(--tx)!important}
+.btn.pri{background:var(--acc)!important;color:#fff!important;box-shadow:none!important}
+.board .big,.kpi b,.stt b{text-shadow:none!important;color:var(--tx)!important}
+.evb{background:rgba(150,60,255,.14)!important;color:var(--acc2)!important;box-shadow:none!important;border-radius:8px!important;font:600 12px var(--f)!important;padding:4px 8px!important}
+.evb.g,.pp{background:rgba(53,214,160,.12)!important;color:var(--pos)!important;box-shadow:none!important}
+.tag{border-radius:7px!important}
+.tag.ok{background:rgba(53,214,160,.12)!important;color:var(--pos)!important}
+.tag.no{background:rgba(240,113,131,.12)!important;color:var(--neg)!important}
+.rk,.sic u{background:var(--acc)!important;box-shadow:none!important}
+.sic{background:var(--elev)!important;box-shadow:inset 0 0 0 1px var(--bd)!important;border-radius:12px!important}
+.lsh{color:var(--tx2)!important;font:600 11.5px var(--f)!important;letter-spacing:.06em!important}
+.ox div.hi,.oc2.best,.ptiles div.hi{background:rgba(150,60,255,.16)!important;box-shadow:inset 0 0 0 1.5px var(--acc)!important;color:#fff!important}
+.bell,.corner{background:var(--card)!important;box-shadow:inset 0 0 0 1px var(--bd)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.corner{color:var(--tx2)!important;font:500 12px var(--f)!important}
+.corner .lv i{background:var(--pos)!important;box-shadow:0 0 0 3px rgba(53,214,160,.15)!important}
+.bell .dot{background:var(--acc)!important}
+/* alapalkki: hillitty, ääriviivakuvakkeet, violetti valinta */
+nav{left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;border-radius:0!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;
+  background:rgba(13,16,32,.96)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 1px 0 var(--bd)!important;grid-template-columns:repeat(5,1fr)!important}
+nav button{border-radius:12px!important;min-height:50px!important;color:var(--tx2)!important;font:500 10.5px var(--f)!important;background:none!important}
+nav button.on{color:var(--acc2)!important;background:none!important}
+nav button.on::before{display:block!important;content:""!important;position:absolute!important;top:-6px!important;left:35%!important;right:35%!important;height:2px!important;border-radius:2px!important;background:var(--acc)!important;box-shadow:none!important}
+nav svg{stroke-width:1.7}
+nav .dot{background:var(--acc)!important;color:#fff!important}
+.sheet{background:var(--bg1)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 1px 0 var(--bd2)!important}
+.sheet.full{background:var(--bg0)!important}
+.pgbar{background:rgba(8,10,18,.94)!important}
+.msg.u{background:var(--acc)!important;box-shadow:none!important;border-radius:18px 18px 6px 18px!important}
+.msg.a{border-radius:18px 18px 18px 6px!important}
+.msg .av{background:rgba(150,60,255,.18)!important;color:var(--acc2)!important;box-shadow:none!important}
+.chatf{background:var(--card)!important;box-shadow:inset 0 0 0 1px var(--bd)!important;border-radius:16px!important}
+.chatf .send{background:var(--acc)!important}
+.dt th,.dt td{border-color:var(--bd)!important}
+.hb .hbt{background:var(--elev)!important}
+/* haku ja päivän analyysi */
+.srch{position:relative;margin:4px 0 14px}
+.srch input{width:100%;box-sizing:border-box;height:46px;padding:0 14px 0 42px;font:500 15px var(--f)!important;border-radius:14px!important;background:var(--card)!important;outline:none}
+.srch input:focus{box-shadow:inset 0 0 0 1.5px var(--acc)!important}
+.srch svg{position:absolute;left:14px;top:13px;width:20px;height:20px;color:var(--tx2)}
+.srr{position:absolute;left:0;right:0;top:52px;z-index:6;background:var(--elev);border-radius:14px;box-shadow:inset 0 0 0 1px var(--bd2),0 18px 40px rgba(0,0,0,.5);overflow:hidden}
+.srr div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--bd);cursor:pointer}
+.srr div:last-child{border-bottom:0}
+.srr b{display:block;font:600 14px var(--f)}.srr span{font-size:12px;color:var(--tx2)}
+.ovw{border-radius:20px;padding:18px;margin:0 0 6px;background:linear-gradient(160deg,#1A1535 0%,var(--card) 55%)!important;box-shadow:inset 0 0 0 1px var(--bd)}
+.ovw .t{display:flex;align-items:center;gap:8px;font:600 13px var(--f);color:var(--acc2)}
+.ovw .t i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(150,60,255,.18);font-style:normal}
+.ovw h2{font:650 21px/1.3 var(--f);letter-spacing:-.02em;margin:10px 0 14px;color:var(--tx)}
+.ovw .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ovw .g div{background:rgba(255,255,255,.035);border-radius:12px;padding:10px 12px;box-shadow:inset 0 0 0 1px var(--bd)}
+.ovw .g b{display:block;font:700 20px/1.1 var(--f);letter-spacing:-.02em}
+.ovw .g span{font-size:11.5px;color:var(--tx2)}
+.ovw h2{font-size:18px!important}.ovw h2::after,.ovw h2::before{display:none!important}
+#tipLg .chip:has(input:checked),#homeLg .chip:has(input:checked),#sureF .chip:has(input:checked){background:rgba(150,60,255,.12)!important;color:var(--acc2)!important;box-shadow:inset 0 0 0 1px rgba(150,60,255,.5)!important}
+/* otteluanalyysi: joukkuemerkit, jakauma, vertailupalkit, muoto */
+.teams .bd{position:relative;width:56px!important;height:62px!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0 auto 8px!important}
+.teams .bd svg{position:absolute;inset:0;width:100%;height:100%}
+.teams .bd b{position:relative;display:grid;place-items:center;height:100%;font:700 16px var(--f);color:var(--tx);letter-spacing:.02em}
+.teams b{font:600 15px/1.25 var(--f)!important}
+.pdist{display:flex;gap:3px;height:8px;margin:2px 0 12px}
+.pdist i{border-radius:4px}
+.evrows{display:grid;gap:6px;margin-top:4px}
+.evrows div{display:grid;grid-template-columns:1fr auto 70px;gap:10px;align-items:center;font-size:13.5px;color:var(--tx2)}
+.evrows b{font:600 15px var(--f);color:var(--tx)}
+.evrows em{font-style:normal;text-align:right;font:600 13px var(--f)}
+.evrows em.p{color:var(--pos)}.evrows em.n{color:var(--tx2)}
+.dh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--tx2);margin:-2px 0 8px}
+.dh b{font-weight:600}
+.du{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px 10px;margin:12px 0}
+.du>b{font:600 15px var(--f);color:var(--tx2)}.du>b:nth-of-type(2){text-align:right}
+.du>b.hi{color:var(--tx)}
+.du .dl{font-size:12px;color:var(--tx2);text-align:center}
+.du .dbar{height:5px;border-radius:3px;background:var(--elev);overflow:hidden;display:flex}
+.du .dbar.l{justify-content:flex-end}
+.du .dbar i{height:100%;border-radius:3px;background:#4B5273}
+.du .dbar i.hi{background:var(--acc)}
+.du.f{grid-template-columns:1fr auto 1fr}
+.du.f>:last-child{justify-self:end}
+.fd{display:inline-flex;gap:3px}
+.fd i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:700 10.5px var(--f);font-style:normal}
+.fd i.w{background:rgba(53,214,160,.16);color:var(--pos)}.fd i.l{background:rgba(240,113,131,.14);color:var(--neg)}.fd i.d{background:var(--elev);color:var(--tx2)}
+.oc2 small.neg{color:var(--tx2)!important}
+.oc2{font:600 14.5px var(--f)!important;font-feature-settings:"tnum" 1}
+.oc2 small{color:var(--pos)}
+#mkTabs{display:flex;overflow-x:auto;scrollbar-width:none}#mkTabs button{white-space:nowrap;flex:1 0 auto;padding:8px 12px}
+/* avustaja */
+.sqg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.sq{display:grid;gap:4px;text-align:left;padding:14px;border:0;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--bd);color:var(--tx);cursor:pointer;font-family:var(--f)}
+.sq:active{transform:scale(.98)}
+.sq i{font-style:normal;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(150,60,255,.14);color:var(--acc2);font-size:15px;margin-bottom:4px}
+.sq b{font:600 14px var(--f)}
+.sq span{font-size:12px;line-height:1.35;color:var(--tx2)}
+.msg{font-size:14.5px!important;line-height:1.55!important}
+.msg.a{background:var(--card)!important}
+.think{display:inline-flex;align-items:center;gap:4px;color:var(--tx2)}
+.think i{width:5px;height:5px;border-radius:50%;background:var(--acc2);animation:th 1.2s infinite ease-in-out}
+.think i:nth-child(2){animation-delay:.15s}.think i:nth-child(3){animation-delay:.3s}
+@keyframes th{0%,80%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.mrow{background:var(--elev)!important}
+#v-avustaja .note{text-align:center;font-size:12px}
 /* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
 html,body{height:100%;overflow:hidden}
 .app>*{flex-shrink:0}
@@ -845,12 +922,11 @@ nav{left:0!important;right:0!important;margin:0 auto;transform:none!important;-w
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden></div>
 
 <nav id="nav" aria-label="Päävalikko">
-  <button data-v="koti" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Koti</button>
-  <button data-v="arvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h3M8 17h6"/></svg>Vinkit<span class="dot" id="dotVal" hidden></span></button>
-  <button data-v="avustaja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI</button>
-  <button data-v="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Historia</button>
-  <button data-v="kassa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>Kassa</button>
-  <button data-v="lisaa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Lisää<span class="dot" id="dotMeme" hidden></span></button>
+  <button data-v="koti" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Koti</button>
+  <button data-v="arvo" data-t="ottelut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Ottelut</button>
+  <button data-v="arvo" data-t="arvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Kertoimet<span class="dot" id="dotVal" hidden></span></button>
+  <button data-v="avustaja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI</button>
+  <button data-v="lisaa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Lisää<span class="dot" id="dotMeme" hidden></span></button>
 </nav>
 </div>
 
@@ -1374,10 +1450,10 @@ function show(v){
   if (!VIEWS.includes(v)) v = "koti";
   view = v; document.body.dataset.v = v;
   VIEWS.forEach(x => { $("#v-" + x).hidden = x !== v; });
-  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (/^(historia|asetukset|meemit|seuranta)$/.test(v) && b.dataset.v === "lisaa")));
+  navSync();
   $(".corner").style.display = v === "seuranta" ? "none" : "";
   if (v === "koti") renderHome();
-  $("#ttl").textContent = $("#v-" + v).dataset.title;
+  $("#ttl").textContent = v === "arvo" ? (tipView === "ottelut" ? "Ottelut" : "Kertoimet") : $("#v-" + v).dataset.title;
   if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
   if (v === "meemit"){ $("#dotMeme").hidden = true; memeStart(); } else memeStop();
   if (v === "vedot" && $("#dotArb")) $("#dotArb").hidden = true;
@@ -1402,10 +1478,15 @@ function setSub(){
   }[view];
   $("#sub").textContent = s;
 }
-$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.v === "lisaa") return openMore(); show(b.dataset.v); });
+function navSync(){
+  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === "arvo" ? view === "arvo" && (b.dataset.t === "ottelut") === (tipView === "ottelut") : b.dataset.v === view || (/^(historia|asetukset|meemit|seuranta|data|kassa)$/.test(view) && b.dataset.v === "lisaa")));
+}
+$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.v === "lisaa") return openMore(); show(b.dataset.v); if (b.dataset.t){ const t = $(`#tipSeg [data-t=${b.dataset.t}]`); if (t) t.click(); navSync(); } });
 function openMore(){
   const it = (v, t, d, svg) => `<button data-mv="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg><span><b style="display:block">${t}</b><span class="hint" style="font-weight:400">${d}</span></span></button>`;
   showSheet(`<h4 id="shT" style="font:700 22px/1.2 var(--f);margin:6px 0 4px">Lisää</h4><div class="more">
+    ${it("data", "Historia", "Ehdotusten osumat, CLV ja tulokset", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}
+    ${it("kassa", "Kassa", "Omat vedot, tulos ja panokset", '<path d="M4 7a2 2 0 0 1 2-2h11v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/>')}
     ${it("meemit", "Meemit", "Uudet Solana-meemikolikot", '<path d="M12 3c3 2.5 4.5 5.5 4.5 9.5 0 1.6-.3 3.1-.9 4.5H8.4c-.6-1.4-.9-2.9-.9-4.5C7.5 8.5 9 5.5 12 3z"/><circle cx="12" cy="10" r="1.5"/><path d="M9 17l-2 4M15 17l2 4"/>')}
     ${it("seuranta", "Seuranta", "Seuraamasi pelit reaaliajassa", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}
     ${it("historia", "Arbitraasihistoria", "Tällä laitteella löydetyt", '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')}
@@ -1678,6 +1759,8 @@ $("#tipSeg").addEventListener("click", e => {
   $$("#tipSeg button").forEach(x => x.classList.toggle("on", x === b));
   if (tipView === "erikois") loadProps(false);
   ["arvo", "liike", "uutiset", "ottelut", "buustit", "erikois"].forEach(v => { $("#t" + v[0].toUpperCase() + v.slice(1)).hidden = v !== tipView; });
+  if (typeof navSync === "function") navSync();
+  if (view === "arvo") $("#ttl").textContent = tipView === "ottelut" ? "Ottelut" : "Kertoimet";
   if (tipView === "uutiset") loadTipNews(false);
   renderTips();
 });
@@ -2879,6 +2962,10 @@ const BET_LABEL = { val: "Arvoveto", prop: "Erikoisveto", boost: "Buusti", move:
 // etusivun tilastoruudut ja parhaat ottelut
 function renderStatsBest(){
   const nVal = allBets.filter(b => b.t !== "move").length;
+  const best0 = allBets[0], ov = $("#hOvw");
+  if (ov) ov.innerHTML = `<div class="t"><i></i>Päivän analyysi · päivitetty ${hhmm(valUpdated)}</div>
+    <h2>${nVal ? `${nVal} arvokohdetta ${lastEvents.length} ottelusta.${best0 ? ` Kärjessä ${esc(best0.pick)}${best0.odds ? " " + best0.odds.toFixed(2) : ""} (${esc(best0.tag)}).` : ""}` : `Analysoitu ${lastEvents.length} ottelua – ei vahvoja arvokohteita juuri nyt.`}</h2>
+    <div class="g"><div><b>${nVal}</b><span>Arvokohdetta</span></div><div><b>${lastEvents.length}</b><span>Ottelua</span></div><div><b style="color:var(--pos)">${best0 ? esc(best0.tag) : "–"}</b><span>Paras arvo</span></div></div>`;
   $("#hStats").innerHTML = `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><b>${nVal}</b><span>Arvokohdetta</span></div>
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><b>${lastEvents.length}</b><span>Analysoitua ottelua</span></div>`;
   // paras arvo per ottelu (päämarkkina)
@@ -2897,6 +2984,23 @@ function renderStatsBest(){
   }).join("") : `<div class="empty" style="padding:18px"><b>Ei arvokohteita juuri nyt</b>Lista päivittyy, kun kertoimet liikkuvat.</div>`;
 }
 let bestShown = [];
+// haku: joukkue, pelaaja tai sarja
+(function(){
+  const q = $("#srchQ"), r = $("#srchR"); if (!q) return; let res = [];
+  const run2 = () => {
+    const t = q.value.trim().toLowerCase(); if (t.length < 2){ r.hidden = true; return; }
+    const now = Date.now();
+    res = lastEvents.filter(e => Date.parse(e.commence_time) > now - 3 * 3600e3 && `${e.home_team} ${e.away_team} ${e.sport_title} ${(TIP_LEAGUES.find(l => l.id === leagueOf(e)) || {}).label || ""}`.toLowerCase().includes(t))
+      .sort((a, b) => Date.parse(a.commence_time) - Date.parse(b.commence_time)).slice(0, 8);
+    r.innerHTML = res.length ? res.map((e, i) => { const A = mainGroup(e, now); const lg = TIP_LEAGUES.find(l => l.id === leagueOf(e) && l.id !== "muut");
+      return `<div data-sr="${i}"><i class="sic sm" style="margin:0">${sportIco(e)}</i><span><b>${esc(e.home_team)} – ${esc(e.away_team)}</b><span>${esc(lg ? lg.label : e.sport_title || "")} · ${esc(fmtTime(e.commence_time))}</span></span><span>${A ? A.names.length + " kerrointa" : ""}</span></div>`; }).join("")
+      : `<div style="cursor:default"><span></span><span><b>Ei osumia</b><span>Kokeile joukkueen nimeä, esim. "Tappara"</span></span><span></span></div>`;
+    r.hidden = false;
+  };
+  q.addEventListener("input", run2); q.addEventListener("focus", run2);
+  r.addEventListener("click", e => { const d = e.target.closest("[data-sr]"); if (!d || !res[+d.dataset.sr]) return; r.hidden = true; q.blur(); openMatch(res[+d.dataset.sr]); });
+  document.addEventListener("click", e => { if (!e.target.closest(".srch")) r.hidden = true; });
+})();
 $("#hBest").addEventListener("click", e => { const c = e.target.closest("[data-bi]"); if (c && bestShown[+c.dataset.bi]) openMatch(bestShown[+c.dataset.bi].evo); });
 function renderAllBets(){
   const el = $("#hTop"); if (!el || !valUpdated) return;
@@ -3028,7 +3132,7 @@ function fillAiSummary(ev){
   }).catch(e => { if (document.body.contains(el)) { if (/avain puuttuu/.test(e.message)) el.remove(); else out.textContent = "Yhteenvetoa ei saatu: " + e.message; } });
 }
 let chat = []; try { chat = JSON.parse(sessionStorage.getItem("arbit_chat") || "[]"); } catch {}
-const CHAT_EX = ["Mitkä ovat tämän päivän parhaat kohteet ja miksi?", "Mikä on päivän varmin veto?", "Onko tänään hyviä buusteja?", "Selitä mitä EV tarkoittaa"];
+const CHAT_EX = [["✦", "Päivän parhaat kohteet", "Mitkä ovat tämän päivän parhaat kohteet ja miksi?"], ["◎", "Varmin veto", "Mikä on päivän varmin veto ja mihin se perustuu?"], ["↗", "Buustit", "Onko tänään hyviä buusteja?"], ["⚑", "Poissaolot", "Mitkä poissaolot tai uutiset vaikuttavat tämän päivän otteluihin?"]];
 function chatCtx(q){
   const L = [], now = Date.now(), SP = { jalkapallo: "Jalkapallo", jaakiekko: "Jääkiekko", koripallo: "Koripallo", tennis: "Tennis", muut: "Muut lajit" };
   const evOf = b => b.x && (b.x.evo || b.x.ev) || lastEvents.find(e => `${e.home_team} – ${e.away_team}` === b.event) || null;
@@ -3066,11 +3170,12 @@ function chatCtx(q){
 function renderChat(){
   const log = $("#chatLog");
   const mentions = t => { if (!valUpdated) return ""; const low = String(t).toLowerCase(), seen = new Set();
-    const hits = buildAllBets().filter(b => { const [h, a] = String(b.event).split(" – "); const ok = [h, a].some(x => x && x.length > 3 && low.includes(x.toLowerCase().split(" ")[0])) && !seen.has(b.event); if (ok) seen.add(b.event); return ok; }).slice(0, 4);
-    return hits.length ? `<div class="mrows">${hits.map(b => `<div class="mrow" data-mb="${esc(b.event)}|${esc(b.pick)}"><i>${/jää|nhl|liiga|hockey/i.test(b.sub + b.event) ? "🏒" : "⚽"}</i><div><b>${esc(b.event)}</b><span>${esc(b.pick)}${b.odds ? " (" + b.odds.toFixed(2) + ")" : ""}</span></div><span class="evb g">EV ${esc(b.tag)}</span></div>`).join("")}</div>` : ""; };
-  log.innerHTML = chat.length ? chat.map(m => `<div class="msg ${m.role === "user" ? "u" : "a"}${m.err ? " err" : ""}">${m.role === "user" ? "" : '<i class="av">✦</i>'}${esc(m.content)}${m.role !== "user" && !m.err && !m.pending ? mentions(m.content) : ""}</div>`).join("")
+    const has = x => { x = String(x || "").toLowerCase(); if (x.length > 3 && low.includes(x)) return true; const w = x.split(" ").find(w => w.length >= 5); return !!w && new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "") + "\\b").test(low); };
+    const hits = buildAllBets().filter(b => { const [h, a] = String(b.event).split(" – "); const ok = (has(h) || has(a)) && !seen.has(b.event); if (ok) seen.add(b.event); return ok; }).slice(0, 3);
+    return hits.length ? `<div class="mrows">${hits.map(b => { const e = (b.x && (b.x.evo || b.x.ev)) || lastEvents.find(x => `${x.home_team} – ${x.away_team}` === b.event); return `<div class="mrow" data-mb="${esc(b.event)}|${esc(b.pick)}"><i>${e && e.home_team ? sportIco(e) : "⚽"}</i><div><b>${esc(b.event)}</b><span>${esc(b.pick)}${b.odds ? " (" + b.odds.toFixed(2) + ")" : ""}</span></div><span class="evb g">EV ${esc(b.tag)}</span></div>`; }).join("")}</div>` : ""; };
+  log.innerHTML = chat.length ? chat.map(m => `<div class="msg ${m.role === "user" ? "u" : "a"}${m.err ? " err" : ""}">${m.role === "user" ? "" : '<i class="av">✦</i>'}${m.pending ? '<span class="think">Analysoidaan kertoimia, mallia ja uutisia<i></i><i></i><i></i></span>' : esc(m.content)}${m.role !== "user" && !m.err && !m.pending ? mentions(m.content) : ""}</div>`).join("")
     : `<div class="msg a"><i class="av">✦</i>Hei! Kysy minulta päivän vedoista. Vastaan sovelluksen ajantasaisen datan perusteella: arvovedot, päivän varmimmat, buustit ja erikoisvedot.</div>`;
-  $("#chatEx").innerHTML = CHAT_EX.map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+  $("#chatEx").innerHTML = chat.length ? "" : CHAT_EX.map(([i, t, q]) => `<button class="sq" data-q="${esc(q)}"><i>${i}</i><b>${esc(t)}</b><span>${esc(q)}</span></button>`).join("");
   const ap = document.querySelector(".app"); if (ap) ap.scrollTop = ap.scrollHeight;
 }
 async function askChat(q){
@@ -3270,11 +3375,21 @@ function showSheet(html, full){
   requestAnimationFrame(() => { sh.classList.add("on"); sc.classList.add("on"); });
   sh.scrollTop = 0; $("#shX").focus();
 }
-const BOOKC = { veikkaus: ["V", "#1B4DB1"], unibet: ["U", "#147B45"], paf: ["P", "#D7263D"], leovegas: ["L", "#F28C28"], smarkets: ["S", "#00A86B"], matchbook: ["M", "#2B2B2B"], pinnacle: ["P", "#0B2545"], betsson: ["B", "#F26522"], nordicbet: ["N", "#0E3A70"], coolbet: ["C", "#2F2F7A"], polymarket: ["P", "#2E5CFF"], kalshi: ["K", "#11B886"], betfair: ["B", "#C7A200"], "888": ["8", "#F28C00"], williamhill: ["W", "#163A6F"], bwin: ["b", "#222"] };
+const BOOKC_UNUSED = { veikkaus: ["V", "#1B4DB1"], unibet: ["U", "#147B45"], paf: ["P", "#D7263D"], leovegas: ["L", "#F28C28"], smarkets: ["S", "#00A86B"], matchbook: ["M", "#2B2B2B"], pinnacle: ["P", "#0B2545"], betsson: ["B", "#F26522"], nordicbet: ["N", "#0E3A70"], coolbet: ["C", "#2F2F7A"], polymarket: ["P", "#2E5CFF"], kalshi: ["K", "#11B886"], betfair: ["B", "#C7A200"], "888": ["8", "#F28C00"], williamhill: ["W", "#163A6F"], bwin: ["b", "#222"] };
 function bookBadge(title){
-  const k = String(title || "").toLowerCase().replace(/[^a-z0-9]/g, ""), hit = Object.keys(BOOKC).find(x => k.startsWith(x) || k.includes(x));
-  const [ch, c] = hit ? BOOKC[hit] : [String(title || "?").trim()[0] || "?", "#4C3D8F"];
+  // neutraali kirjaintunnus (ei vedonvälittäjien logoja tai värejä)
+  const ch = String(title || "?").trim()[0] || "?", c = "var(--elev)";
   return `<span class="bk"><i style="background:${c}">${esc(ch.toUpperCase())}</i>${esc(String(title).split(", ")[0])}</span>`;
+}
+// kerroinvertailun taulukko: cols [{n, head}] – paras korostettu, ero reiluun hintaan näkyvissä
+function oddsTable(A, cols){
+  const books = Object.keys(A.g.books).sort((x, y) => (VALUE.SHARP[x] ? 1 : 0) - (VALUE.SHARP[y] ? 1 : 0) || String(A.g.books[x].title).localeCompare(A.g.books[y].title));
+  const best = {}; cols.forEach(({ n }) => { best[n] = Math.max(...books.filter(b => !VALUE.SHARP[b]).map(b => (A.g.books[b].outs[n] || {}).raw || 0)); });
+  return `<table class="oddt num"><thead><tr><th>Vedonvälittäjä</th>${cols.map(c => `<th>${c.head}</th>`).join("")}</tr></thead><tbody>
+    ${books.map(b => `<tr${VALUE.SHARP[b] ? ' class="ref"' : ""}><td>${bookBadge(A.g.books[b].title)}${VALUE.SHARP[b] ? ' <span class="hint" style="font-size:10.5px">viite</span>' : ""}</td>${cols.map(({ n }) => { const o = A.g.books[b].outs[n]; if (!o) return '<td><span class="oc2">–</span></td>'; const e = A.fair[n] * o.eff - 1, isB = !VALUE.SHARP[b] && o.raw === best[n];
+      return `<td><span class="oc2${isB ? " best" : ""}">${o.raw.toFixed(2)}${!VALUE.SHARP[b] ? `<small class="${e > 0 ? "" : "neg"}">${e > 0 ? "+" : ""}${(e * 100).toFixed(1)} %</small>` : ""}</span></td>`; }).join("")}</tr>`).join("")}
+    <tr class="ref"><td><span class="bk"><i>=</i>Reilu hinta</span></td>${cols.map(({ n }) => `<td><span class="oc2">${(1 / A.fair[n]).toFixed(2)}<small style="color:var(--mut)">${(A.fair[n] * 100).toFixed(0)} %</small></span></td>`).join("")}</tr>
+    </tbody></table>`;
 }
 // aluekaavio (kerroinhistoria): pts [[t, v]]
 function areaChart(pts){
@@ -3291,22 +3406,47 @@ function areaChart(pts){
     <rect x="${X(last[0]) - 40}" y="${Y(last[1]) - 28}" width="42" height="20" rx="6" fill="#7C3AED"/><text x="${X(last[0]) - 19}" y="${Y(last[1]) - 14}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${last[1].toFixed(2)}</text>
     <text x="0" y="${H + 12}" font-size="10" fill="var(--mut)">${ago(pts[0][0])}</text><text x="${W - 8}" y="${H + 12}" text-anchor="end" font-size="10" fill="var(--mut)">Nyt</text></g></svg></div>`;
 }
+// joukkueiden muoto ja koti/vieras-tilastot malleista (jalkapallo: football-data, NHL: virallinen, Liiga: oma)
+function teamStats(ev){
+  const sp = sportOf(ev), lg = leagueOf(ev);
+  if (sp === "jalkapallo" && MODELS.football){
+    for (const L of Object.values(MODELS.football.leagues)){
+      const h = findTeam(L.teams, ev.home_team), a = findTeam(L.teams, ev.away_team); if (!h || !a) continue;
+      const H = L.teams[h], A = L.teams[a];
+      return { src: L.name, home: { form: H.form, gf: H.hgp ? H.hgf / H.hgp : null, ga: H.hgp ? H.hga / H.hgp : null, xg: H.hxn ? H.hxg / H.hxn : null, n: H.hgp, where: "kotona" },
+        away: { form: A.form, gf: A.agp ? A.agf / A.agp : null, ga: A.agp ? A.aga / A.agp : null, xg: A.axn ? A.axg / A.axn : null, n: A.agp, where: "vieraissa" } };
+    }
+  }
+  if ((lg === "nhl" || lg === "liiga") && MODELS[lg]){
+    const T = MODELS[lg].teams, h = findTeam(T, ev.home_team), a = findTeam(T, ev.away_team); if (!h || !a) return null;
+    const H = T[h], A = T[a];
+    return { src: lg === "nhl" ? "NHL" : "Liiga", home: { form: H.form, l10: H.l10, streak: H.streak, gf: H.hgp ? H.hgf / H.hgp : null, ga: H.hgp ? H.hga / H.hgp : null, n: H.hgp, where: "kotona" },
+      away: { form: A.form, l10: A.l10, streak: A.streak, gf: A.rgp ? A.rgf / A.rgp : null, ga: A.rgp ? A.rga / A.rgp : null, n: A.rgp, where: "vieraissa" } };
+  }
+  return null;
+}
+const formDots = f => f ? `<span class="fd">${f.split("").map(c => `<i class="${c === "W" ? "w" : c === "L" ? "l" : "d"}">${c === "W" ? "V" : c === "L" ? "H" : "T"}</i>`).join("")}</span>` : "";
+// kaksipuolinen vertailupalkki: koti vasemmalle, vieras oikealle
+function duel(label, a, b, fmt = v => v.toFixed(2), better = "high"){
+  if (a == null || b == null) return "";
+  const m = Math.max(a, b, 1e-9), wa = a / m * 100, wb = b / m * 100, ha = better === "high" ? a >= b : a <= b;
+  return `<div class="du"><b class="${ha ? "hi" : ""}">${fmt(a)}</b><span class="dl">${label}</span><b class="${!ha ? "hi" : ""}">${fmt(b)}</b>
+    <span class="dbar l"><i style="width:${wa.toFixed(0)}%" class="${ha ? "hi" : ""}"></i></span><span></span><span class="dbar r"><i style="width:${wb.toFixed(0)}%" class="${!ha ? "hi" : ""}"></i></span></div>`;
+}
 function openMatch(ev){
   const now = Date.now(), A = mainGroup(ev, now);
   sheetBet = ev;
   const lg = TIP_LEAGUES.find(l => l.id === leagueOf(ev) && l.id !== "muut");
-  let table = "", chart = "";
+  let table = "", chart = "", mkTabs = [];
   if (A){
     const order = A.names.slice().sort((x, y) => "HDA".indexOf(x === ev.home_team ? "H" : x === ev.away_team ? "A" : "D") - "HDA".indexOf(y === ev.home_team ? "H" : y === ev.away_team ? "A" : "D"));
     const code = n => n === ev.home_team ? "1" : n === ev.away_team ? "2" : "X";
-    const books = Object.keys(A.g.books).sort((x, y) => (VALUE.SHARP[x] ? 1 : 0) - (VALUE.SHARP[y] ? 1 : 0) || String(A.g.books[x].title).localeCompare(A.g.books[y].title));
-    const best = {}; order.forEach(n => { best[n] = Math.max(...books.filter(b => !VALUE.SHARP[b]).map(b => (A.g.books[b].outs[n] || {}).raw || 0)); });
     const short = t => String(t).split(" ").slice(-1)[0].slice(0, 10);
-    table = `<table class="oddt num"><thead><tr><th>Vedonvälittäjä</th>${order.map(n => `<th>${code(n)}${n !== "Draw" ? ` <span style="opacity:.7">(${esc(short(n))})</span>` : ""}</th>`).join("")}</tr></thead><tbody>
-      ${books.map(b => `<tr${VALUE.SHARP[b] ? ' class="ref"' : ""}><td>${bookBadge(A.g.books[b].title)}${VALUE.SHARP[b] ? ' <span class="hint" style="font-size:10.5px">viite</span>' : ""}</td>${order.map(n => { const o = A.g.books[b].outs[n]; if (!o) return "<td><span class=\"oc2\">–</span></td>"; const e = A.fair[n] * o.eff - 1, isB = !VALUE.SHARP[b] && o.raw === best[n];
-        return `<td><span class="oc2${isB ? " best" : ""}">${o.raw.toFixed(2)}${!VALUE.SHARP[b] && e > 0 ? `<small>+${(e * 100).toFixed(1)} %</small>` : ""}</span></td>`; }).join("")}</tr>`).join("")}
-      <tr class="ref"><td><span class="bk"><i style="background:linear-gradient(135deg,#A78BFA,#7C3AED)">=</i>Reilu hinta</span></td>${order.map(n => `<td><span class="oc2">${(1 / A.fair[n]).toFixed(2)}<small style="color:var(--mut)">${(A.fair[n] * 100).toFixed(0)} %</small></span></td>`).join("")}</tr>
-      </tbody></table>`;
+    table = oddsTable(A, order.map(n => ({ n, head: `${code(n)}${n !== "Draw" ? ` <span style="opacity:.7">(${esc(short(n))})</span>` : ""}` })));
+    // muut markkinat (yli/alle) välilehdiksi
+    mkTabs = [{ k: "main", l: ({ h2h: "Voittaja", h2h_3_way: "1X2" }[A.g.market] || "Voittaja"), html: table }];
+    try { VALUE.analyze(ev, { ...tipOpts(), markets: ["totals"] }, now, 2).sort((x, y) => Math.abs(x.g.line - 2.5) - Math.abs(y.g.line - 2.5)).slice(0, 3)
+      .forEach(T => { const ns = T.names.slice().sort((x, y) => (/^over$/i.test(x) ? 0 : 1) - (/^over$/i.test(y) ? 0 : 1)); mkTabs.push({ k: "t" + T.g.line, l: `Yli/alle ${T.g.line}`, html: oddsTable(T, ns.map(n => ({ n, head: `${/^over$/i.test(n) ? "Yli" : "Alle"} ${T.g.line}` }))) }); }); } catch {}
     // kerroinhistoria: reilun kertoimen kehitys (kotijoukkue / paras arvo)
     const hh = oddsHist[evKey(ev)];
     if (hh && hh.pts.length > 1){
@@ -3335,11 +3475,26 @@ function openMatch(ev){
     else W.push("Yksikään kerroin ei ole reilua hintaa parempi – tässä ottelussa ei ole arvoa juuri nyt.");
     est = `<div class="panel"><div class="ph"><span>✦ Arvio</span><em>markkina + malli</em></div>
       <div class="ptiles" style="--n:${order.length}">${order.map(n => `<div class="${n === top ? "hi" : ""}"><span>${lab(n)}</span><b>${(P[n] * 100).toFixed(0)} %</b></div>`).join("")}</div>
-      ${bv ? `<div class="mvrow"><span>Paras kerroin: <b style="font-size:17px">${bv.o.raw.toFixed(2)}</b> <span class="hint">${esc(ocLabel(bv.n))} · ${esc(bv.t.split(", ")[0])}</span></span><span class="evb ${bv.e > 0 ? "g" : ""}">${bv.e > 0 ? "↑ EV +" : "EV "}${(bv.e * 100).toFixed(1)} %</span></div>` : ""}</div>
+      <div class="pdist">${order.map((n, i) => `<i style="flex:${P[n]};background:${["#963CFF", "#4B5273", "#B77AFF"][order.length === 2 && i === 1 ? 2 : i]}"></i>`).join("")}</div>
+      <div class="evrows">${order.map(n => { let b = null; Object.entries(A.g.books).forEach(([k, bk]) => { if (VALUE.SHARP[k] || A.refKeys.has(k)) return; const o = bk.outs[n]; if (o && (!b || o.eff > b.eff)) b = { ...o, t: bk.title }; }); if (!b) return ""; const e = A.fair[n] * b.eff - 1;
+        return `<div><span>${esc(lab(n))}</span><b>${b.raw.toFixed(2)}</b><em class="${e > 0 ? "p" : "n"}">${e > 0 ? "+" : ""}${(e * 100).toFixed(1)} %</em></div>`; }).join("")}</div>
+</div>
+      ${(() => { const m = matchModel(ev), ts = teamStats(ev); let h = "";
+        if (m && m.lh != null || ts) h += `<div class="panel"><div class="ph"><span>Tilastot</span><em>${esc(ts ? ts.src : m.src)}</em></div>
+          <div class="dh"><b>${esc(ev.home_team)}</b><b>${esc(ev.away_team)}</b></div>
+          ${m && m.lh != null ? duel("Odotetut maalit tässä ottelussa", m.lh, m.la) : ""}
+          ${ts && ts.home.xg != null && ts.away.xg != null ? duel("xG / ottelu (koti · vieras)", ts.home.xg, ts.away.xg) : ""}
+          ${ts ? duel("Maaleja / ottelu (koti · vieras)", ts.home.gf, ts.away.gf) : ""}
+          ${ts ? duel("Päästetyt / ottelu", ts.home.ga, ts.away.ga, undefined, "low") : ""}
+          ${ts && (ts.home.form || ts.away.form) ? `<div class="du f">${formDots(ts.home.form)}<span class="dl">Muoto (5 viim.)</span>${formDots(ts.away.form)}</div>` : ""}
+          ${ts && ts.home.l10 ? `<div class="du f"><b>${esc(ts.home.l10)}</b><span class="dl">10 viim. (V-H-JA)${ts.home.streak ? " · putki" : ""}</span><b>${esc(ts.away.l10)}</b></div>` : ""}
+          ${ts && ts.home.streak ? `<div class="du f"><b>${esc(ts.home.streak)}</b><span class="dl">Nykyinen putki</span><b>${esc(ts.away.streak)}</b></div>` : ""}
+          </div>`;
+        return h; })()}
       <div class="panel" id="aiSum"><div class="ph"><span>✦ Tekoälyn yhteenveto</span><em>datasta</em></div><p class="aiw hint">Kirjoitetaan…</p></div>
       <div class="panel"><div class="ph"><span>☰ Yhteenveto</span><em>datasta</em></div><ul class="chk">${L.map(x => `<li>${x}</li>`).join("")}${W.map(x => `<li class="w">${x}</li>`).join("")}</ul></div>`;
   }
-  const badge = n => { let h = 7; for (const c of String(n)) h = (h * 131 + c.charCodeAt(0) * 17) % 360; const ini = String(n).split(/\s+/).filter(w => w.length > 1).slice(0, 2).map(w => w[0]).join("").toUpperCase(); return `<div class="bd" style="background:linear-gradient(135deg,hsl(${h} 55% 45%),hsl(${(h + 40) % 360} 60% 30%))">${esc(ini || "?")}</div>`; };
+  const badge = n => { const ini = String(n).split(/\s+/).filter(w => w.length > 1 && !/^(fc|cf|afc|sc|ac|hc|if|ik)$/i.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase(); return `<div class="bd"><svg viewBox="0 0 48 54" aria-hidden="true"><path d="M24 2 44 9v17c0 13-9 22-20 26C13 48 4 39 4 26V9z" fill="var(--elev)" stroke="rgba(255,255,255,.14)" stroke-width="1.5"/></svg><b>${esc(ini || "?")}</b></div>`; };
   const mk = A ? ({ h2h: "Voittaja", h2h_3_way: "1X2 varsinainen peliaika" }[A.g.market] || A.g.market) : "";
   showSheet(`<div class="pgbar"><button id="shBack" aria-label="Takaisin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><b id="shT">Otteluanalyysi</b><button id="shStar" aria-label="Seuraa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>
     <div class="when">${esc(lg ? lg.label : ev.sport_title || "")} · ${esc(fmtTime(ev.commence_time))}</div>
@@ -3347,12 +3502,13 @@ function openMatch(ev){
     <div class="btns" style="margin:6px 0 2px;justify-content:center">${watchBtnHtml({ home: ev.home_team, away: ev.away_team, start: ev.commence_time, league: lg ? lg.label : ev.sport_title })}</div>
     <div class="mtabs" id="mTabs"><button data-p="a" class="on">Analyysi</button><button data-p="k">Kertoimet</button><button data-p="t">Tilastot</button><button data-p="u">Uutiset</button></div>
     <div data-pane="a">${est || `<p class="note">Liian vähän kertoimia arvioon.</p>`}</div>
-    <div data-pane="k" hidden><div class="chip" style="display:flex;justify-content:space-between;margin:10px 0 6px;padding:10px 14px">${esc(mk || "Ottelun voittaja")}<span style="color:var(--mut)">⌄</span></div>${table || `<p class="note" style="margin:0">Liian vähän kertoimia.</p>`}
+    <div data-pane="k" hidden>${mkTabs.length > 1 ? `<div class="seg" id="mkTabs" style="margin:12px 0 6px">${mkTabs.map((t, i) => `<button data-mk="${i}" class="${i ? "" : "on"}">${esc(t.l)}</button>`).join("")}</div>` : `<div style="height:8px"></div>`}<div id="mkBody">${table || `<p class="note" style="margin:0">Liian vähän kertoimia.</p>`}</div>
       <p class="hint" style="margin-top:4px">Korostettu = paras kerroin; prosentti = odotettu tuotto reiluun hintaan verrattuna.</p>${chart}
       ${mv ? `<h3>Kertoimien liike</h3><div class="ai" style="background:var(--surface);border-radius:16px;padding:6px 14px">${mv}</div><p class="hint" style="margin-top:6px">${h.pts.length} havaintoa · ${fmtDur(h.pts[h.pts.length - 1].t - h.pts[0].t)}</p>` : ""}</div>
     <div data-pane="t" hidden>${matchAnalysis(ev, A).replace("<h3>Analyysi</h3>", "")}</div>
     <div data-pane="u" hidden><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div></div></div>`, true);
   if (A) fillAiSummary(ev);
+  const mt = $("#mkTabs"); if (mt) mt.onclick = e => { const b = e.target.closest("[data-mk]"); if (!b) return; $$("#mkTabs button").forEach(x => x.classList.toggle("on", x === b)); $("#mkBody").innerHTML = mkTabs[+b.dataset.mk].html; };
   const st = $("#shStar"); if (st) st.onclick = () => { const w = $("#sheet [data-watch]") || $("#sheet .btns .btn"); if (w) w.click(); st.style.color = "#A78BFA"; };
   $("#mTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("#mTabs button").forEach(x => x.classList.toggle("on", x === b)); $$("#sheet [data-pane]").forEach(x => { x.hidden = x.dataset.pane !== b.dataset.p; }); });
   loadNews(ev.home_team, ev.away_team, () => sheetBet === ev, leagueOf(ev));

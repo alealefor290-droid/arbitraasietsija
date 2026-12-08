@@ -54,7 +54,7 @@ async function nhl() {
     const teams = {}; let gf = 0, gp = 0;
     for (const t of st.standings || []) {
       const name = (t.teamName || {}).default, ab = (t.teamAbbrev || {}).default;
-      teams[name] = { ab, gp: t.gamesPlayed, gf: t.goalFor, ga: t.goalAgainst, hgp: t.homeGamesPlayed, hgf: t.homeGoalsFor, hga: t.homeGoalsAgainst, rgp: t.roadGamesPlayed, rgf: t.roadGoalsFor, rga: t.roadGoalsAgainst, l10gf: t.l10GoalsFor, l10ga: t.l10GoalsAgainst };
+      teams[name] = { ab, gp: t.gamesPlayed, gf: t.goalFor, ga: t.goalAgainst, hgp: t.homeGamesPlayed, hgf: t.homeGoalsFor, hga: t.homeGoalsAgainst, rgp: t.roadGamesPlayed, rgf: t.roadGoalsFor, rga: t.roadGoalsAgainst, l10gf: t.l10GoalsFor, l10ga: t.l10GoalsAgainst, l10: `${t.l10Wins ?? ''}-${t.l10Losses ?? ''}-${t.l10OtLosses ?? ''}`, streak: t.streakCode ? `${t.streakCode}${t.streakCount}` : '' };
       gf += t.goalFor; gp += t.gamesPlayed;
     }
     const players = {}, gk = {};
@@ -83,8 +83,8 @@ async function liiga() {
     ]);
     const teams = {}; let gf = 0, gp = 0;
     const T = n => teams[n] || (teams[n] = { gp: 0, gf: 0, ga: 0, hgp: 0, hgf: 0, hga: 0, rgp: 0, rgf: 0, rga: 0 });
-    for (const g of games || []) {
-      if (!g.ended) continue;
+    const fin = (games || []).filter(g => g.ended).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+    for (const g of fin) {
       const h = g.homeTeam || {}, a = g.awayTeam || {};
       // varsinaisen peliajan maalit (jatkoaika ja voittolaukaukset pois) mallia varten
       const per = (g.periods || []).filter(x => x.category === 'NORMAL');
@@ -93,6 +93,8 @@ async function liiga() {
       H.gp++; H.gf += hg; H.ga += ag; H.hgp++; H.hgf += hg; H.hga += ag;
       A.gp++; A.gf += ag; A.ga += hg; A.rgp++; A.rgf += ag; A.rga += hg;
       gf += hg + ag; gp += 2;
+      const fh = (h.goals ?? hg) > (a.goals ?? ag) ? 'W' : 'L';
+      H.form = ((H.form || '') + fh).slice(-5); A.form = ((A.form || '') + (fh === 'W' ? 'L' : 'W')).slice(-5);
     }
     const players = {};
     for (const p of pls || []) {
@@ -183,6 +185,13 @@ async function football() {
         [0, 1, 2].forEach(k => { const e = blend[k] * m.oc[k] - 1; if (e > 0.04) { bt.bets++; bt.profit += res === k ? m.oc[k] - 1 : -1; } });
       });
       Object.keys(R.teams).forEach(n => { R.teams[n].elo = Math.round(elo[n] ?? 1500); });
+      for (const m of cs) {   // tämän kauden muoto ja koti/vieras
+        const H = R.teams[m.h], A = R.teams[m.a]; if (!H || !A) continue;
+        const r = m.hg > m.ag ? ['W', 'L'] : m.hg < m.ag ? ['L', 'W'] : ['D', 'D'];
+        H.form = ((H.form || '') + r[0]).slice(-5); A.form = ((A.form || '') + r[1]).slice(-5);
+        H.hgp = (H.hgp || 0) + 1; H.hgf = (H.hgf || 0) + m.hg; H.hga = (H.hga || 0) + m.ag; if (m.hx != null) { H.hxg = (H.hxg || 0) + m.hx; H.hxn = (H.hxn || 0) + 1; }
+        A.agp = (A.agp || 0) + 1; A.agf = (A.agf || 0) + m.ag; A.aga = (A.aga || 0) + m.hg; if (m.ax != null) { A.axg = (A.axg || 0) + m.ax; A.axn = (A.axn || 0) + 1; }
+      }
       leagues[div] = { name: DIVS[div], hAvg: R.hAvg, aAvg: R.aAvg, teams: R.teams, games: cs.length };
     });
     return { league: 'football', leagues, backtest: { matches: bt.n, logLossModel: bt.n ? bt.llModel / bt.n : null, logLossMarket: bt.n ? bt.llMarket / bt.n : null, logLossBlend: bt.n ? bt.llBlend / bt.n : null, logLossPoisson: bt.n ? bt.llPois / bt.n : null, logLossElo: bt.n ? bt.llElo / bt.n : null, bets: bt.bets, roi: bt.bets ? bt.profit / bt.bets : null } };
