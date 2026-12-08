@@ -61,6 +61,19 @@ def save(repo, token, data, sha, msg):
 
 
 # ---------- valinta ----------
+# Lukitaan vain sarjoista, joiden lopputulos saadaan haettua (ESPN / Liiga) – muuten historiaa ei voi laskea
+VERIFIABLE = re.compile(r"\b(nhl|nba|ncaab|college basketball|liiga|premier league|championship|league one|league two|national league|"
+                        r"la ?liga|segunda|bundesliga|serie [ab]|ligue [12]|eredivisie|primeira|liga portugal|pro league|jupiler|"
+                        r"premiership|s[üu]per lig|allsvenskan|eliteserien|superliga|veikkausliiga|mls|liga mx|brasileir|"
+                        r"champions league|europa league|conference league|fa cup|efl cup|carabao|icehockey_liiga|basketball_nba|icehockey_nhl|soccer_)", re.I)
+EXCLUDE = re.compile(r"national league (north|south)|women|naiset|\(w\)|u\d\d|reserve|youth", re.I)
+
+
+def verifiable(ev):
+    t = f"{ev.get('sport_title') or ''} {ev.get('sport_key') or ''}"
+    return bool(VERIFIABLE.search(t)) and not EXCLUDE.search(t + " " + ev.get("home_team", "") + " " + ev.get("away_team", ""))
+
+
 def pick_top5(events, cfg, now):
     cands = []
     for hours in (24, 48):
@@ -68,6 +81,8 @@ def pick_top5(events, cfg, now):
         for ev in events:
             t = valmod._ts(ev.get("commence_time"))
             if not t or t < now + 600 or t - now > hours * 3600:
+                continue
+            if not verifiable(ev):
                 continue
             r = valmod.main_fair(ev, cfg, now)
             if not r:
