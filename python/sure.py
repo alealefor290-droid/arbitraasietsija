@@ -69,8 +69,14 @@ VERIFIABLE = re.compile(r"\b(nhl|nba|ncaab|college basketball|liiga|premier leag
 EXCLUDE = re.compile(r"national league (north|south)|women|naiset|\(w\)|u\d\d|reserve|youth", re.I)
 
 
+# maat, joiden sarjat löytyvät ESPN:stä (Kambin otsikossa maa suluissa, esim. "Premier League (Egypt)")
+COUNTRIES = re.compile(r"\((england|scotland|spain|germany|italy|france|netherlands|portugal|belgium|turkey|t[üu]rkiye|austria|switzerland|greece|denmark|sweden|norway|finland|usa|mexico|brazil|argentina)\)", re.I)
+
+
 def verifiable(ev):
     t = f"{ev.get('sport_title') or ''} {ev.get('sport_key') or ''}"
+    if re.search(r"\(([^)]+)\)", ev.get("sport_title") or "") and not COUNTRIES.search(ev.get("sport_title") or ""):
+        return False
     return bool(VERIFIABLE.search(t)) and not EXCLUDE.search(t + " " + ev.get("home_team", "") + " " + ev.get("away_team", ""))
 
 
@@ -339,7 +345,7 @@ LG_LABEL = {"liiga": "Liiga", "nhl": "NHL", "shl": "SHL", "epl": "Premier League
 
 
 def pick_props(props, now):
-    """Erikoisvedot (yli/alle, tasoitukset, joukkueen maalit) ja pelaajavedot lukitukseen – kumpaakin 3."""
+    """Yli/alle-vedot (ottelun ja joukkueen maalit) ja pelaajavedot lukitukseen – kumpaakin 3."""
     def mk(p, kind):
         return {"event": p["event"], "home": p["home"], "away": p["away"], "start": p["start"], "league": LG_LABEL.get(p.get("league"), p.get("league", "")),
                 "key": p["key"], "sel": p.get("sel"), "market": p.get("market", ""), "pick": p.get("outcome", ""), "odds": round(p["odds"], 2),
@@ -349,7 +355,7 @@ def pick_props(props, now):
     out = {"specials": [], "players": []}
     for hours in (24, 48):
         fut = [p for p in props if p.get("kind") in ("value", "diff") and valmod._ts(p["start"]) and now + 600 < valmod._ts(p["start"]) < now + hours * 3600]
-        sp = sorted([p for p in fut if p["kind"] == "value" and not p.get("player") and 1.6 <= p["odds"] <= 3.2],
+        sp = sorted([p for p in fut if p["kind"] == "value" and not p.get("player") and re.match(r"^(total|tt-)", p["key"]) and 1.5 <= p["odds"] <= 2.8],
                     key=lambda p: -(p["ev"] * (1.5 if p.get("sharpRef") else 1)))
         pl = sorted([p for p in fut if p.get("player") and p["odds"] <= 6 and re.match(r"^(score|pts|ast|sog)\|", p["key"])],
                     key=lambda p: -((p["ev"] if p["kind"] == "value" else (p.get("ratio", 1) - 1) * 0.2)))

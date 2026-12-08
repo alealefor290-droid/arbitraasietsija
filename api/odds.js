@@ -16,6 +16,8 @@ const OK = /^[a-z0-9_]{2,20}$/;
 const PATH = /^[a-z0-9_]{2,30}(\/[a-z0-9_]{2,40}){0,3}$/;
 // The Odds API -sarja -> Kambi-polku, jotta samat ottelut löytyvät molemmista
 const LEAGUES = { soccer_epl: 'football/england/premier_league', soccer_spain_la_liga: 'football/spain/la_liga', soccer_germany_bundesliga: 'football/germany/bundesliga', soccer_italy_serie_a: 'football/italy/serie_a', soccer_france_ligue_one: 'football/france/ligue_1', soccer_uefa_champs_league: 'football/champions_league', soccer_uefa_europa_league: 'football/europa_league', icehockey_nhl: 'ice_hockey/nhl', icehockey_liiga: 'ice_hockey/finland/liiga', basketball_nba: 'basketball/nba', basketball_euroleague: 'basketball/euroleague' };
+// sarjan nimi + maa, jotta esim. Egyptin "Premier League" ei sekoitu Valioliigaan
+const titleOf = (ev, sport) => { const p = ev.path || [], g = ev.group || sport; const c = p.length >= 3 ? (p[1].englishName || p[1].name || '') : ''; return c && !/international|world|europe/i.test(c) && !g.toLowerCase().includes(c.toLowerCase()) ? `${g} (${c})` : g; };
 const kpath = p => { const a = p.split('/'); while (a.length < 4) a.push('all'); return a.join('/'); };
 
 async function getJson(url, ms = 12000) {
@@ -58,7 +60,7 @@ function convert(row, op, sport, nowIso) {
   if (!markets.length) return null;
   return {
     id: `kambi-${ev.id}`, source: 'kambi', kambi_id: ev.id,
-    sport_key: `kambi_${sport}`, sport_title: ev.group || sport,
+    sport_key: `kambi_${sport}`, sport_title: titleOf(ev, sport),
     commence_time: ev.start, home_team: ev.homeName, away_team: ev.awayName,
     bookmakers: [{ key: `kambi_${op}`, title: TITLES[op] || op, last_update: nowIso, markets }],
   };

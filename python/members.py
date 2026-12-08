@@ -10,8 +10,8 @@ import urllib.request
 
 LG_RX = {
     "liiga": r"\bliiga\b|icehockey_liiga", "nhl": r"\bnhl\b", "shl": r"\bshl\b|sweden_hockey",
-    "epl": r"premier league(?! 2)|\bepl\b|soccer_epl|valioliiga", "laliga": r"la ?liga(?! 2)|spain_la_liga",
-    "bundesliga": r"^bundesliga$|germany_bundesliga$|bundesliiga", "seriea": r"serie a\b|italy_serie_a", "ligue1": r"ligue 1|france_ligue_one",
+    "epl": r"^premier league( \(england\))?$|\bepl\b|soccer_epl|valioliiga", "laliga": r"^la ?liga( \(spain\))?$|spain_la_liga",
+    "bundesliga": r"^bundesliga( \(germany\))?$|germany_bundesliga$|bundesliiga", "seriea": r"^serie a( \(italy\))?$|italy_serie_a", "ligue1": r"^ligue 1( \(france\))?$|france_ligue_one",
     "ucl": r"champions league|\bucl\b|champs_league|mestarien liiga", "uel": r"europa league|\buel\b|europa_league|eurooppa-liiga",
     "nba": r"\bnba\b", "veikkausliiga": r"veikkausliiga",
 }
