@@ -4,7 +4,7 @@
 //  - ESPN:n julkiset tulostaulut: NHL, NBA ja suurimmat jalkapallosarjat (myös alkamattomat ja päättyneet)
 const KB = 'https://eu-offering-api.kambicdn.com/offering/v2018';
 const KQ = 'lang=en_GB&market=FI&client_id=2&channel_id=1';
-const ESPN = ['hockey/nhl', 'basketball/nba', 'soccer/eng.1', 'soccer/esp.1', 'soccer/ger.1', 'soccer/ita.1', 'soccer/fra.1', 'soccer/uefa.champions', 'soccer/uefa.europa', 'soccer/fin.1'];
+const ESPN = ['hockey/nhl', 'basketball/nba', 'soccer/eng.1', 'soccer/esp.1', 'soccer/ger.1', 'soccer/ita.1', 'soccer/fra.1', 'soccer/uefa.champions', 'soccer/uefa.europa', 'soccer/fin.1', 'basketball/mens-college-basketball'];
 async function getJson(url, ms = 9000) {
   const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (arbitraasietsija)' }, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error(String(r.status));
@@ -35,7 +35,7 @@ module.exports = async (req, res) => {
     })(),
     ...ESPN.map(async lg => {
       try {
-        const d = await getJson(`https://site.api.espn.com/apis/site/v2/sports/${lg}/scoreboard`);
+        const d = await getJson(`https://site.api.espn.com/apis/site/v2/sports/${lg}/scoreboard${lg.includes('college') ? '?groups=50&limit=500' : ''}`);
         for (const e of d.events || []) {
           const comp = (e.competitions || [])[0] || {}, cs = comp.competitors || [];
           const h = cs.find(c => c.homeAway === 'home'), a = cs.find(c => c.homeAway === 'away'); if (!h || !a) continue;

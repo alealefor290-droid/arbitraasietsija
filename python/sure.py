@@ -126,7 +126,8 @@ def _espn_day(day):
     res = []
     for lg in ESPN:
         try:
-            d = _http(f"https://site.api.espn.com/apis/site/v2/sports/{lg}/scoreboard?dates={day.replace('-', '')}", timeout=15)
+            extra = "&groups=50&limit=500" if "college" in lg else ""   # kaikki NCAA D-I -ottelut, ei vain kärkipelejä
+            d = _http(f"https://site.api.espn.com/apis/site/v2/sports/{lg}/scoreboard?dates={day.replace('-', '')}{extra}", timeout=20)
         except Exception:
             continue
         for e in d.get("events") or []:

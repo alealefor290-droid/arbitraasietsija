@@ -1,6 +1,6 @@
 // Arbitraasietsijän service worker: sovelluksen runko välimuistiin, jotta se aukeaa nopeasti ja ilman verkkoa.
 // Kertoimet (The Odds API) haetaan aina verkosta eikä niitä koskaan välimuisteta.
-const CACHE = 'arbit-v37';
+const CACHE = 'arbit-v38';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/lib/oddsmerge.js', '/icons/icon-192-v2.png', '/icons/icon-512-v2.png', '/icons/apple-touch-icon-v2.png', '/vendor/fonts/dmsans.woff', '/vendor/fonts/anton.woff', '/vendor/fonts/anonymouspro-bold.woff'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
