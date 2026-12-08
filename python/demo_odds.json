@@ -1,0 +1,42 @@
+[
+  {
+    "id": "demo1", "sport_key": "soccer_epl", "sport_title": "EPL",
+    "commence_time": "2027-01-12T15:00:00Z",
+    "home_team": "Fulham", "away_team": "Brentford",
+    "bookmakers": [
+      {"key": "betfair_ex_eu", "title": "Betfair", "markets": [
+        {"key": "h2h", "outcomes": [
+          {"name": "Fulham", "price": 3.20}, {"name": "Brentford", "price": 2.40}, {"name": "Draw", "price": 3.55}]}]},
+      {"key": "unibet_eu", "title": "Unibet", "markets": [
+        {"key": "h2h", "outcomes": [
+          {"name": "Fulham", "price": 2.95}, {"name": "Brentford", "price": 2.35}, {"name": "Draw", "price": 3.70}]},
+        {"key": "totals", "outcomes": [
+          {"name": "Over", "price": 2.12, "point": 2.5}, {"name": "Under", "price": 1.72, "point": 2.5}]},
+        {"key": "spreads", "outcomes": [
+          {"name": "Fulham", "price": 2.10, "point": 0.5}, {"name": "Brentford", "price": 1.75, "point": -0.5}]}]},
+      {"key": "1xbet", "title": "1xBet", "markets": [
+        {"key": "h2h", "outcomes": [
+          {"name": "Fulham", "price": 3.05}, {"name": "Brentford", "price": 2.47}, {"name": "Draw", "price": 3.40}]},
+        {"key": "totals", "outcomes": [
+          {"name": "Over", "price": 1.80, "point": 2.5}, {"name": "Under", "price": 2.04, "point": 2.5}]},
+        {"key": "spreads", "outcomes": [
+          {"name": "Fulham", "price": 1.80, "point": 0.5}, {"name": "Brentford", "price": 2.02, "point": -0.5}]}]}
+    ]
+  },
+  {
+    "id": "demo2", "sport_key": "soccer_epl", "sport_title": "EPL",
+    "commence_time": "2027-01-12T17:30:00Z",
+    "home_team": "Manchester City", "away_team": "Chelsea",
+    "bookmakers": [
+      {"key": "pinnacle", "title": "Pinnacle", "markets": [
+        {"key": "h2h", "outcomes": [
+          {"name": "Manchester City", "price": 1.60}, {"name": "Chelsea", "price": 5.60}, {"name": "Draw", "price": 4.50}]}]},
+      {"key": "unibet_eu", "title": "Unibet", "markets": [
+        {"key": "h2h", "outcomes": [
+          {"name": "Manchester City", "price": 1.57}, {"name": "Chelsea", "price": 5.50}, {"name": "Draw", "price": 4.90}]}]},
+      {"key": "1xbet", "title": "1xBet", "markets": [
+        {"key": "h2h", "outcomes": [
+          {"name": "Manchester City", "price": 1.55}, {"name": "Chelsea", "price": 9.90}, {"name": "Draw", "price": 4.40}]}]}
+    ]
+  }
+]

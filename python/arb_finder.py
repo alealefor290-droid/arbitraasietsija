@@ -1,0 +1,412 @@
+#!/usr/bin/env python3
+"""
+Arbitraasietsijä v2
+
+Hakee kertoimet The Odds API:sta (https://the-odds-api.com) ja etsii arbitraaseja.
+Asetukset luetaan config.json-tiedostosta (katso config.example.json).
+
+Käyttö:
+  python3 arb_finder.py --demo            # testaa esimerkkidatalla, ei kuluta krediittejä
+  python3 arb_finder.py                   # yksi haku config.jsonin asetuksilla
+  python3 arb_finder.py --loop            # toista config.jsonin loop_seconds-välein
+  python3 arb_finder.py --stats           # tilastot tietokannasta
+  python3 arb_finder.py --tg-test         # testaa Telegram-yhteys
+  python3 arb_finder.py --bookmakers      # listaa vedonvälittäjät ja niiden avaimet (ilmainen)
+
+Parannukset v1:een:
+  * Pörssien (Betfair, Matchbook, Smarkets) komissio vähennetään kertoimista.
+  * Vain sallitut vedonvälittäjät (ne joilla sinulla on tili). Haku tehdään
+    bookmakers-parametrilla, jolloin et maksa krediittejä turhista sivustoista.
+  * Markkinat: 1X2/voittaja (h2h), yli/alle (totals) ja tasoitukset (spreads).
+  * Vanhentuneet kertoimet (last_update liian vanha) ja jo alkaneet ottelut ohitetaan.
+  * Panokset pyöristetään (esim. täysiin euroihin), ja voitto lasketaan
+    pyöristettyjen panosten pahimman lopputuloksen mukaan.
+  * Epäilyttävän suuret arbitraasit merkitään – ne ovat yleensä datavirheitä.
+  * "Auto"-tila hakee käynnissä olevat sarjat ilmaisella /sports-kutsulla.
+
+Vain Pythonin standardikirjasto.
+"""
+
+import argparse
+import json
+import os
+import sqlite3
+import sys
+import time
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+from datetime import datetime, timezone
+
+API_BASE = "https://api.the-odds-api.com/v4"
+
+DEFAULTS = {
+    "api_key": "",
+    "sports": ["soccer_epl"],          # tai "auto"
+    "auto_sport_groups": ["Soccer", "Ice Hockey", "Basketball", "Tennis"],
+    "auto_max_sports": 8,
+    "markets": ["h2h"],                # h2h, totals, spreads
+    "regions": ["eu"],                 # käytetään vain jos allowed_bookmakers on tyhjä
+    "allowed_bookmakers": [],          # esim. ["pinnacle", "unibet_eu", "betfair_ex_eu"]
+    "blocked_bookmakers": [],
+    "commissions": {                   # osuus voitosta, jonka pörssi ottaa
+        "betfair_ex_eu": 0.05,
+        "betfair_ex_uk": 0.05,
+        "betfair_ex_au": 0.05,
+        "matchbook": 0.02,
+        "smarkets": 0.02
+    },
+    "bankroll": 100.0,
+    "round_to": 1.0,                   # panosten pyöristys euroina (0 = ei pyöristystä)
+    "min_profit_pct": 0.3,
+    "suspicious_profit_pct": 8.0,      # tätä suuremmat merkitään epäilyttäviksi
+    "max_odds_age_seconds": 600,
+    "skip_started": True,
+    "loop_seconds": 300,
+    "db_path": "arbs.db",
+    "telegram_token": "",
+    "telegram_chat_id": ""
+}
+
+
+# ================================================================ asetukset
+
+def load_config(path):
+    cfg = dict(DEFAULTS)
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            user = json.load(f)
+        cfg.update(user)
+        cfg["commissions"] = {**DEFAULTS["commissions"], **user.get("commissions", {})}
+    # ympäristömuuttujat voittavat tiedoston (ettei avaimia tarvitse kirjoittaa tiedostoon)
+    cfg["api_key"] = os.environ.get("ODDS_API_KEY", cfg["api_key"])
+    cfg["telegram_token"] = os.environ.get("TELEGRAM_TOKEN", cfg["telegram_token"])
+    cfg["telegram_chat_id"] = os.environ.get("TELEGRAM_CHAT_ID", cfg["telegram_chat_id"])
+    return cfg
+
+
+# ================================================================ API
+
+def api_get(path, params):
+    url = f"{API_BASE}{path}?{urllib.parse.urlencode(params)}"
+    with urllib.request.urlopen(url, timeout=20) as resp:
+        return json.loads(resp.read().decode()), resp.headers.get("x-requests-remaining")
+
+
+def resolve_sports(cfg):
+    if cfg["sports"] != "auto":
+        return cfg["sports"]
+    # /sports ei kuluta krediittejä
+    sports, _ = api_get("/sports", {"apiKey": cfg["api_key"]})
+    chosen = [s["key"] for s in sports
+              if s.get("active") and not s.get("has_outrights")
+              and s.get("group") in cfg["auto_sport_groups"]]
+    return chosen[: cfg["auto_max_sports"]]
+
+
+def fetch_odds(cfg, sport):
+    params = {
+        "apiKey": cfg["api_key"],
+        "markets": ",".join(cfg["markets"]),
+        "oddsFormat": "decimal",
+    }
+    if cfg["allowed_bookmakers"]:
+        # 10 vedonvälittäjää = 1 "alue" krediittilaskennassa
+        params["bookmakers"] = ",".join(cfg["allowed_bookmakers"])
+    else:
+        params["regions"] = ",".join(cfg["regions"])
+    return api_get(f"/sports/{sport}/odds", params)
+
+
+def list_bookmakers(cfg):
+    """Listaa yhden sarjan vedonvälittäjät kaikilta alueilta. Maksaa 4 krediittiä."""
+    sport = cfg["sports"][0] if cfg["sports"] != "auto" else "soccer_epl"
+    events, rem = api_get(f"/sports/{sport}/odds", {
+        "apiKey": cfg["api_key"], "regions": "eu,uk,us,au", "markets": "h2h"})
+    books = {}
+    for ev in events:
+        for bm in ev.get("bookmakers", []):
+            books[bm["key"]] = bm.get("title", bm["key"])
+    print(f"Vedonvälittäjät sarjassa {sport} (krediittejä jäljellä {rem}):")
+    for k, t in sorted(books.items()):
+        print(f"  {k:<24} {t}")
+
+
+# ================================================================ analyysi
+
+def parse_time(s):
+    if not s:
+        return None
+    return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+
+
+def effective_odds(price, book_key, commissions):
+    c = commissions.get(book_key, 0.0)
+    return 1 + (price - 1) * (1 - c)
+
+
+def collect_prices(ev, cfg, now):
+    """
+    {(markkina, linja): {lopputulos: (tehollinen, raaka, bm_key, bm_title)}}
+    Pitää parhaan *tehollisen* kertoimen jokaiselle lopputulokselle.
+    """
+    home = ev.get("home_team")
+    allowed = set(cfg["allowed_bookmakers"])
+    blocked = set(cfg["blocked_bookmakers"])
+    best = defaultdict(dict)
+    h2h_outcomes = set()
+
+    for bm in ev.get("bookmakers", []):
+        key = bm["key"]
+        if (allowed and key not in allowed) or key in blocked:
+            continue
+        for m in bm.get("markets", []):
+            mkey = m["key"]
+            if mkey not in cfg["markets"]:
+                continue
+            upd = parse_time(m.get("last_update") or bm.get("last_update"))
+            if upd and now - upd > cfg["max_odds_age_seconds"]:
+                continue
+            for o in m.get("outcomes", []):
+                name, price, point = o["name"], float(o["price"]), o.get("point")
+                if mkey == "h2h":
+                    h2h_outcomes.add(name)
+                    line = None
+                elif mkey == "spreads":
+                    # koti -1.5 on vastaveto vieraalle +1.5 -> sama ryhmä
+                    line = point if name == home else -point
+                else:
+                    line = point
+                eff = effective_odds(price, key, cfg["commissions"])
+                cur = best[(mkey, line)].get(name)
+                if cur is None or eff > cur[0]:
+                    best[(mkey, line)][name] = (eff, price, key, bm.get("title", key))
+    return best, h2h_outcomes
+
+
+def round_stakes(outcomes, bankroll, round_to):
+    inv = {n: 1 / v[0] for n, v in outcomes.items()}
+    s = sum(inv.values())
+    ideal = {n: bankroll * inv[n] / s for n in outcomes}
+    if round_to and round_to > 0:
+        st = {n: max(round_to, round(x / round_to) * round_to) for n, x in ideal.items()}
+    else:
+        st = ideal
+    total = sum(st.values())
+    worst = min(st[n] * outcomes[n][0] for n in outcomes) - total
+    return st, total, worst
+
+
+def find_arbs(events, cfg, now):
+    arbs = []
+    for ev in events:
+        start = parse_time(ev.get("commence_time"))
+        if cfg["skip_started"] and start and start <= now:
+            continue
+        home, away = ev.get("home_team"), ev.get("away_team")
+        best, h2h_outcomes = collect_prices(ev, cfg, now)
+
+        for (mkey, line), outs in best.items():
+            if mkey == "h2h":
+                required = h2h_outcomes
+            elif mkey == "totals":
+                required = {"Over", "Under"}
+            else:
+                required = {home, away}
+            if set(outs) != required or len(outs) < 2:
+                continue
+            # kaikki lopputulokset samalta sivustolta = ei arbitraasi vaan oma virhe/bonus
+            if len({v[2] for v in outs.values()}) < 2:
+                continue
+            inv_sum = sum(1 / v[0] for v in outs.values())
+            if inv_sum >= 1:
+                continue
+            profit_pct = (1 / inv_sum - 1) * 100
+            stakes, total, worst = round_stakes(outs, cfg["bankroll"], cfg["round_to"])
+            worst_pct = worst / total * 100
+            if worst_pct < cfg["min_profit_pct"]:
+                continue
+            market_label = {"h2h": "Voittaja", "totals": "Yli/alle", "spreads": "Tasoitus"}[mkey]
+            if line is not None:
+                market_label += f" {line:+g}" if mkey == "spreads" else f" {line:g}"
+            books = ",".join(f"{n}@{v[2]}" for n, v in sorted(outs.items()))
+            arbs.append({
+                "key": f"{ev.get('id', home + away)}|{mkey}|{line}|{books}",
+                "event": f"{home} – {away}",
+                "sport": ev.get("sport_title", ev.get("sport_key")),
+                "start": ev.get("commence_time"),
+                "market": market_label,
+                "outcomes": outs,
+                "profit_pct": profit_pct,
+                "stakes": stakes,
+                "total": total,
+                "worst_profit": worst,
+                "worst_pct": worst_pct,
+                "suspicious": profit_pct >= cfg["suspicious_profit_pct"],
+            })
+    return sorted(arbs, key=lambda a: -a["worst_pct"])
+
+
+# ================================================================ tietokanta
+
+def open_db(path):
+    db = sqlite3.connect(path)
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS arbs (
+            key TEXT PRIMARY KEY, event TEXT, sport TEXT, market TEXT, start TEXT,
+            first_seen REAL, last_seen REAL, closed_at REAL,
+            first_profit REAL, max_profit REAL, last_profit REAL, outcomes TEXT
+        )""")
+    db.commit()
+    return db
+
+
+def sync_db(db, arbs, now):
+    new, seen = [], set()
+    for a in arbs:
+        seen.add(a["key"])
+        outs = json.dumps({n: [v[1], v[3]] for n, v in a["outcomes"].items()}, ensure_ascii=False)
+        p = a["worst_pct"]
+        row = db.execute("SELECT closed_at FROM arbs WHERE key=?", (a["key"],)).fetchone()
+        if row is None or row[0] is not None:
+            db.execute("""INSERT OR REPLACE INTO arbs VALUES (?,?,?,?,?,?,?,NULL,?,?,?,?)""",
+                       (a["key"], a["event"], a["sport"], a["market"], a["start"],
+                        now, now, p, p, p, outs))
+            new.append(a)
+        else:
+            db.execute("""UPDATE arbs SET last_seen=?, last_profit=?, max_profit=MAX(max_profit,?),
+                          outcomes=? WHERE key=?""", (now, p, p, outs, a["key"]))
+    open_keys = [r[0] for r in db.execute("SELECT key FROM arbs WHERE closed_at IS NULL")]
+    closed = [k for k in open_keys if k not in seen]
+    db.executemany("UPDATE arbs SET closed_at=? WHERE key=?", [(now, k) for k in closed])
+    db.commit()
+    return new, len(closed)
+
+
+def fmt_dur(sec):
+    sec = int(sec)
+    if sec < 60:
+        return f"{sec} s"
+    if sec < 3600:
+        return f"{sec // 60} min"
+    return f"{sec // 3600} h {(sec % 3600) // 60} min"
+
+
+def print_stats(db):
+    rows = db.execute("SELECT sport, market, event, first_seen, last_seen, closed_at, max_profit "
+                      "FROM arbs ORDER BY first_seen").fetchall()
+    if not rows:
+        print("Tietokanta on tyhjä.")
+        return
+    closed = [r for r in rows if r[5] is not None]
+    open_ = [r for r in rows if r[5] is None]
+    print(f"Arbitraaseja {len(rows)} (suljettu {len(closed)}, auki {len(open_)})")
+    if closed:
+        d = sorted(r[5] - r[3] for r in closed)
+        print(f"Kesto: mediaani {fmt_dur(d[len(d)//2])}, lyhin {fmt_dur(d[0])}, pisin {fmt_dur(d[-1])}")
+    print("\nLajeittain / markkinoittain:")
+    groups = defaultdict(list)
+    for r in rows:
+        groups[(r[0], r[1].split()[0])].append(r)
+    for (sport, mk), rs in sorted(groups.items(), key=lambda x: -len(x[1])):
+        avg_p = sum(r[6] for r in rs) / len(rs)
+        c = [r[5] - r[3] for r in rs if r[5] is not None]
+        avg_d = fmt_dur(sum(c) / len(c)) if c else "–"
+        print(f"  {sport:<16} {mk:<10} {len(rs):>4} kpl  voitto ka {avg_p:5.2f} %  kesto ka {avg_d}")
+    print("\nVedonvälittäjät, jotka esiintyvät arbitraaseissa useimmin:")
+    cnt = defaultdict(int)
+    for (outs,) in db.execute("SELECT outcomes FROM arbs"):
+        for _, (_, title) in json.loads(outs).items():
+            cnt[title] += 1
+    for t, n in sorted(cnt.items(), key=lambda x: -x[1])[:10]:
+        print(f"  {t:<24} {n}")
+
+
+# ================================================================ Telegram
+
+def send_telegram(cfg, text):
+    if not (cfg["telegram_token"] and cfg["telegram_chat_id"]):
+        return False
+    url = f"https://api.telegram.org/bot{cfg['telegram_token']}/sendMessage"
+    body = urllib.parse.urlencode({"chat_id": cfg["telegram_chat_id"], "text": text}).encode()
+    try:
+        with urllib.request.urlopen(url, data=body, timeout=15) as r:
+            return r.status == 200
+    except Exception as e:
+        print(f"  Telegram-virhe: {e}")
+        return False
+
+
+def arb_text(a):
+    warn = "⚠️ EPÄILYTTÄVÄ – tarkista ennen pelaamista\n" if a["suspicious"] else ""
+    lines = [f"{warn}🎯 {a['worst_pct']:.2f} % | {a['sport']}",
+             f"{a['event']} | {a['market']}", f"Alkaa {a['start']}", ""]
+    for n, (eff, raw, _, title) in a["outcomes"].items():
+        effs = f" (netto {eff:.3f})" if abs(eff - raw) > 1e-9 else ""
+        lines.append(f"{n}: {raw:.2f}{effs} @ {title} → {a['stakes'][n]:.2f} €")
+    lines.append(f"\nPanokset {a['total']:.2f} €, voitto vähintään {a['worst_profit']:.2f} €")
+    return "\n".join(lines)
+
+
+# ================================================================ pääsilmukka
+
+def run_once(cfg, db, demo_file=None):
+    now = time.time()
+    events = []
+    if demo_file:
+        with open(demo_file, encoding="utf-8") as f:
+            events = json.load(f)
+    else:
+        for sport in resolve_sports(cfg):
+            try:
+                ev, rem = fetch_odds(cfg, sport)
+                events.extend(ev)
+                print(f"  {sport}: {len(ev)} ottelua (krediittejä jäljellä {rem})")
+            except Exception as e:
+                print(f"  {sport}: virhe – {e}")
+
+    arbs = find_arbs(events, cfg, now)
+    new, n_closed = sync_db(db, arbs, now)
+    new_keys = {a["key"] for a in new}
+    stamp = datetime.now().strftime("%H:%M:%S")
+    print(f"\n[{stamp}] {len(events)} ottelua, {len(arbs)} arbitraasia "
+          f"({len(new)} uutta, {n_closed} sulkeutui)")
+    for a in arbs:
+        tag = "UUSI " if a["key"] in new_keys else ""
+        print("\n" + tag + arb_text(a))
+    for a in new:
+        send_telegram(cfg, arb_text(a))
+
+
+def main():
+    p = argparse.ArgumentParser(description="Arbitraasietsijä v2")
+    p.add_argument("--config", default="config.json")
+    p.add_argument("--demo", nargs="?", const="demo_odds.json", help="käytä esimerkkidataa")
+    p.add_argument("--loop", action="store_true")
+    p.add_argument("--stats", action="store_true")
+    p.add_argument("--tg-test", action="store_true")
+    p.add_argument("--bookmakers", action="store_true")
+    args = p.parse_args()
+
+    cfg = load_config(args.config)
+    db = open_db(cfg["db_path"])
+
+    if args.stats:
+        return print_stats(db)
+    if args.tg_test:
+        ok = send_telegram(cfg, "✅ Arbitraasietsijä on yhteydessä.")
+        return print("Testiviesti lähetetty." if ok else "Lähetys epäonnistui – tarkista token ja chat id.")
+    if not args.demo and not cfg["api_key"]:
+        sys.exit("API-avain puuttuu: lisää se config.jsoniin tai ympäristömuuttujaan ODDS_API_KEY.")
+    if args.bookmakers:
+        return list_bookmakers(cfg)
+
+    while True:
+        run_once(cfg, db, args.demo)
+        if not args.loop:
+            break
+        time.sleep(cfg["loop_seconds"])
+
+
+if __name__ == "__main__":
+    main()

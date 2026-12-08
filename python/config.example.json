@@ -1,0 +1,23 @@
+{
+  "api_key": "LAITA_AVAIN_TÄHÄN",
+
+  "sports": ["soccer_epl", "soccer_spain_la_liga", "icehockey_nhl"],
+  "markets": ["h2h"],
+
+  "allowed_bookmakers": [],
+  "blocked_bookmakers": [],
+
+  "commissions": {
+    "betfair_ex_eu": 0.05,
+    "matchbook": 0.02
+  },
+
+  "bankroll": 100,
+  "round_to": 1,
+  "min_profit_pct": 0.3,
+  "max_odds_age_seconds": 600,
+  "loop_seconds": 1800,
+
+  "telegram_token": "",
+  "telegram_chat_id": ""
+}

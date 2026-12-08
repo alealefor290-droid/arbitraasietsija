@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arbitraasietsijä</title>
+<meta name="description" content="Etsii vedonlyönnin arbitraaseja The Odds API:n kertoimista. Toimii selaimessa, API-avain pysyy vain omalla laitteellasi.">
+<meta name="theme-color" content="#ff5a1f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arbit">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: työkalu, suora ja tiivis. IDEA: vetolappu / kerroinkortti.
+   COLOUR: paperi + muste + yksi oranssi korostus, vihreä vain voitolle.
+   TYPE: Archivo + mono numeroille. LAYOUT: yksi sarake, painikkeet ylhäällä. */
+:root{color-scheme:light dark;--bg:light-dark(#f2efe7,#111214);--card:light-dark(#fffdf8,#1b1c20);--ink:light-dark(#15161a,#efede6);--mute:light-dark(#6b6a65,#9b9990);--line:light-dark(#ddd8cc,#2d2e33);--acc:#ff5a1f;--good:light-dark(#0a7a42,#4fd18b);--warn:light-dark(#9a5200,#ffb347)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:wait}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.bar .pri{flex:1 1 180px;font-size:17px}
+#status{font-size:14px;color:var(--mute);min-height:22px}
+#status b{color:var(--ink)}
+#err{display:none;margin-top:10px;padding:12px 14px;border-radius:10px;background:light-dark(#ffe9e1,#3a1a12);color:light-dark(#8a2400,#ffb59b);font-size:15px}
+</style>
+<header>
+  <h1>Arbitraasietsijä</h1>
+  <p>Vertaa vedonvälittäjien kertoimia ja näyttää vedot, joilla voitto on varma lopputuloksesta riippumatta.</p>
+</header>
+<div class="bar">
+  <button class="pri" id="run">Hae kertoimet</button>
+  <button id="auto" aria-pressed="false">Automaattihaku</button>
+  <button id="demo">Demo</button>
+</div>
+<div id="status">Aseta API-avain asetuksista tai kokeile demoa.</div>
+<div id="err" role="alert"></div>
+
+<style>
+#results{display:grid;gap:12px;margin-top:18px}
+.empty{padding:28px 18px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
+.arb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+.arb::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--good)}
+.arb.susp::before{background:var(--warn)}
+.arb .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arb .pct{font-size:28px;font-weight:700;color:var(--good);white-space:nowrap}
+.arb.susp .pct{color:var(--warn)}
+.arb .meta{font-size:13px;color:var(--mute)}
+.arb h3{margin:2px 0 10px;font-size:19px;line-height:1.25}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--acc);color:#fff;margin-right:6px;vertical-align:2px}
+.tag.w{background:var(--warn)}
+.legs{width:100%;border-collapse:collapse;font-size:15px}
+.legs td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+.legs td.r{text-align:right;white-space:nowrap}
+.legs small{display:block;color:var(--mute);font-size:12px}
+.sum{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.sum b{color:var(--ink)}
+</style>
+<section id="results" aria-live="polite"></section>
+
+<style>
+details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+summary::after{content:"+";font-size:22px;color:var(--mute)}
+details[open] summary::after{content:"–"}
+.pane{padding:0 16px 18px;display:grid;gap:16px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+label.f span{font-weight:400;color:var(--mute);font-size:13px}
+input[type=text],input[type=password],input[type=number],textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;font-size:14px;cursor:pointer;background:var(--bg)}
+.chip input{accent-color:var(--acc);width:16px;height:16px;margin:0}
+.chip:has(input:checked){border-color:var(--acc);background:light-dark(#fff1ea,#2a1a12)}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin:6px 0 2px;width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px;color:var(--mute)}
+.hl{width:100%;border-collapse:collapse;font-size:14px}
+.hl td,.hl th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}
+.hl th{font-weight:600;color:var(--mute);font-size:13px}
+.hl td.r,.hl th.r{text-align:right;white-space:nowrap}
+</style>
+
+<details id="setd">
+  <summary>Asetukset</summary>
+  <div class="pane">
+    <label class="f">The Odds API -avain
+      <input type="password" id="key" autocomplete="off" placeholder="32 merkkiä">
+      <span>Ilmainen avain: the-odds-api.com. Avain tallentuu vain tämän selaimen muistiin.</span>
+    </label>
+
+    <div>
+      <div class="f" style="font-weight:600;margin-bottom:6px">Sarjat</div>
+      <div class="chips" id="sports"></div>
+      <p class="hint" style="margin-top:8px"><button id="loadSports" style="min-height:38px">Lataa kaikki käynnissä olevat sarjat</button> (ei kuluta krediittejä)</p>
+    </div>
+
+    <div>
+      <div class="f" style="font-weight:600;margin-bottom:6px">Markkinat</div>
+      <div class="chips" id="markets"></div>
+    </div>
+
+    <div>
+      <div class="f" style="font-weight:600;margin-bottom:6px">Vedonvälittäjät</div>
+      <div class="chips" id="books"></div>
+      <p class="hint" style="margin-top:8px">Valitse ne, joilla sinulla on tili. Jos mitään ei ole valittu, mukana ovat kaikki alueen sivustot. Lista täyttyy ensimmäisen haun jälkeen.</p>
+    </div>
+
+    <div class="row">
+      <label class="f">Alueet<input type="text" id="regions" placeholder="eu"><span>eu, uk, us, au</span></label>
+      <label class="f">Kokonaispanos €<input type="number" id="bank" min="1" step="1"></label>
+      <label class="f">Pyöristys €<input type="number" id="round" min="0" step="0.5"><span>0 = ei pyöristystä</span></label>
+    </div>
+    <div class="row">
+      <label class="f">Vähimmäisvoitto %<input type="number" id="minp" min="0" step="0.1"></label>
+      <label class="f">Epäilyttävä yli %<input type="number" id="susp" min="1" step="0.5"></label>
+      <label class="f">Kertoimen max ikä min<input type="number" id="maxage" min="1" step="1"></label>
+      <label class="f">Automaattihaun väli min<input type="number" id="interval" min="1" step="1"></label>
+    </div>
+    <label class="f">Pörssien komissiot %
+      <input type="text" id="comm">
+      <span>Muoto avain=prosentti, pilkulla erotettuna. Vähennetään voitosta ennen laskentaa.</span>
+    </label>
+    <label class="chip" style="width:max-content"><input type="checkbox" id="notify"> Selainilmoitus uusista arbitraaseista</label>
+    <p class="hint" id="cost"></p>
+  </div>
+</details>
+
+<details id="histd">
+  <summary>Historia</summary>
+  <div class="pane">
+    <div class="stats" id="stats"></div>
+    <div id="hbooks"></div>
+    <div id="hlist"></div>
+    <button id="clear" style="justify-self:start">Tyhjennä historia</button>
+  </div>
+</details>
+
+<details>
+  <summary>Miten tätä käytetään</summary>
+  <div class="pane">
+    <p style="margin:0">Arbitraasi syntyy, kun vedonvälittäjien parhaiden kertoimien käänteislukujen summa jää alle yhden. Sivu laskee panokset niin, että palautus on sama kaikilla lopputuloksilla, ja näyttää voiton pyöristettyjen panosten pahimman tapauksen mukaan.</p>
+    <p style="margin:0">Tarkista kerroin aina vedonvälittäjän omalta sivulta ennen pelaamista. Suurin osa yli 5 %:n arbitraaseista on vanhentuneita kertoimia tai sääntöeroja, esimerkiksi jatkoajan tai keskeytyksen käsittelyssä. Vedonvälittäjät myös rajoittavat arbitraasipelaajien tilejä.</p>
+    <p class="hint">Krediitit: jokainen haku maksaa sarjat × markkinat × alueet. Kun vedonvälittäjät on valittu, 10 sivustoa vastaa yhtä aluetta.</p>
+  </div>
+</details>
+
+</div>
+
+<script id="core">
+/* Puhdas laskentalogiikka – sama kuin arb_finder.py:ssä. */
+var ARB = (function(){
+  function effOdds(p, book, comm){ var c = comm[book] || 0; return 1 + (p - 1) * (1 - c); }
+
+  function collect(ev, o, now){
+    var home = ev.home_team, best = {}, h2h = new Set();
+    var allow = new Set(o.books || []);
+    (ev.bookmakers || []).forEach(function(bm){
+      if (allow.size && !allow.has(bm.key)) return;
+      (bm.markets || []).forEach(function(m){
+        if (o.markets.indexOf(m.key) < 0) return;
+        var upd = Date.parse(m.last_update || bm.last_update || "");
+        if (upd && now - upd > o.maxAgeMs) return;
+        (m.outcomes || []).forEach(function(oc){
+          var line = null;
+          if (m.key === "h2h") h2h.add(oc.name);
+          else if (m.key === "spreads") line = oc.name === home ? oc.point : -oc.point;
+          else line = oc.point;
+          var g = m.key + "|" + line;
+          best[g] = best[g] || { market: m.key, line: line, outs: {} };
+          var e = effOdds(+oc.price, bm.key, o.comm), cur = best[g].outs[oc.name];
+          if (!cur || e > cur.eff) best[g].outs[oc.name] = { eff: e, raw: +oc.price, book: bm.key, title: bm.title || bm.key };
+        });
+      });
+    });
+    return { groups: Object.values(best), h2h: h2h };
+  }
+
+  function stakes(outs, bank, rnd){
+    var names = Object.keys(outs), inv = 0;
+    names.forEach(function(n){ inv += 1 / outs[n].eff; });
+    var st = {}, total = 0, worst = Infinity;
+    names.forEach(function(n){
+      var x = bank * (1 / outs[n].eff) / inv;
+      if (rnd > 0) x = Math.max(rnd, Math.round(x / rnd) * rnd);
+      st[n] = x; total += x;
+    });
+    names.forEach(function(n){ worst = Math.min(worst, st[n] * outs[n].eff); });
+    return { st: st, total: total, worst: worst - total, inv: inv };
+  }
+
+  function find(events, o, now){
+    var res = [];
+    events.forEach(function(ev){
+      var start = Date.parse(ev.commence_time || "");
+      if (start && start <= now) return;
+      var c = collect(ev, o, now);
+      c.groups.forEach(function(g){
+        var names = Object.keys(g.outs);
+        var req = g.market === "h2h" ? c.h2h : new Set(g.market === "totals" ? ["Over", "Under"] : [ev.home_team, ev.away_team]);
+        if (names.length < 2 || names.length !== req.size || !names.every(function(n){ return req.has(n); })) return;
+        if (new Set(names.map(function(n){ return g.outs[n].book; })).size < 2) return;
+        var s = stakes(g.outs, o.bank, o.round);
+        if (s.inv >= 1) return;
+        var pct = s.worst / s.total * 100;
+        if (pct < o.minp) return;
+        var label = { h2h: "Voittaja", totals: "Yli/alle", spreads: "Tasoitus" }[g.market];
+        if (g.line !== null && g.line !== undefined) label += " " + (g.market === "spreads" && g.line > 0 ? "+" : "") + g.line;
+        var books = names.slice().sort().map(function(n){ return n + "@" + g.outs[n].book; }).join(",");
+        res.push({
+          key: (ev.id || ev.home_team + ev.away_team) + "|" + g.market + "|" + g.line + "|" + books,
+          event: ev.home_team + " – " + ev.away_team, sport: ev.sport_title || ev.sport_key,
+          start: ev.commence_time, market: label, outs: g.outs, st: s.st, total: s.total,
+          worst: s.worst, pct: pct, theo: (1 / s.inv - 1) * 100, susp: (1 / s.inv - 1) * 100 >= o.susp
+        });
+      });
+    });
+    return res.sort(function(a, b){ return b.pct - a.pct; });
+  }
+
+  return { find: find, effOdds: effOdds, stakes: stakes };
+})();
+if (typeof module !== "undefined") module.exports = ARB;
+</script>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const API = "https://api.the-odds-api.com/v4";
+const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false };
+const COMMON = [["soccer_epl","Valioliiga","Jalkapallo"],["soccer_spain_la_liga","La Liga","Jalkapallo"],["soccer_germany_bundesliga","Bundesliiga","Jalkapallo"],["soccer_italy_serie_a","Serie A","Jalkapallo"],["soccer_france_ligue_one","Ligue 1","Jalkapallo"],["soccer_uefa_champs_league","Mestarien liiga","Jalkapallo"],["icehockey_nhl","NHL","Jääkiekko"],["basketball_nba","NBA","Koripallo"],["basketball_euroleague","Euroliiga","Koripallo"]];
+const MARKETS = [["h2h","Voittaja / 1X2"],["totals","Yli/alle"],["spreads","Tasoitus"]];
+
+let cfg = { ...DEF, ...LS.get("arb_cfg", {}) };
+let hist = LS.get("arb_hist", {});
+let seenBooks = LS.get("arb_books", {});
+let sportsList = LS.get("arb_sports", null) || COMMON;
+let timer = null, nextAt = 0, credits = null;
+
+const save = () => LS.set("arb_cfg", cfg);
+const parseComm = s => { const o = {}; s.split(/[,;\n]/).forEach(p => { const m = p.split("="); if (m.length === 2 && !isNaN(parseFloat(m[1]))) o[m[0].trim()] = parseFloat(m[1]) / 100; }); return o; };
+const fmtTime = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleString("fi-FI", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }); };
+const fmtDur = ms => { const s = Math.round(ms / 1000); return s < 60 ? s + " s" : s < 3600 ? Math.round(s / 60) + " min" : Math.floor(s / 3600) + " h " + Math.round(s % 3600 / 60) + " min"; };
+const eur = x => (cfg.round >= 1 && Math.abs(x - Math.round(x)) < 1e-9 ? x.toFixed(0) : x.toFixed(2)) + " €";
+
+/* ---------- asetuslomake ---------- */
+function renderSettings(){
+  $("#key").value = cfg.key;
+  ["regions","bank","round","minp","susp","maxage","interval","comm"].forEach(id => $("#" + id).value = cfg[id]);
+  $("#notify").checked = !!cfg.notify;
+  let lastGroup = "", h = "";
+  sportsList.forEach(([k, t, g]) => {
+    if (g !== lastGroup){ h += `<div class="grp">${esc(g)}</div>`; lastGroup = g; }
+    h += `<label class="chip"><input type="checkbox" data-sport="${esc(k)}" ${cfg.sports.includes(k) ? "checked" : ""}>${esc(t)}</label>`;
+  });
+  $("#sports").innerHTML = h;
+  $("#markets").innerHTML = MARKETS.map(([k, t]) => `<label class="chip"><input type="checkbox" data-mkt="${k}" ${cfg.markets.includes(k) ? "checked" : ""}>${t}</label>`).join("");
+  renderBooks(); renderCost();
+}
+function renderBooks(){
+  const keys = Object.keys(seenBooks).sort((a, b) => seenBooks[a].localeCompare(seenBooks[b]));
+  cfg.books.forEach(k => { if (!keys.includes(k)) keys.push(k); });
+  $("#books").innerHTML = keys.length ? keys.map(k => `<label class="chip"><input type="checkbox" data-book="${esc(k)}" ${cfg.books.includes(k) ? "checked" : ""}>${esc(seenBooks[k] || k)}</label>`).join("") : `<span class="hint">Tee ensin yksi haku.</span>`;
+}
+function renderCost(){
+  const r = cfg.books.length ? Math.ceil(cfg.books.length / 10) : Math.max(1, cfg.regions.split(",").filter(Boolean).length);
+  const per = cfg.sports.length * cfg.markets.length * r;
+  $("#cost").textContent = `Yksi haku maksaa noin ${per} krediittiä. Ilmaisella 500 krediitin tasolla se riittää noin ${Math.floor(500 / Math.max(per, 1))} hakuun kuukaudessa.`;
+}
+$("#setd").addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.sport){ cfg.sports = [...document.querySelectorAll("[data-sport]:checked")].map(x => x.dataset.sport); }
+  else if (t.dataset.mkt){ cfg.markets = [...document.querySelectorAll("[data-mkt]:checked")].map(x => x.dataset.mkt); }
+  else if (t.dataset.book){ cfg.books = [...document.querySelectorAll("[data-book]:checked")].map(x => x.dataset.book); }
+  else if (t.id === "notify"){
+    cfg.notify = t.checked;
+    if (t.checked && "Notification" in window) Notification.requestPermission().catch(() => {});
+  }
+  else if (t.id){ cfg[t.id] = t.type === "number" ? parseFloat(t.value) || 0 : t.value.trim(); }
+  save(); renderCost();
+});
+$("#loadSports").addEventListener("click", async e => {
+  if (!cfg.key){ showErr("Lisää ensin API-avain."); return; }
+  e.target.disabled = true;
+  try {
+    const r = await fetch(`${API}/sports?apiKey=${encodeURIComponent(cfg.key)}`);
+    if (!r.ok) throw new Error(await errText(r));
+    const list = await r.json();
+    sportsList = list.filter(s => s.active && !s.has_outrights).map(s => [s.key, s.title, s.group]).sort((a, b) => a[2].localeCompare(b[2]) || a[1].localeCompare(b[1]));
+    LS.set("arb_sports", sportsList); renderSettings(); showErr("");
+  } catch (x){ showErr("Sarjojen haku epäonnistui: " + x.message); }
+  e.target.disabled = false;
+});
+
+/* ---------- haku ---------- */
+async function errText(r){
+  let t = ""; try { const j = await r.json(); t = j.message || JSON.stringify(j); } catch {}
+  if (r.status === 401) return "API-avain ei kelpaa (401). " + t;
+  if (r.status === 429) return "Liian monta pyyntöä tai krediitit loppu (429). " + t;
+  return `HTTP ${r.status} ${t}`;
+}
+async function fetchSport(sport){
+  const p = new URLSearchParams({ apiKey: cfg.key, markets: cfg.markets.join(","), oddsFormat: "decimal" });
+  if (cfg.books.length) p.set("bookmakers", cfg.books.join(",")); else p.set("regions", cfg.regions || "eu");
+  const r = await fetch(`${API}/sports/${encodeURIComponent(sport)}/odds?${p}`);
+  if (!r.ok) throw new Error(await errText(r));
+  const rem = r.headers.get("x-requests-remaining"); if (rem !== null) credits = rem;
+  return r.json();
+}
+async function run(demo){
+  showErr("");
+  if (!demo){
+    if (!cfg.key){ showErr("Lisää API-avain asetuksista."); $("#setd").open = true; return; }
+    if (!cfg.sports.length || !cfg.markets.length){ showErr("Valitse vähintään yksi sarja ja markkina."); $("#setd").open = true; return; }
+  }
+  $("#run").disabled = true; setStatus("Haetaan…");
+  let events = [], errs = [];
+  if (demo) events = DEMO;
+  else {
+    const res = await Promise.allSettled(cfg.sports.map(fetchSport));
+    res.forEach((r, i) => r.status === "fulfilled" ? events.push(...r.value) : errs.push(cfg.sports[i] + ": " + r.reason.message));
+  }
+  events.forEach(ev => (ev.bookmakers || []).forEach(b => { seenBooks[b.key] = b.title || b.key; }));
+  if (!demo) LS.set("arb_books", seenBooks);
+  renderBooks();
+  const now = Date.now();
+  const arbs = ARB.find(events, { markets: demo ? ["h2h","totals","spreads"] : cfg.markets, books: demo ? [] : cfg.books, comm: parseComm(cfg.comm), maxAgeMs: cfg.maxage * 60000, bank: cfg.bank || 100, round: cfg.round, minp: cfg.minp, susp: cfg.susp || 8 }, now);
+  const fresh = demo ? new Set(arbs.map(a => a.key)) : syncHist(arbs, now);
+  renderArbs(arbs, fresh, demo);
+  if (!demo) notify(arbs.filter(a => fresh.has(a.key)));
+  if (errs.length) showErr(errs.join("\n"));
+  setStatus(`${demo ? "<b>Demo</b> · " : ""}${events.length} ottelua · <b>${arbs.length}</b> arbitraasia · ${new Date().toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })}${credits !== null && !demo ? ` · krediittejä jäljellä <b>${esc(credits)}</b>` : ""}${timer ? ` · seuraava haku ${new Date(nextAt).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })}` : ""}`);
+  $("#run").disabled = false;
+  renderHist();
+}
+function setStatus(h){ $("#status").innerHTML = h; }
+function showErr(t){ const e = $("#err"); e.textContent = t; e.style.display = t ? "block" : "none"; }
+
+/* ---------- tulokset ---------- */
+function renderArbs(arbs, fresh, demo){
+  if (!arbs.length){ $("#results").innerHTML = `<div class="empty">Ei arbitraaseja nyt valituilla asetuksilla. Tämä on tavallista – kokeile useampaa sarjaa, markkinaa tai vedonvälittäjää.</div>`; return; }
+  $("#results").innerHTML = arbs.map(a => `
+    <article class="arb${a.susp ? " susp" : ""}">
+      <div class="top"><span class="pct num">+${a.pct.toFixed(2)} %</span><span class="meta">${esc(a.sport)} · ${esc(a.market)} · ${esc(fmtTime(a.start))}</span></div>
+      <h3>${fresh.has(a.key) && !demo ? '<span class="tag">UUSI</span>' : ""}${a.susp ? '<span class="tag w">Tarkista</span>' : ""}${esc(a.event)}</h3>
+      <table class="legs"><tbody>${Object.keys(a.outs).map(n => { const o = a.outs[n]; return `
+        <tr><td>${esc(n)}<small>${esc(o.title)}</small></td>
+        <td class="r num">${o.raw.toFixed(2)}${Math.abs(o.eff - o.raw) > 1e-9 ? `<small>netto ${o.eff.toFixed(3)}</small>` : ""}</td>
+        <td class="r num"><b>${eur(a.st[n])}</b></td></tr>`; }).join("")}</tbody></table>
+      <p class="sum">Panokset <b class="num">${eur(a.total)}</b> → voitto vähintään <b class="num">${a.worst.toFixed(2)} €</b>${a.susp ? " · epätavallisen suuri, todennäköisesti vanhentunut kerroin" : ""}</p>
+    </article>`).join("");
+}
+function notify(list){
+  if (!cfg.notify || !list.length || !("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    list.slice(0, 3).forEach(a => new Notification(`+${a.pct.toFixed(2)} % · ${a.event}`, { body: `${a.market} · ` + Object.keys(a.outs).map(n => `${n} ${a.outs[n].raw.toFixed(2)} @ ${a.outs[n].title}`).join(", ") }));
+  } catch {}
+}
+
+/* ---------- historia ---------- */
+function syncHist(arbs, now){
+  const fresh = new Set(), seen = new Set();
+  arbs.forEach(a => {
+    seen.add(a.key);
+    const h = hist[a.key];
+    if (!h || h.closed){
+      hist[a.key] = { event: a.event, sport: a.sport, market: a.market, first: now, last: now, closed: null, max: a.pct, books: Object.values(a.outs).map(o => o.title) };
+      fresh.add(a.key);
+    } else { h.last = now; h.max = Math.max(h.max, a.pct); }
+  });
+  Object.entries(hist).forEach(([k, h]) => { if (!h.closed && !seen.has(k)) h.closed = now; });
+  const keys = Object.keys(hist);
+  if (keys.length > 2000) keys.sort((a, b) => hist[a].first - hist[b].first).slice(0, keys.length - 2000).forEach(k => delete hist[k]);
+  LS.set("arb_hist", hist);
+  return fresh;
+}
+function renderHist(){
+  const all = Object.values(hist), closed = all.filter(h => h.closed);
+  const d = closed.map(h => h.closed - h.first).sort((a, b) => a - b);
+  const avg = all.length ? all.reduce((s, h) => s + h.max, 0) / all.length : 0;
+  $("#stats").innerHTML = [
+    [all.length, "arbitraasia yhteensä"], [all.length - closed.length, "auki nyt"],
+    [d.length ? fmtDur(d[Math.floor(d.length / 2)]) : "–", "kesto, mediaani"], [all.length ? avg.toFixed(2) + " %" : "–", "voitto, keskiarvo"]
+  ].map(([v, l]) => `<div class="stat"><b class="num">${esc(v)}</b><span>${l}</span></div>`).join("");
+  const cnt = {}; all.forEach(h => (h.books || []).forEach(b => cnt[b] = (cnt[b] || 0) + 1));
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $("#hbooks").innerHTML = top.length ? `<p class="hint" style="margin-bottom:4px">Useimmin arbitraaseissa:</p><div class="chips">${top.map(([b, n]) => `<span class="chip">${esc(b)} <b class="num">${n}</b></span>`).join("")}</div>` : "";
+  const recent = Object.values(hist).sort((a, b) => b.first - a.first).slice(0, 25);
+  $("#hlist").innerHTML = recent.length ? `<table class="hl"><thead><tr><th>Ottelu</th><th class="r">Voitto</th><th class="r">Kesto</th></tr></thead><tbody>${recent.map(h => `<tr><td>${esc(h.event)}<br><span class="hint">${esc(h.market)} · ${new Date(h.first).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</span></td><td class="r num">${h.max.toFixed(2)} %</td><td class="r num">${h.closed ? fmtDur(h.closed - h.first) : "auki"}</td></tr>`).join("")}</tbody></table>` : `<p class="hint">Historia kertyy, kun haet kertoimia. Kesto mitataan hakujen välillä, joten se on yhtä tarkka kuin hakuväli.</p>`;
+}
+$("#clear").addEventListener("click", () => { hist = {}; LS.set("arb_hist", hist); renderHist(); });
+
+/* ---------- painikkeet ---------- */
+$("#run").addEventListener("click", () => run(false));
+$("#demo").addEventListener("click", () => run(true));
+$("#auto").addEventListener("click", e => {
+  if (timer){ clearInterval(timer); timer = null; e.target.classList.remove("on"); e.target.setAttribute("aria-pressed", "false"); e.target.textContent = "Automaattihaku"; setStatus("Automaattihaku pysäytetty."); return; }
+  if (!cfg.key){ showErr("Lisää API-avain asetuksista."); $("#setd").open = true; return; }
+  const ms = Math.max(1, cfg.interval) * 60000;
+  timer = setInterval(() => { nextAt = Date.now() + ms; run(false); }, ms);
+  nextAt = Date.now() + ms;
+  e.target.classList.add("on"); e.target.setAttribute("aria-pressed", "true"); e.target.textContent = `Auto ${cfg.interval} min`;
+  run(false);
+});
+
+const DEMO = [
+ {id:"d1",sport_title:"EPL",commence_time:"2027-01-12T15:00:00Z",home_team:"Fulham",away_team:"Brentford",bookmakers:[
+  {key:"betfair_ex_eu",title:"Betfair",markets:[{key:"h2h",outcomes:[{name:"Fulham",price:3.2},{name:"Brentford",price:2.4},{name:"Draw",price:3.55}]}]},
+  {key:"unibet_eu",title:"Unibet",markets:[{key:"h2h",outcomes:[{name:"Fulham",price:2.95},{name:"Brentford",price:2.35},{name:"Draw",price:3.7}]},{key:"totals",outcomes:[{name:"Over",price:2.12,point:2.5},{name:"Under",price:1.72,point:2.5}]},{key:"spreads",outcomes:[{name:"Fulham",price:2.1,point:0.5},{name:"Brentford",price:1.75,point:-0.5}]}]},
+  {key:"onexbet",title:"1xBet",markets:[{key:"h2h",outcomes:[{name:"Fulham",price:3.05},{name:"Brentford",price:2.47},{name:"Draw",price:3.4}]},{key:"totals",outcomes:[{name:"Over",price:1.8,point:2.5},{name:"Under",price:2.04,point:2.5}]},{key:"spreads",outcomes:[{name:"Fulham",price:1.8,point:0.5},{name:"Brentford",price:2.02,point:-0.5}]}]}]},
+ {id:"d2",sport_title:"EPL",commence_time:"2027-01-12T17:30:00Z",home_team:"Manchester City",away_team:"Chelsea",bookmakers:[
+  {key:"pinnacle",title:"Pinnacle",markets:[{key:"h2h",outcomes:[{name:"Manchester City",price:1.6},{name:"Chelsea",price:5.6},{name:"Draw",price:4.5}]}]},
+  {key:"unibet_eu",title:"Unibet",markets:[{key:"h2h",outcomes:[{name:"Manchester City",price:1.57},{name:"Chelsea",price:5.5},{name:"Draw",price:4.9}]}]},
+  {key:"onexbet",title:"1xBet",markets:[{key:"h2h",outcomes:[{name:"Manchester City",price:1.55},{name:"Chelsea",price:9.9},{name:"Draw",price:4.4}]}]}]}
+];
+
+renderSettings(); renderHist();
+if (!cfg.key) $("#setd").open = true;
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

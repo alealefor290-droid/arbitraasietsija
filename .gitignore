@@ -1,0 +1,5 @@
+.vercel
+python/config.json
+python/arbs.db
+__pycache__/
+.DS_Store
