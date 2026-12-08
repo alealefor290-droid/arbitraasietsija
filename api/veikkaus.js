@@ -100,6 +100,19 @@ module.exports = async (req, res) => {
   let ids;
   try { ids = await leagueIds(); } catch (e) { return res.status(200).json({ events: [], count: 0, errors: ['sarjapuu: ' + e.message] }); }
   if (q.probe) return res.status(200).json({ ids });
+  if (q.probe3) {
+    const id = String(q.probe3).replace(/\D/g, '');
+    const out = [];
+    const ids = Array.from({ length: 120 }, (_, i) => i + 1);
+    let k = 0;
+    await Promise.all(Array.from({ length: 12 }, async () => { while (k < ids.length) { const c = ids[k++];
+      try { const d = await getJson(`${BASE}/event-list?eventIds=${id}&eventSortsIncluded=MTCH&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=${c}&includeChildMarkets=true&${Q}`, 15000);
+        const ms = ((d.data && d.data.events) || []).flatMap(e => e.markets || []);
+        if (ms.length) out.push({ c, n: ms.length, boosted: ms.filter(m => m.hasBoostedOutcome).length, groups: [...new Set(ms.map(m => m.groupCode))].slice(0, 8), bytes: JSON.stringify(d).length });
+      } catch (e) { } } }));
+    out.sort((a, b) => a.c - b.c);
+    return res.status(200).json(out);
+  }
   if (q.probe2) {
     const sp = treeCache.sports;
     const from = new Date(now).toISOString(), to = new Date(now + 48 * 3600e3).toISOString();
@@ -110,7 +123,7 @@ module.exports = async (req, res) => {
       while ((m = re.exec(txt)) && hits.length < 5) hits.push(txt.slice(Math.max(0, m.index - 150), m.index + 150));
       const nb = (txt.match(/"hasBoostedOutcome":true/g) || []).length;
       const mcK = {}; evs.forEach(e => JSON.stringify(e.marketCounts || {}).match(/"[A-Za-z_]+"/g)?.forEach(k => { mcK[k] = (mcK[k] || 0) + 1; }));
-      const withBldr = evs.filter(e => /BLDR|FAST_TRACK|BOOST/i.test(JSON.stringify(e.marketCounts || ''))).length;
+      const withBldr = [10, 20, 30, 50, 80].map(n => [n, evs.filter(e => e.marketCount >= n && !/virtual|esports/i.test((e.category && e.category.name) || '')).length]);
       return res.status(200).json({ mcSample: evs.slice(0, 2).map(e => ({ n: e.name, marketCount: e.marketCount, marketCounts: e.marketCounts })), mcKeys: mcK, withBldr, sports: sp.length, events: evs.length, keys: evs[0] && Object.keys(evs[0]), boostedTrue: nb, hits, bytes: txt.length });
     } catch (e) { return res.status(200).json({ error: e.message, sports: sp }); }
   }
