@@ -1,0 +1,56 @@
+# Meemikolikkovahti: seuraa uusia Solana-tokeneita (DexScreener + RugCheck) ja ilmoittaa
+# puhelimeen asennettuun Arbitraasietsijä-sovellukseen, kun token läpäisee meme/config.json:n ehdot.
+#
+# Käyttää samoja salaisuuksia kuin arbitraasihaku: VAPID_PRIVATE_KEY ja PUSH_SUBSCRIPTION.
+#
+# Hakuväli: yksityisessä repossa GitHub antaa 2000 ilmaista minuuttia kuussa ja jokainen ajo
+# laskutetaan vähintään minuuttina. 30 min väli ≈ 1440 min/kk (+ arbitraasihaku ≈ 360).
+# Julkisessa repossa minuutit ovat rajattomat: silloin väliksi voi laittaa '*/10 * * * *'.
+name: Meemikolikkovahti
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meemikolikkovahti
+  cancel-in-progress: false
+
+jobs:
+  vahti:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - run: pip install --quiet cryptography
+
+      # Seurantalista ja jo ilmoitetut tokenit säilyvät ajojen välillä.
+      - name: Palauta tila
+        uses: actions/cache/restore@v4
+        with:
+          path: meme/meme_state.json
+          key: meme-state-${{ github.run_id }}
+          restore-keys: meme-state-
+
+      - name: Etsi uudet meemikolikot
+        working-directory: meme
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+        run: python3 meme_watch.py
+
+      - name: Tallenna tila
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: meme/meme_state.json
+          key: meme-state-${{ github.run_id }}

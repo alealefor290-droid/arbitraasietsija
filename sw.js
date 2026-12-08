@@ -1,6 +1,6 @@
 // Arbitraasietsijän service worker: sovelluksen runko välimuistiin, jotta se aukeaa nopeasti ja ilman verkkoa.
 // Kertoimet (The Odds API) haetaan aina verkosta eikä niitä koskaan välimuisteta.
-const CACHE = 'arbit-v2';
+const CACHE = 'arbit-v3';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -30,6 +30,8 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || '/';
+  // Ulkoinen linkki (esim. meemikolikon DexScreener-sivu) avataan suoraan
+  if (/^https?:/.test(url) && new URL(url).origin !== location.origin) { e.waitUntil(self.clients.openWindow(url)); return; }
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
     for (const w of ws) if ('focus' in w) return w.focus();
     return self.clients.openWindow(url);

@@ -1,0 +1,18 @@
+{
+  "watch_hours": 6,
+  "max_pair_age_hours": 24,
+
+  "min_liquidity_usd": 15000,
+  "min_volume_h1_usd": 20000,
+  "min_txns_h1": 150,
+  "min_buy_ratio_h1": 0.55,
+
+  "min_price_change_h1": 20,
+  "max_price_change_h1": 2000,
+
+  "require_social": true,
+
+  "max_rugcheck_score": 40,
+  "min_lp_locked_pct": 80,
+  "block_risk_levels": ["danger"]
+}

@@ -1,5 +1,6 @@
 .vercel
 python/config.json
 python/arbs.db
+meme/meme_state.json
 __pycache__/
 .DS_Store
