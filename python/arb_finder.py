@@ -341,39 +341,58 @@ def _meta_set(db, k, v):
     db.commit()
 
 
+def oa_markets(rem):
+    """Isolla kiintiöllä myös yli/alle (Pinnacle viitteeksi), ilmaisella vain voittaja."""
+    return ["h2h", "totals"] if (rem or 0) > 3000 else ["h2h"]
+
+
 def oa_plan(db, cfg, now):
-    """Valitsee tämän ajon The Odds API -sarjat päiväbudjetin ja alkavien otteluiden mukaan."""
+    """Valitsee tämän ajon The Odds API -sarjat. Kuukauden jäljellä olevat krediitit jaetaan tasan jäljellä oleville päiville.
+    Tahti: 10 min välein, kun sarjan ottelu alkaa 3 h sisällä; muuten kerran tunnissa (jos budjetti riittää)."""
+    import calendar
     lt = time.localtime(now)
     day = time.strftime("%Y-%m-%d", lt)
-    import calendar
     days_left = calendar.monthrange(lt.tm_year, lt.tm_mon)[1] - lt.tm_mday + 1
     rem = _meta(db, "oa_rem", 500)
-    used = _meta(db, "oa_used", {}).get(day, 0)
-    budget = max(0, int(rem / max(1, days_left)) - used)
+    ds = _meta(db, "oa_daystart", {})
+    if ds.get("day") != day:
+        ds = {"day": day, "rem": rem}
+        _meta_set(db, "oa_daystart", ds)
+    cost = len(oa_markets(rem))
+    budget = max(0, int(ds["rem"] / max(1, days_left)) - (ds["rem"] - rem))   # krediittejä jäljellä tälle päivälle
     starts, last = _meta(db, "oa_starts", {}), _meta(db, "oa_last", {})
-    cands = []
+    near, far = [], []
     for sp, ts in starts.items():
-        soon = [t for t in ts if now - 600 < t < now + 100 * 60]   # alkaa 100 min sisällä
-        if soon and now - last.get(sp, 0) > 50 * 60:
-            cands.append((min(soon), sp))
-    cands.sort()
-    plan = [sp for _, sp in cands][:budget]
+        up = [t for t in ts if t > now - 600]
+        if not up:
+            continue
+        nxt, age = min(up), now - last.get(sp, 0)
+        if nxt < now + 3 * 3600:
+            if age > 8 * 60:
+                near.append((nxt, sp))
+        elif nxt < now + 24 * 3600 and age > 58 * 60 and budget > 150:
+            far.append((nxt, sp))
+    near.sort(); far.sort()
+    plan = []
+    for _, sp in near + far:
+        if budget < cost:
+            break
+        plan.append(sp); budget -= cost
     return plan, budget, rem
 
 
 def oa_note(db, now, fetched, rem):
-    day = time.strftime("%Y-%m-%d", time.localtime(now))
-    used = _meta(db, "oa_used", {})
-    used = {d: v for d, v in used.items() if d >= time.strftime("%Y-%m-%d", time.localtime(now - 3 * 86400))}
-    used[day] = used.get(day, 0) + len(fetched)
     last = _meta(db, "oa_last", {})
     for sp in fetched:
         last[sp] = now
-    _meta_set(db, "oa_used", used)
     _meta_set(db, "oa_last", last)
     if rem is not None:
         try:
-            _meta_set(db, "oa_rem", int(rem))
+            rem = int(float(rem))
+            _meta_set(db, "oa_rem", rem)
+            ds = _meta(db, "oa_daystart", {})
+            if ds and rem > ds.get("rem", 0):   # uusi kuukausi tai isompi tilaus -> päivän laskenta alusta
+                _meta_set(db, "oa_daystart", {"day": ds["day"], "rem": rem})
         except (TypeError, ValueError):
             pass
 
@@ -389,14 +408,14 @@ def oa_remember_starts(db, events, now):
     out = {}
     for ev in events:
         t = valmod_ts(ev.get("commence_time"))
-        if not t or t < now - 600 or t > now + 6 * 3600:
+        if not t or t < now - 600 or t > now + 26 * 3600:
             continue
         title = str(ev.get("sport_title") or "").lower()
         for lg, sp in OA_SPORTS.items():
             if re.search(members.LG_RX.get(lg, "^$"), title, re.I) or ev.get("sport_key") == sp:
                 out.setdefault(sp, []).append(t)
                 break
-    _meta_set(db, "oa_starts", {k: sorted(set(v))[:20] for k, v in out.items()})
+    _meta_set(db, "oa_starts", {k: sorted(set(v))[:40] for k, v in out.items()})
 
 
 def sync_values(db, vals, now):
@@ -578,11 +597,12 @@ def run_once(cfg, db, demo_file=None):
     else:
         plan, budget, rem0 = oa_plan(db, cfg, now) if cfg["api_key"] else ([], 0, None)
         if cfg["api_key"] and not plan:
-            print(f"  The Odds API: ei hakua tällä ajolla (päivän budjetti jäljellä {budget}, krediittejä {rem0}) – haetaan vain, kun sarjan ottelu alkaa 100 min sisällä")
+            print(f"  The Odds API: ei hakua tällä ajolla (päivän budjetti jäljellä {budget}, krediittejä {rem0})")
         fetched, rem = [], None
+        oa_cfg = {**cfg, "markets": oa_markets(rem0)}
         for sport in plan:
             try:
-                ev, rem = fetch_odds(cfg, sport)
+                ev, rem = fetch_odds(oa_cfg, sport)
                 events.extend(ev)
                 fetched.append(sport)
                 pin = sum(1 for e in ev if any(b.get("key") == "pinnacle" for b in e.get("bookmakers") or []))
