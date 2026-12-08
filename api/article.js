@@ -4,6 +4,7 @@
 // kannalta (loukkaantumiset, kokoonpanot, kunto, pelikiellot). Ei maksullista tekoälyä:
 // tiivistelmä valitaan artikkelin omista lauseista pisteyttämällä.
 
+const { toFinnish } = require('../lib/translate.js');
 const UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Mobile Safari/537.36';
 const MAX = 1.5e6;
 
@@ -100,6 +101,9 @@ module.exports = async (req, res) => {
     const page = await get(url, { ms: 9000 });
     const ex = extract(page.text);
     const sum = summarize(ex.paras, ex.desc, home, away);
+    // suomeksi: tiivistelmän lauseet, otsikko ja ingressi
+    const fi = await toFinnish([ex.title, ex.desc, sum.fallback, ...sum.points.map(p => p.text)]);
+    ex.title = fi[0]; ex.desc = fi[1]; sum.fallback = fi[2]; sum.points.forEach((p, i) => { p.orig = p.text; p.text = fi[3 + i]; });
     res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
     res.status(200).json({ url: page.url, title: ex.title, desc: ex.desc, image: safe(ex.image) || '', words: ex.paras.join(' ').split(/\s+/).length, ...sum });
   } catch (e) {

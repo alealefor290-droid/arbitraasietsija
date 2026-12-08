@@ -1318,7 +1318,7 @@ function openArticle(a){
     if (d.url && safeUrl(d.url) !== "#") $("#arOrig").href = safeUrl(d.url);
     const pts = d.points || [];
     $("#arSum").innerHTML = pts.length ? `<ul class="why">${pts.map(p => `<li>${p.tags.includes("injury") ? '<span class="tag no" style="margin-right:6px">Loukkaantuminen</span>' : p.tags.includes("lineup") ? '<span class="tag y" style="margin-right:6px">Kokoonpano</span>' : ""}${esc(p.text)}</li>`).join("")}</ul>
-      <p class="hint" style="margin:6px 0 0">Automaattinen poiminta jutun tärkeimmistä lauseista (alkuperäisellä kielellä).${d.injury ? " Jutussa mainitaan poissaoloja – tarkista, onko kerroin jo reagoinut." : ""}</p>`
+      <p class="hint" style="margin:6px 0 0">Automaattinen poiminta jutun tärkeimmistä lauseista (konekäännös suomeksi).${d.injury ? " Jutussa mainitaan poissaoloja – tarkista, onko kerroin jo reagoinut." : ""}</p>`
       : d.fallback || d.desc ? `<p style="margin:0">${esc(d.fallback || d.desc)}</p><p class="hint" style="margin:6px 0 0">Jutusta ei saatu leipätekstiä, näytetään ingressi.</p>`
       : `<p class="note" style="margin:0">Juttua ei saatu avattua sovelluksessa${d.error ? ` (${esc(d.error)})` : ""}. Avaa alkuperäinen alla.</p>`;
   }).catch(() => { if (sheetBet === alive) $("#arSum").innerHTML = `<p class="note" style="margin:0">Tiivistelmän haku epäonnistui. Avaa alkuperäinen alla.</p>`; });
@@ -1351,7 +1351,7 @@ async function loadProps(force){
   const lgs = PROP_LG.filter(l => cfg.tipLeagues.includes(l)).slice(0, 8);
   let i = 0;
   await Promise.all([0, 1, 2].map(async () => { while (i < lgs.length){ const l = lgs[i++];
-    try { const r = await fetch(`/api/props?league=${l}&hours=72`); if (r.ok){ propsData[l] = await r.json(); renderProps(); } } catch {} } }));
+    try { const r = await fetch(`/api/props?league=${l}&hours=72`); if (r.ok){ propsData[l] = await r.json(); renderProps(); renderSure(); } } catch {} } }));
   propsBusy = false; renderProps();
 }
 const propRank = p => (p.kind === "arb" ? 10 + p.pct : p.kind === "value" ? p.ev * (p.sharpRef ? 1.5 : 1) : (p.ratio - 1) * 0.1) * timeF(p.start);
@@ -1416,14 +1416,22 @@ function sureCands(hours){
 }
 function sureBets(){
   const S = matchSignals(), list = [];
-  let cands = sureCands(24); if (cands.length < 5) cands = sureCands(48);
+  let H = 24, cands = sureCands(24); if (cands.length < 5){ H = 48; cands = sureCands(48); }
+  // erikoisvedot (yli/alle, tasoitukset, aasialaiset, joukkueen maalit) samalla kerroinvälillä
+  const now = Date.now();
+  Object.values(propsData).forEach(d => (d.picks || []).forEach(p => {
+    if (p.kind !== "value" || p.odds < SURE_MIN || p.odds > SURE_MAX) return;
+    const t = Date.parse(p.start); if (!(t > now + 10 * 60e3) || !(cfg.day && cfg.day !== "all" ? inDay(t) : t - now < H * 3600e3)) return;
+    const ev = lastEvents.find(e => OddsMerge.sameEvent(e, { commence_time: p.start, home_team: p.home, away_team: p.away }) === 1) || { home_team: p.home, away_team: p.away, commence_time: p.start, sport_title: (TIP_LEAGUES.find(l => l.id === p.league) || {}).label || "", bookmakers: [] };
+    cands.push({ ev, prop: p, n: p.outcome, label: `${p.outcome} · ${p.market}`, p: 1 / p.fair, odds: p.odds, title: p.title.split(", ")[0], evv: p.ev, sharp: !!p.sharpRef, refTxt: (p.refs || []).join(" + "), pside: p.sel === "home" || p.sel === "away" ? p.sel : null });
+  }));
   cands.forEach(c => {
-    const why = [], ev = c.ev, side = c.n === ev.home_team ? "home" : c.n === ev.away_team ? "away" : null;
-    let sc = c.p + Math.max(-0.02, c.evv) * 0.8 + (c.sharp ? 0.01 : -0.02);
-    why.push(`${c.sharp ? c.A.ref : "Vedonvälittäjien konsensus"}: todennäköisyys ${(c.p * 100).toFixed(0)} % (oikea kerroin ${(1 / c.p).toFixed(2)})`);
+    const why = [], ev = c.ev, side = c.prop ? c.pside : c.n === ev.home_team ? "home" : c.n === ev.away_team ? "away" : null;
+    let sc = c.p + Math.max(-0.02, c.evv) * 0.8 + (c.sharp ? 0.01 : -0.02) - (c.prop && !c.sharp ? 0.02 : 0);
+    why.push(`${c.prop ? (c.sharp ? c.refTxt + " (pörssi)" : c.refTxt) : c.sharp ? c.A.ref : "Vedonvälittäjien konsensus"}: todennäköisyys ${(c.p * 100).toFixed(0)} % (oikea kerroin ${(1 / c.p).toFixed(2)})`);
     if (c.evv > 0.005) why.push(`Kerroin ${c.odds.toFixed(2)} on oikeaa hintaa parempi: +${(c.evv * 100).toFixed(1)} %`);
     // kertoimen liike tämän laitteen historiassa
-    const h = oddsHist[evKey(ev)];
+    const h = c.prop ? null : oddsHist[evKey(ev)];
     if (h && h.pts.length > 1){ const a = h.pts[0].f[c.n], z = h.pts[h.pts.length - 1].f[c.n];
       if (a && z){ const d = z - a; sc += Math.max(-0.04, Math.min(0.04, d)); if (Math.abs(d) >= 0.01) why.push(d > 0 ? `Markkina on kääntynyt tämän puolelle: ${(a * 100).toFixed(0)} % → ${(z * 100).toFixed(0)} %` : `Markkina on liikkunut vastaan: ${(a * 100).toFixed(0)} % → ${(z * 100).toFixed(0)} %`); } }
     // uutiset: vastustajan poissaolot plussaa, omat miinusta
@@ -1446,13 +1454,14 @@ function renderSure(){
   const L = sureShown = sureBets();
   el.innerHTML = L.length ? L.map((x, i) => {
     const lg = TIP_LEAGUES.find(l => l.id === leagueOf(x.ev));
-    return `<div class="hlc sure" data-s="${i}"><div><span style="margin:0 0 2px">${esc(lg ? lg.label : x.ev.sport_title || "")} · ${esc(fmtTime(x.ev.commence_time))}</span><b>${esc(ocLabel(x.n))}</b><span>${esc(x.ev.home_team)} – ${esc(x.ev.away_team)} · ${esc(x.title)}</span>
+    return `<div class="hlc sure" data-s="${i}"><div><span style="margin:0 0 2px">${esc(lg ? lg.label : x.ev.sport_title || "")} · ${esc(fmtTime(x.ev.commence_time))}</span><b>${esc(x.prop ? x.prop.outcome : ocLabel(x.n))}</b><span>${x.prop ? esc(x.prop.market) + " · " : ""}${esc(x.ev.home_team)} – ${esc(x.ev.away_team)} · ${esc(x.title)}</span>
       <ul class="sw">${x.why.slice(0, 3).map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
       <div class="r num">${x.odds.toFixed(2)}<small>${(x.p * 100).toFixed(0)} %</small></div></div>`; }).join("")
-    + `<p class="hint" style="margin:2px 4px 0">Varmin ei tarkoita varmaa: näissä kertoimissa noin joka toinen veto häviää. Valinta perustuu terävimpiin kertoimiin, markkinan liikkeeseen ja loukkaantumisuutisiin.</p>`
+    + `<p class="hint" style="margin:2px 4px 0">Varmin ei tarkoita varmaa: näissä kertoimissa noin joka toinen veto häviää. Mukana voittajavedot sekä maalit yli/alle, tasoitukset (myös aasialaiset) ja joukkueen maalit. Valinta perustuu terävimpiin kertoimiin, markkinan liikkeeseen ja loukkaantumisuutisiin.</p>`
     : `<div class="empty" style="padding:18px"><b>Ei sopivia kohteita ${cfg.day && cfg.day !== "all" ? "(" + dayLabel() + ")" : "seuraavan vuorokauden aikana"}</b>Kertoimilla 1.80–2.20 ei löytynyt kohteita, joiden hinta olisi vähintään reilu.</div>`;
 }
 $("#hSure").addEventListener("click", e => { const c = e.target.closest("[data-s]"); if (!c) return; const x = sureShown[+c.dataset.s]; if (!x) return;
+  if (x.prop){ openBetForm({ event: x.prop.event, home: x.prop.home, away: x.prop.away, start: x.prop.start, league: x.ev.sport_title, outcome: `${x.prop.outcome} (${x.prop.market})`, book: x.title, odds: x.odds, fair: x.prop.fair, kind: "varmin" }); return; }
   const v = valList.find(v => v.evo === x.ev && v.n === x.n);
   if (v) openVal(v); else openMatch(x.ev); });
 

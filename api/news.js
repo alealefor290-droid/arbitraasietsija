@@ -2,6 +2,7 @@
 // Ottelun tuoreet uutiset Google Newsin julkisesta RSS-syötteestä: yksi haku ottelusta ja
 // yksi loukkaantumisista/pelikielloista. Loukkaantumisuutiset merkitään (injury: true).
 
+const { toFinnish } = require('../lib/translate.js');
 const KW = /injur|doubt|ruled out|sidelined|suspen|miss(es|ing)? |fitness|knock|hamstring|ankle|knee|concussion|day-to-day|out for|return|lineup|line-up|team news|loukkaan|poissa|pelikielto/i;
 
 function decode(s) {
@@ -49,7 +50,9 @@ module.exports = async (req, res) => {
   const kh = key(home), ka = key(away);
   for (const it of items) { const t = it.title.toLowerCase(); it.match = t.includes(kh) && t.includes(ka); }
   items.sort((x, y) => (y.match - x.match) || (y.injury - x.injury) || (Date.parse(y.date) - Date.parse(x.date)));
+  const top = items.slice(0, 14);
+  if (q.lang !== 'orig') { const fi = await toFinnish(top.map(x => x.title)); top.forEach((x, i) => { if (fi[i] && fi[i] !== x.title) { x.orig = x.title; x.title = fi[i]; } }); }
   res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
-  res.status(200).json({ home, away, count: items.length, errors, items: items.slice(0, 14) });
+  res.status(200).json({ home, away, count: items.length, errors, items: top });
 };
 module.exports.parse = parse;
