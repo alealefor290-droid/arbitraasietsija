@@ -88,8 +88,18 @@ def parse_subscriptions(raw):
             raw = raw[1:-1]
     a, b = raw.find("{"), raw.rfind("}")
     if a < 0 or b < a:
+        # base64-koodattu tilaus käy myös
+        try:
+            dec = base64.b64decode(raw + "=" * (-len(raw) % 4), altchars=b"-_" if "-" in raw or "_" in raw else None).decode()
+            if dec.strip().startswith(("{", "[")):
+                return parse_subscriptions(dec)
+        except Exception:
+            pass
         hint = ("näyttää API-avaimelta" if len(raw) == 32 and raw.isalnum() else
-                "näyttää VAPID-avaimelta" if len(raw) == 43 else "")
+                "näyttää VAPID-avaimelta" if len(raw) == 43 else
+                "näyttää pelkältä endpoint-osoitteelta, avaimet puuttuvat" if raw.startswith("http") else
+                "sisältää sanat endpoint/p256dh mutta ei aaltosulkeita" if "p256dh" in raw else
+                "alkaa merkillä " + repr(raw[:1]))
         return [], (f"PUSH_SUBSCRIPTION ei ole sovelluksen tilaus ({len(raw)} merkkiä"
                     + (f", {hint}" if hint else "") + "). Kopioi se sovelluksesta: "
                     "Ilmoitukset puhelimeen → Ota ilmoitukset käyttöön → Kopioi tilaus.")
