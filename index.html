@@ -2363,7 +2363,7 @@ function factors(ev){
         const svT = 1 - tga / tsa, svG = 1 - ((st.ga + (1 - svT) * 300) / (st.sa + 300));
         const fx = Math.min(1.15, Math.max(0.85, (1 - svG) / (1 - svT)));
         f.adj[k === "H" ? "A" : "H"] *= fx;
-        txt += ` · torjunta ${(1 - st.ga / st.sa).toFixed(3).slice(1)}` + (fx > 1.03 ? " – heikompi kuin joukkueen muut" : fx < 0.97 ? " – vahvempi kuin joukkueen muut" : "");
+        txt += ` · torjunta ${(1 - st.ga / st.sa).toFixed(3).slice(1)}` + (fx > 1.06 ? " – selvästi heikompi kuin joukkueen muut maalivahdit" : fx < 0.94 ? " – selvästi vahvempi kuin joukkueen muut maalivahdit" : "");
       }
       f.notes.push(txt);
     }
