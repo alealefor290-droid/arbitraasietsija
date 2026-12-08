@@ -49,9 +49,14 @@ function kambiMarkets(d, ev, sport) {
     const lbl = (bo.criterion || {}).englishLabel || '', type = (bo.betOfferType || {}).englishName || '';
     const p = per(lbl); if (!p) continue;
     const pr = o => o.odds / 1000;
-    if (type === 'Player Occurrence Line' && /^to score/i.test(lbl)) {
+    if (type === 'Player Occurrence Line' && (/^player to score at least (\d) points?/i.test(lbl) || /^player to record at least (\d) assists?/i.test(lbl))) {
+      const pts = /points?/i.test(lbl), n = (lbl.match(/at least (\d)/i) || [])[1] || 1;
+      for (const o of outs) if (o.participant && (o.type === 'OT_YES' || o.type === 'OT_NO')) out.push({ key: `${pts ? 'pts' : 'ast'}|${n}|${p}|${pkey(o.participant)}`, sel: o.type === 'OT_YES' ? 'yes' : 'no', price: pr(o), player: pretty(o.participant), n: +n, per: p });
+    } else if (type === 'Player Occurrence Line' && /^player's shots on goal/i.test(lbl)) {
+      for (const o of outs) if (o.participant && (o.type === 'OT_OVER' || o.type === 'OT_UNDER')) out.push({ key: `sog|${p}|${o.line / 1000}|${pkey(o.participant)}`, sel: o.type === 'OT_OVER' ? 'over' : 'under', price: pr(o), player: pretty(o.participant), line: o.line / 1000, per: p });
+    } else if (type === 'Player Occurrence Line' && /^to score/i.test(lbl)) {
       const n = (lbl.match(/at least (\d)/i) || [])[1] || 1;
-      for (const o of outs) if (o.type === 'OT_YES' && o.participant) out.push({ key: `score|${n}|${p}|${pkey(o.participant)}`, sel: 'yes', price: pr(o), player: pretty(o.participant), n: +n, per: p });
+      for (const o of outs) if ((o.type === 'OT_YES' || o.type === 'OT_NO') && o.participant) out.push({ key: `score|${n}|${p}|${pkey(o.participant)}`, sel: o.type === 'OT_YES' ? 'yes' : 'no', price: pr(o), player: pretty(o.participant), n: +n, per: p });
     } else if (type === 'Over/Under' && outs.length === 2 && /^total (goals|points)/i.test(lbl)) {
       const by = lbl.match(/^total (?:goals|points) by (.+?) -/i);
       const who = by ? side(by[1]) : 'match'; if (!who) continue;
@@ -91,6 +96,12 @@ function veikkausMarkets(e, sport) {
       for (const o of outs) if (o.subType === 'H' || o.subType === 'A') out.push({ key: `hcap|${p}|${hv}`, sel: o.subType === 'H' ? 'home' : 'away', price: dec(o), line: hv, per: p });
     } else if (gc === 'BOTH_TEAMS_TO_SCORE' && sport === 'football') {
       for (const o of outs) out.push({ key: 'btts|ft', sel: /^(yes|kyllä)/i.test(o.name) ? 'yes' : 'no', price: dec(o), per: 'ft' });
+    } else if (gc === 'PLAYER_TOTAL_ASSISTS_UNDEFINED' || gc === 'PLAYER_TOTAL_POINTS_UNDEFINED') {
+      const pl = m.name.replace(/\s+(Syöttöpisteet|Tehopisteet).*$/i, '').trim(), k = gc.includes('ASSISTS') ? 'ast' : 'pts';
+      for (const o of outs) { const n = (o.name.match(/^(\d)\+/) || [])[1]; if (n) out.push({ key: `${k}|${n}|${p}|${pkey(pl)}`, sel: 'yes', price: dec(o), player: pl, n: +n, per: p }); }
+    } else if (gc === 'TOTAL_SHOTS_ON_TARGET_OVER/UNDER_PLAYER_INC_OT') {
+      const pl = m.name.replace(/\s+Total Shots On Target.*$/i, '').trim(), line = hv != null ? hv : +((m.name.match(/(\d+[,.]\d)/) || [])[1] || '').replace(',', '.');
+      if (line) for (const o of outs) out.push({ key: `sog|ot|${line}|${pkey(pl)}`, sel: /^(over|yli)/i.test(o.name) ? 'over' : 'under', price: dec(o), player: pl, line, per: 'ot' });
     } else if (gc === 'PLAYER_TOTAL_GOALS' || /GOALSCORER_ANYTIME|ANYTIME_GOALSCORER/.test(gc)) {
       const n = +((m.name.match(/(\d)\+/) || [])[1] || 1);
       for (const o of outs) if (!/no goal|ei maal/i.test(o.name)) out.push({ key: `score|${n}|${p}|${pkey(o.name)}`, sel: 'yes', price: dec(o), player: o.name, n, per: p });
@@ -161,13 +172,15 @@ async function smarkets(games, sport, until, errors) {
 const PER = { rt: 'varsinainen peliaika', ot: 'sis. jatkoajan', ft: '' };
 function label(key, sel, ev, player) {
   const [k, a, b] = key.split('|');
-  const per = k === 'score' ? PER[b] : PER[a];
+  const per = (k === 'score' || k === 'pts' || k === 'ast') ? PER[b] : PER[a];
   const pp = per ? ` (${per})` : '';
   if (k === 'total') return { market: `Maalit yli/alle ${b}${pp}`, outcome: `${sel === 'over' ? 'Yli' : 'Alle'} ${b}` };
   if (k.startsWith('tt-')) { const t = k === 'tt-home' ? ev.home : ev.away; return { market: `${t}: maalit yli/alle ${b}${pp}`, outcome: `${t} ${sel === 'over' ? 'yli' : 'alle'} ${b}` }; }
   if (k === 'hcap') { const l = +b, t = sel === 'home' ? ev.home : ev.away, ln = sel === 'home' ? l : -l; return { market: `Tasoitus${pp}`, outcome: `${t} ${ln > 0 ? '+' : ''}${ln}` }; }
   if (k === 'btts') return { market: 'Molemmat tekevät maalin', outcome: sel === 'yes' ? 'Kyllä' : 'Ei' };
-  if (k === 'score') return { market: `Pelaaja tekee ${a === '1' ? 'maalin' : a + '+ maalia'}${pp}`, outcome: player };
+  if (k === 'score') return { market: `Pelaaja tekee ${a === '1' ? 'maalin' : a + '+ maalia'}${pp}`, outcome: sel === 'no' ? `${player} ei maalia` : player };
+  if (k === 'pts' || k === 'ast') { const w = k === 'pts' ? 'tehopisteet' : 'syöttöpisteet'; return { market: `Pelaajan ${w} ${a}+${pp}`, outcome: `${player} ${sel === 'no' ? 'alle ' + a : a + '+'} ${w.replace('pisteet', 'pistettä')}` }; }
+  if (k === 'sog') return { market: `Laukaukset maalia kohti yli/alle ${b}${pp}`, outcome: `${player} ${sel === 'over' ? 'yli' : 'alle'} ${b}` };
   return { market: key, outcome: sel };
 }
 const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -183,9 +196,21 @@ function analyze(ev, books) {
   const picks = [];
   for (const m of Object.values(M)) {
     const bks = Object.keys(m.by); if (bks.length < 2) continue;
-    const isProp = m.key.startsWith('score|');
-    if (!isProp) {
-      const sels = m.key.startsWith('hcap') ? ['home', 'away'] : m.key.startsWith('btts') ? ['yes', 'no'] : ['over', 'under'];
+    const isPlayer = /^(score|pts|ast|sog)\|/.test(m.key);
+    const sels = m.key.startsWith('hcap') ? ['home', 'away'] : /^(btts|score|pts|ast)/.test(m.key) ? ['yes', 'no'] : ['over', 'under'];
+    const twoWay = bks.filter(b => sels.every(s => m.by[b][s] > 1));
+    if (isPlayer && twoWay.length) {
+      // pelaajaveto, jossa ainakin yhdellä on molemmat puolet (kyllä/ei, yli/alle): marginaaliton hinta siitä
+      const nv = {}; twoWay.forEach(b => { const inv = sels.map(s => 1 / m.by[b][s]), t = inv[0] + inv[1]; if (t > 0.98 && t < 1.3) nv[b] = { [sels[0]]: inv[0] / t, [sels[1]]: inv[1] / t }; });
+      for (const b of bks) for (const s of sels) {
+        const odds = m.by[b][s]; if (!(odds > 1)) continue;
+        const refs = Object.keys(nv).filter(x => books[x].family !== books[b].family); if (!refs.length) continue;
+        const p = med(refs.map(x => nv[x][s])), evv = p * odds - 1;
+        if (evv >= 0.04 && evv <= 0.25 && odds <= 6 && p > 0.15 && p < 0.9) picks.push({ kind: 'value', player: true, key: m.key, sel: s, book: b, odds, fair: 1 / p, ev: evv, sharpRef: false, refs: refs.map(x => books[x].title), others: bks.filter(x => x !== b && m.by[x][s]).map(x => ({ book: books[x].title, odds: m.by[x][s] })), ...label(m.key, s, ev, m.player) });
+      }
+      continue;
+    }
+    if (!isPlayer) {
       // vain uskottavat hinnat: kummankin puolen marginaali järkevä (ohut pörssi tai virheellinen linja pois)
       const full = bks.filter(b => sels.every(s => m.by[b][s] > 1) && (t => t > 0.98 && t < 1.2)(1 / m.by[b][sels[0]] + 1 / m.by[b][sels[1]]));
       if (full.length < 2) continue;
@@ -205,14 +230,14 @@ function analyze(ev, books) {
       }
     } else {
       // Pelaajavedot ovat yksipuolisia: arvio muiden mediaanista ~8 % marginaalilla
-      const pr = bks.map(b => ({ b, p: m.by[b].yes })).filter(x => x.p > 1);
+      const pr = bks.map(b => ({ b, p: m.by[b].yes || m.by[b].over })).filter(x => x.p > 1);
       if (pr.length < 2) continue;
       for (const x of pr) {
         const oth = pr.filter(y => y.b !== x.b && books[y.b].family !== books[x.b].family); if (!oth.length) continue;
         const mo = med(oth.map(y => y.p)), ratio = x.p / mo;
         if (ratio < 1.15 || x.p > 10) continue;
         const pEst = (1 / mo) * Math.max(0.75, 0.95 - 0.015 * mo); // pitkissä kertoimissa marginaali on suurempi
-        picks.push({ kind: 'diff', key: m.key, sel: 'yes', book: x.b, odds: x.p, fair: 1 / pEst, ev: pEst * x.p - 1, ratio, est: true, others: pr.filter(y => y.b !== x.b).map(y => ({ book: books[y.b].title, odds: y.p })), ...label(m.key, 'yes', ev, m.player) });
+        picks.push({ kind: 'diff', player: true, key: m.key, sel: 'yes', book: x.b, odds: x.p, fair: 1 / pEst, ev: pEst * x.p - 1, ratio, est: true, others: pr.filter(y => y.b !== x.b).map(y => ({ book: books[y.b].title, odds: y.p })), ...label(m.key, 'yes', ev, m.player) });
       }
     }
   }
@@ -300,10 +325,10 @@ module.exports = async (req, res) => {
     seen[k] = p; uniq.push(p);
   }
   picks.length = 0; picks.push(...uniq.map(p => p.kind === 'value' || p.kind === 'diff' ? { ...p, others: p.others.filter(o => !p.title.split(', ').includes(o.book)) } : p));
-  const rank = p => p.kind === 'arb' ? 10 + p.pct : p.kind === 'value' ? p.ev * (p.sharpRef ? 1.5 : 1) : (p.ratio - 1) * 0.1;
+  const rank = p => p.kind === 'arb' ? 10 + p.pct : p.kind === 'value' ? p.ev * (p.sharpRef ? 1.5 : p.player ? 0.8 : 1) : (p.ratio - 1) * 0.1;
   picks.sort((a, b) => rank(b) - rank(a));
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=3600');
-  res.status(200).json({ updated: now, league: lg, games: games.map(g => ({ home: g.home, away: g.away, start: g.start, books: Object.keys(g.books), markets: Object.values(g.books).reduce((s, b) => s + b.list.length, 0) })), errors, count: picks.length, picks: picks.slice(0, 150) });
+  res.status(200).json({ updated: now, league: lg, games: games.map(g => ({ home: g.home, away: g.away, start: g.start, books: Object.keys(g.books), markets: Object.values(g.books).reduce((s, b) => s + b.list.length, 0) })), errors, count: picks.length, picks: picks.slice(0, 200) });
 };
 module.exports.analyze = analyze;
 module.exports.pkey = pkey;

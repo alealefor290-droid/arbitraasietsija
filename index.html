@@ -306,7 +306,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   <div id="tUutiset" hidden><div id="nwList"></div></div>
   <div id="tOttelut" hidden><div id="mtList"></div></div>
   <div id="tBuustit" hidden><p class="note" style="margin:0 4px 10px">Veikkauksen buustatut kertoimet. Voittajavedoille lasketaan odotettu tuotto oikeaan hintaan verrattuna; yhdistelmille näytetään buustin koko.</p><div id="bsList"></div></div>
-  <div id="tErikois" hidden><p class="note" style="margin:0 4px 8px">Kaikki muut vedot: maalit yli/alle, tasoitukset (myös aasialaiset), joukkueen maalit, molemmat tekevät maalin ja pelaajan maalit. Veikkausta verrataan Unibetiin, LeoVegasiin ja Smarkets-pörssiin.</p>
+  <div id="tErikois" hidden><p class="note" style="margin:0 4px 8px">Kaikki muut vedot: maalit yli/alle, tasoitukset (myös aasialaiset), joukkueen maalit, molemmat tekevät maalin sekä pelaajan maalit, syöttöpisteet, tehopisteet ja laukaukset. Veikkausta verrataan Unibetiin, LeoVegasiin ja Smarkets-pörssiin.</p>
     <div class="seg" id="prSeg" style="margin-bottom:8px"><button data-k="all" class="on">Kaikki</button><button data-k="value">Arvo & arbit</button><button data-k="diff">Pelaajat</button></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px"><span class="hint" id="prMeta"></span><button class="btn sm" id="prRe">Päivitä</button></div>
     <div id="prList"></div></div>
@@ -1664,12 +1664,12 @@ async function loadProps(force){
     try { const r = await fetch(`/api/props?league=${l}&hours=72`); if (r.ok){ propsData[l] = await r.json(); renderProps(); renderSure(); renderQuick(); renderHomeProps(); } } catch {} } }));
   propsBusy = false; renderProps(); if (!fromCache) saveSnapshot();
 }
-const propRank = p => (p.kind === "arb" ? 10 + p.pct : p.kind === "value" ? p.ev * (p.sharpRef ? 1.5 : 1) : (p.ratio - 1) * 0.1) * timeF(p.start);
+const propRank = p => (p.kind === "arb" ? 10 + p.pct : p.kind === "value" ? p.ev * (p.sharpRef ? 1.5 : p.player ? 0.8 : 1) : (p.ratio - 1) * 0.1) * timeF(p.start);
 function renderProps(){
   const el = $("#prList"); if (!el) return;
   const all = Object.values(propsData).flatMap(d => (d.picks || []).map(p => ({ ...p })));
   const f = cfg.propKind || "all";
-  const list = all.filter(p => inDay(p.start) && Date.parse(p.start) > Date.now() && (f === "all" || (f === "value" ? p.kind !== "diff" : p.kind === "diff")))
+  const list = all.filter(p => inDay(p.start) && Date.parse(p.start) > Date.now() && (f === "all" || (f === "value" ? !p.player : !!p.player)))
     .sort((a, b) => propRank(b) - propRank(a)).slice(0, 80);
   propShown = list;
   $("#nTPr").textContent = all.filter(p => p.kind !== "diff" && inDay(p.start)).length || "";
