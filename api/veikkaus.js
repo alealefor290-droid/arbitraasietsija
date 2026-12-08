@@ -171,7 +171,7 @@ module.exports = async (req, res) => {
       } catch (e) { errors.push('kertoimet: ' + e.message); }
     }
   };
-  await Promise.all([worker(), worker(), worker()]);
+  await Promise.all(Array.from({ length: 6 }, worker));
   res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=3600');
   res.status(200).json({ updated: now, leagues: Object.fromEntries(tags.map(x => [x, ids[x].name])), missing: want.filter(x => !ids[x]), count: events.length, errors, events });
 };

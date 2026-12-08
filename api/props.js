@@ -285,10 +285,14 @@ module.exports = async (req, res) => {
   const jobs = [];
   for (const g of games) if (g.kid) for (const op of Object.keys(OPS)) jobs.push({ g, op });
   let kErr = 0;
-  await pool(jobs, 4, async ({ g, op }) => {
-    let d;
-    try { d = await getJson(`${KB}/${op}/betoffer/event/${g.kid}.json?${KQ}&includeParticipants=true`); }
-    catch (e) { if (!kErr++) errors.push(`Kambi ${op}: ${e.message}`); throw e; }
+  await pool(jobs, 3, async ({ g, op }) => {
+    // Kambi rajoittaa välillä tiheitä kutsuja (410/429): odotetaan hetki ja kokeillaan toista Kambi-sivustoa
+    let d = null, last = null;
+    for (const o of op === 'ub' ? ['ub', 'paf', 'ub'] : [op, op]) {
+      try { d = await getJson(`${KB}/${o}/betoffer/event/${g.kid}.json?${KQ}&includeParticipants=true`); break; }
+      catch (e) { last = e; if (!/410|429|5\d\d/.test(e.message)) break; await new Promise(r => setTimeout(r, 700)); }
+    }
+    if (!d){ if (!kErr++) errors.push(`Kambi ${op}: ${last && last.message}`); throw last; }
     const ev = (d.events || [])[0] || { homeName: g.home, awayName: g.away };
     g.books['kambi_' + op] = { title: OPS[op], family: 'kambi', list: kambiMarkets(d, ev, sport) };
   });
