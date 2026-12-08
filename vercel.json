@@ -36,6 +36,9 @@
     },
     "api/veikkaus.js": {
       "maxDuration": 60
+    },
+    "api/article.js": {
+      "maxDuration": 20
     }
   }
 }
