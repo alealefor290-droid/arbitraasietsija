@@ -1,0 +1,21 @@
+name: Testiaineisto
+on: workflow_dispatch
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://arbitraasietsija.vercel.app
+          K="ops=ub%2Cpaf%2Cleo&sports=football%2Cice_hockey%2Cbasketball%2Ctennis%2Chandball%2Cvolleyball%2Camerican_football%2Cbaseball%2Cice_hockey/finland/liiga%2Cice_hockey/nhl%2Cfootball/england/premier_league%2Cfootball/spain/la_liga%2Cfootball/germany/bundesliga%2Cfootball/italy/serie_a%2Cfootball/france/ligue_1%2Cfootball/champions_league%2Cfootball/europa_league%2Cice_hockey/sweden/shl%2Cbasketball/nba&leagues=&market=FI"
+          get(){ curl -sS --compressed --max-time 90 -o o.json -w "$1 HTTP %{http_code} %{size_download} %{time_total}s\n" "$2" >&2; echo "SNAP $1 $(gzip -c o.json | base64 -w0)"; }
+          get odds "$B/api/odds?$K"
+          get veikkaus "$B/api/veikkaus"
+          get boosts "$B/api/veikkaus?boosts=1"
+          get smarkets "$B/api/smarkets"
+          get markets "$B/api/markets"
+          get live "$B/api/live"
+          get meme "$B/api/meme"
+          get sure "https://raw.githubusercontent.com/${{ github.repository }}/data/sure.json"
+          for L in liiga nhl shl epl laliga bundesliga seriea ligue1 ucl uel nba; do get "props_$L" "$B/api/props?league=$L&hours=72"; done
+          get news1 "$B/api/news?home=Napoli&away=Club%20Brugge&lg=ucl"
+          get news2 "$B/api/news?home=Tappara&away=Pelicans&lg=liiga"
