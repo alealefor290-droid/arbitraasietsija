@@ -559,6 +559,11 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
 .news a span{font-size:12.5px;color:var(--mut)}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--fill),var(--raise),var(--fill));background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}
 @keyframes sk{to{background-position:-200% 0}}
+
+/* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
+html,body{height:100%;overflow:hidden}
+.app{height:100vh;height:100dvh;min-height:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+nav{left:0!important;right:0!important;margin:0 auto;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden></div>
@@ -1102,7 +1107,7 @@ function show(v){
   if (v === "historia") renderHist();
   if (v === "kassa") renderKassa();
   if (v === "seuranta") liveTick(true);
-  setSub(); scrollTo(0, 0);
+  setSub(); const ap = document.querySelector(".app"); if (ap) ap.scrollTop = 0;
 }
 function setSub(){
   const s = {
