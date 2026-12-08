@@ -211,3 +211,12 @@ def fetch_markets(app_url=APP_URL):
         return d.get("events") or [], d.get("errors") or []
     except Exception as e:
         return [], [f"markets: {e}"]
+
+
+def fetch_veikkaus(app_url=APP_URL):
+    """Veikkauksen kertoimet sovelluksen palvelinfunktion kautta."""
+    try:
+        d = _get(f"{app_url}/api/veikkaus", timeout=60)
+        return d.get("events") or [], d.get("errors") or []
+    except Exception as e:
+        return [], [f"veikkaus: {e}"]

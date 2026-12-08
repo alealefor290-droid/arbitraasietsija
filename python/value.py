@@ -130,3 +130,99 @@ def value_text(v):
     return (f"{warn}💎 +{v['ev'] * 100:.1f} % EV · {v['sport']}\n{v['event']} | {v['market']}\n"
             f"{v['outcome']} @ {v['title']} {v['raw']:.2f} (oikea {v['fair']:.2f}, {v['p'] * 100:.0f} %)\n"
             f"Viite: {v['ref']} · panos {v['stake']:.0f} € · alkaa {v['start']}")
+
+
+# ================================================================ kertoimien liike
+
+def main_fair(ev, cfg, now, min_books=2):
+    """Ottelun päämarkkinan (h2h tai h2h_3_way) oikea todennäköisyys ja pehmeiden vedonvälittäjien kertoimet.
+    Palauttaa (market, fair{lopputulos: p}, ref, {bookkey: (title, {lopputulos: kerroin})}) tai None."""
+    comm = cfg.get("commissions", {})
+    for mk in ("h2h", "h2h_3_way"):
+        books = {}
+        for bm in ev.get("bookmakers") or []:
+            for m in bm.get("markets") or []:
+                if m["key"] != mk:
+                    continue
+                upd = _ts(m.get("last_update") or bm.get("last_update"))
+                if upd and now - upd > cfg["max_odds_age_seconds"]:
+                    continue
+                books[bm["key"]] = (bm.get("title", bm["key"]), {o["name"]: float(o["price"]) for o in m.get("outcomes") or [] if float(o["price"]) > 1})
+        names = sorted({n for _, o in books.values() for n in o})
+        if not 2 <= len(names) <= 3:
+            continue
+        novig = {}
+        for k, (_, o) in books.items():
+            if all(n in o for n in names):
+                s = sum(1 / o[n] for n in names)
+                if 0.97 <= s <= 1.25:
+                    novig[k] = {n: (1 / o[n]) / s for n in names}
+        sharp = [k for k in novig if k in SHARP]
+        if sharp:
+            fair = {n: sum(novig[k][n] for k in sharp) / len(sharp) for n in names}
+            ref = " + ".join(dict.fromkeys(SHARP[k] for k in sharp))
+            bk = [k for k in novig if k not in SHARP]
+            if bk and any(abs(fair[n] - _median([novig[k][n] for k in bk])) > 0.12 for n in names):
+                continue
+        elif len(novig) >= min_books:
+            fair = {n: _median([novig[k][n] for k in novig]) for n in names}
+            t = sum(fair.values())
+            fair = {n: v / t for n, v in fair.items()}
+            ref = f"Konsensus {len(novig)} vv."
+        else:
+            continue
+        soft = {k: v for k, v in books.items() if k not in SHARP}
+        return mk, fair, ref, soft
+    return None
+
+
+def find_moves(db, events, cfg, now):
+    """Tallentaa kertoimet ja palauttaa uudet liikehälytykset: oikea todennäköisyys noussut ≥ move_min_pp
+    mutta jonkin vedonvälittäjän kerroin ei ole lyhentynyt ja odotettu tuotto on nyt ≥ move_min_ev."""
+    import json as _j
+    db.execute("CREATE TABLE IF NOT EXISTS hist (key TEXT PRIMARY KEY, start TEXT, name TEXT, first_t REAL, first TEXT, last_t REAL, last TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS moves_sent (key TEXT PRIMARY KEY, t REAL)")
+    min_pp = cfg.get("move_min_pp", 4.0) / 100
+    min_ev = cfg.get("move_min_ev", 2.0) / 100
+    out = []
+    for ev in events:
+        start = _ts(ev.get("commence_time"))
+        if not start or start <= now or start - now > 10 * 86400:
+            continue
+        r = main_fair(ev, cfg, now)
+        if not r:
+            continue
+        mk, fair, ref, soft = r
+        key = f"{ev.get('home_team')}|{ev.get('away_team')}|{str(ev.get('commence_time'))[:10]}"
+        snap = _j.dumps({"f": fair, "b": {k: o for k, (_, o) in soft.items()}, "r": ref})
+        row = db.execute("SELECT first FROM hist WHERE key=?", (key,)).fetchone()
+        if row is None:
+            db.execute("INSERT INTO hist VALUES (?,?,?,?,?,?,?)", (key, ev.get("commence_time"), f"{ev.get('home_team')} – {ev.get('away_team')}", now, snap, now, snap))
+            continue
+        db.execute("UPDATE hist SET last_t=?, last=? WHERE key=?", (now, snap, key))
+        first = _j.loads(row[0])
+        for n, p in fair.items():
+            p0 = first["f"].get(n)
+            if p0 is None or p - p0 < min_pp:
+                continue
+            for bk, (title, o) in soft.items():
+                was = first["b"].get(bk, {}).get(n)
+                if not o.get(n) or not was or o[n] < was * 0.99:
+                    continue
+                c = cfg.get("commissions", {}).get(bk, 0)
+                evv = p * (1 + (o[n] - 1) * (1 - c)) - 1
+                mkey = f"{key}|{n}|{bk}"
+                if evv < min_ev or db.execute("SELECT 1 FROM moves_sent WHERE key=?", (mkey,)).fetchone():
+                    continue
+                out.append({"key": mkey, "event": f"{ev.get('home_team')} – {ev.get('away_team')}", "sport": ev.get("sport_title"),
+                            "start": ev.get("commence_time"), "outcome": _outcome_label(mk, n, None, ev), "title": title,
+                            "raw": o[n], "was": was, "p0": p0, "p": p, "ev": evv, "ref": ref})
+    db.execute("DELETE FROM hist WHERE start < ?", (datetime.utcfromtimestamp(now).isoformat(),))
+    db.commit()
+    return sorted(out, key=lambda m: -m["ev"])
+
+
+def mark_moves_sent(db, moves, now):
+    db.executemany("INSERT OR REPLACE INTO moves_sent VALUES (?,?)", [(m["key"], now) for m in moves])
+    db.execute("DELETE FROM moves_sent WHERE t < ?", (now - 7 * 86400,))
+    db.commit()

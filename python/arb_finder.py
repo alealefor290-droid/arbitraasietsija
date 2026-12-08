@@ -68,7 +68,11 @@ DEFAULTS = {
     "value_min_ev": 4.0,               # arvovetoilmoitus, kun odotettu tuotto vähintään tämä %
     "value_max_odds": 10,
     "value_min_books": 4,
+    "move_min_pp": 4.0,                # liikehälytys, kun oikea todennäköisyys noussut vähintään näin monta %-yksikköä
+    "move_min_ev": 2.0,
+    "move_notify_max": 4,
     "value_notify_max": 5,             # enintään näin monta arvovetoilmoitusta per ajo
+    "veikkaus": False,                 # Veikkauksen kertoimet (Liiga, NHL, SHL, NBA, suuret jalkapallosarjat)
     "prediction_markets": False,       # Polymarket + Kalshi arvovetojen vertailukohdaksi
     "kambi_operators": [],             # esim. ["ub", "paf"] – ilmainen lisälähde ilman avainta
     "kambi_sports": ["football", "ice_hockey", "basketball", "tennis"],
@@ -457,6 +461,12 @@ def run_once(cfg, db, demo_file=None):
             except Exception as e:
                 print(f"  {sport}: virhe – {e}")
 
+    if cfg.get("veikkaus") and not demo_file:
+        import sources
+        vev, verr = sources.fetch_veikkaus()
+        events, vm = sources.merge(events, vev)
+        print(f"  Veikkaus: {len(vev)} ottelua, {vm} yhdistetty" + (f" – virheet: {'; '.join(verr[:3])}" if verr else ""))
+
     if cfg.get("kambi_operators") and not demo_file:
         import sources
         oa_sports = resolve_sports(cfg) if cfg["api_key"] and cfg["sports"] != "auto" else []
@@ -485,6 +495,16 @@ def run_once(cfg, db, demo_file=None):
     print(f"  Arvovedot: {len(vals)} (≥ {cfg.get('value_min_ev', 4):g} % EV), uusia {len(new_vals)} · Pinnacle/pörssi {sharp_n} ottelussa")
     for v in vals[:10]:
         print("   ", valmod.value_text(v).replace("\n", " | "))
+    # Kertoimien liike: oikea hinta liikkunut, mutta vedonvälittäjä ei vielä seurannut
+    moves = valmod.find_moves(db, events, cfg, now)
+    print(f"  Liikehälytykset: {len(moves)}")
+    for mv in moves[: cfg.get("move_notify_max", 4)]:
+        print(f"    📈 {mv['event']} | {mv['outcome']} {mv['p0'] * 100:.0f} % → {mv['p'] * 100:.0f} % | {mv['title']} yhä {mv['raw']:.2f} (+{mv['ev'] * 100:.1f} % EV)")
+        send_push({"outcomes": {}, "payload": {
+            "title": f"📈 {mv['outcome']} {mv['p0'] * 100:.0f} → {mv['p'] * 100:.0f} % · {mv['title']} yhä {mv['raw']:.2f}",
+            "body": f"{mv['event']} · +{mv['ev'] * 100:.1f} % EV · viite {mv['ref']}", "tag": mv["key"][:120], "url": "/#arvo"}})
+    valmod.mark_moves_sent(db, moves[: cfg.get("move_notify_max", 4)], now)
+
     for v in new_vals[: cfg.get("value_notify_max", 5)]:
         send_telegram(cfg, valmod.value_text(v))
         send_push({"outcomes": {}, "payload": {

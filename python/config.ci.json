@@ -40,5 +40,6 @@
   "value_max_odds": 10,
   "value_min_books": 4,
   "value_notify_max": 5,
-  "prediction_markets": true
+  "prediction_markets": true,
+  "veikkaus": true
 }

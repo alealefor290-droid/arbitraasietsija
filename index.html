@@ -316,6 +316,7 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
     <p style="margin:0">Kambi-vedonvälittäjien kertoimet haetaan niiden julkisesta syötteestä ilman avainta. Ne yhdistetään The Odds API:n kertoimiin, jos avain on asetettu.</p>
     <div><div class="lab">Kambi-vedonvälittäjät</div><div class="chips" id="kops"></div></div>
     <div><div class="lab">Kambi-lajit</div><div class="chips" id="ksports"></div></div>
+    <label class="chip" style="width:max-content"><input type="checkbox" id="veikkaus"> Veikkaus (Liiga, NHL, SHL, NBA, suuret jalkapallosarjat)</label>
     <label class="chip" style="width:max-content"><input type="checkbox" id="predMarkets"> Polymarket + Kalshi vertailukohdaksi</label>
     <p class="hint">Kambi-sivustoilla on usein lähes samat kertoimet keskenään, joten arbitraasit syntyvät yleensä niiden ja muiden vedonvälittäjien välillä.</p>
   </div>
@@ -607,7 +608,7 @@ const LS = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const API = "https://api.the-odds-api.com/v4";
-const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, predMarkets: true, tipLeagues: ["liiga","nhl","epl","laliga","bundesliga","seriea","ligue1","ucl","uel","shl","nba"], valMaxOdds: 10, valNotifyEv: 5 };
+const DEF = { key: "", sports: ["soccer_epl"], markets: ["h2h"], regions: "eu", books: [], comm: "betfair_ex_eu=5, betfair_ex_uk=5, matchbook=2, smarkets=2", bank: 100, round: 1, minp: 0.3, susp: 8, maxage: 10, interval: 30, notify: false, kambiOps: ["ub", "paf"], kambiSports: ["football", "ice_hockey", "basketball", "tennis", "handball", "volleyball", "american_football", "baseball"], valEv: 3, valMine: false, predMarkets: true, veikkaus: true, tipLeagues: ["liiga","nhl","epl","laliga","bundesliga","seriea","ligue1","ucl","uel","shl","nba"], valMaxOdds: 10, valNotifyEv: 5 };
 const KAMBI_OPS = [["ub","Unibet"],["paf","Paf"],["leo","LeoVegas"],["svenskaspel","Svenska Spel"]];
 const KAMBI_SPORTS = [["football","Jalkapallo"],["ice_hockey","Jääkiekko"],["basketball","Koripallo"],["tennis","Tennis"],["handball","Käsipallo"],["volleyball","Lentopallo"],["american_football","Amerikkalainen jalkapallo"],["baseball","Baseball"]];
 const SHARP_KEYS = ["pinnacle", "betfair_ex_eu", "matchbook", "smarkets"];
@@ -671,7 +672,7 @@ function renderSettings(){
   $("#key").value = cfg.key;
   ["regions","bank","round","minp","susp","maxage","interval","comm"].forEach(id => $("#" + id).value = cfg[id]);
   $("#notify").checked = !!cfg.notify;
-  $("#predMarkets").checked = !!cfg.predMarkets;
+  $("#predMarkets").checked = !!cfg.predMarkets; $("#veikkaus").checked = cfg.veikkaus !== false;
   let lastGroup = "", h = "";
   sportsList.forEach(([k, t, g]) => {
     if (g !== lastGroup){ h += `<div class="grp">${esc(g)}</div>`; lastGroup = g; }
@@ -701,6 +702,7 @@ $("#v-asetukset").addEventListener("input", e => {
   else if (t.dataset.mkt) cfg.markets = $$("[data-mkt]:checked").map(x => x.dataset.mkt);
   else if (t.dataset.book) cfg.books = $$("[data-book]:checked").map(x => x.dataset.book);
   else if (t.id === "predMarkets") cfg.predMarkets = t.checked;
+  else if (t.id === "veikkaus") cfg.veikkaus = t.checked;
   else if (t.id === "notify"){ cfg.notify = t.checked; if (t.checked && "Notification" in window) Notification.requestPermission().catch(() => {}); }
   else if (t.id && t.id in DEF) cfg[t.id] = t.type === "number" ? parseFloat(t.value) || 0 : t.value.trim();
   save(); renderCost();
@@ -754,20 +756,22 @@ async function run(demo, wide){
   toastErr("#err", ""); toastErr("#valErr", "");
   const sports = wide || cfg.sports;
   const useOA = !!cfg.key && sports.length && cfg.markets.length;
-  const useK = cfg.kambiOps.length && cfg.kambiSports.length;
+  const useK = (cfg.kambiOps.length && cfg.kambiSports.length) || cfg.veikkaus !== false;
   if (!demo && !useOA && !useK){ const m = "Lisää API-avain tai valitse Kambi-vedonvälittäjät asetuksista."; toastErr("#err", m); toastErr("#valErr", m); return; }
   ["#run", "#valRun", "#valWide"].forEach(x => $(x).disabled = true);
   $("#arbMeta").textContent = $("#valMeta").textContent = wide ? `Laaja haku: ${wide.length} sarjaa…` : "Haetaan…";
   let events = [], errs = [];
   if (demo) events = JSON.parse(JSON.stringify(DEMO));
-  let srcInfo = "", kCount = 0, pmMatched = 0;
+  let srcInfo = "", kCount = 0, pmMatched = 0, vCount = 0;
   if (!demo){
-    const [oa, kb, pm] = await Promise.all([
+    const [oa, kb, pm, vk] = await Promise.all([
       useOA ? poolMap(sports, wide ? 2 : 4, fetchSport, wide ? 350 : 0) : Promise.resolve([]),
       useK ? fetchKambi(sports).catch(x => ({ error: x.message })) : Promise.resolve(null),
-      cfg.predMarkets ? fetch("/api/markets", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)
+      cfg.predMarkets ? fetch("/api/markets", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null),
+      cfg.veikkaus !== false ? fetch("/api/veikkaus", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)
     ]);
     oa.forEach((r, i) => r.status === "fulfilled" ? events.push(...r.value) : (wide && /404|UNKNOWN_SPORT|not found/i.test(r.reason.message) ? 0 : errs.push(sports[i] + ": " + r.reason.message)));
+    if (vk && vk.events){ events = OddsMerge.merge(events, vk.events); vCount = vk.count; if (vk.errors && vk.errors.length) errs.push("Veikkaus: " + vk.errors.join(", ")); }
     if (kb && kb.error) errs.push("Kambi: " + kb.error);
     else if (kb){
       if (kb.errors && kb.errors.length) errs.push("Kambi: " + kb.errors.slice(0, 4).join(", "));
@@ -794,7 +798,7 @@ async function run(demo, wide){
   const nBooks = new Set(); events.forEach(ev => (ev.bookmakers || []).forEach(b => nBooks.add(b.key)));
   const sharpN = events.filter(ev => (ev.bookmakers || []).some(b => VALUE.SHARP[b.key])).length;
   $("#valSrc").textContent = `${nBooks.size} vedonvälittäjää`; $("#valLive").classList.toggle("on", true);
-  $("#valMeta").innerHTML = `${events.length} ottelua · Pinnacle/pörssi ${sharpN} ottelussa${kCount ? ` · Kambi ${kCount}` : ""}${pmMatched ? ` · ennustemarkkinat ${pmMatched}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
+  $("#valMeta").innerHTML = `${events.length} ottelua · Pinnacle/pörssi ${sharpN} ottelussa${vCount ? ` · Veikkaus ${vCount}` : ""}${kCount ? ` · Kambi ${kCount}` : ""}${pmMatched ? ` · ennustemarkkinat ${pmMatched}` : ""}${credits !== null && !demo ? ` · <b>${esc(credits)}</b> krediittiä` : ""}`;
   computeValues(!demo);
   if (!demo) recordHistory(events, now);
   renderTips();

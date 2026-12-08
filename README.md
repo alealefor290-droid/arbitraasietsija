@@ -6,7 +6,7 @@ Arbitraasietsijä on verkkosovellus (PWA), joka asennetaan puhelimen kotinäytö
 
 ## Mitä toimii
 
-- Lähteet: The Odds API (avain) ja Kambi-vedonvälittäjät (Unibet, Paf, LeoVegas, Svenska Spel) ilman avainta; sama ottelu yhdistetään lähteiden välillä ajan ja joukkueiden nimien perusteella
+- Lähteet: The Odds API (avain), Veikkaus (`api/veikkaus.js`, julkinen sisältörajapinta) ja Kambi-vedonvälittäjät (Unibet, Paf, LeoVegas, Svenska Spel) ilman avainta; sama ottelu yhdistetään lähteiden välillä ajan ja joukkueiden nimien perusteella
 - 1X2/voittaja-, yli/alle- ja tasoitusmarkkinat; jääkiekon 1X2 (varsinainen peliaika) pidetään erillään jatkoajan sisältävästä voittajavedosta
 - Pörssien (Betfair, Matchbook, Smarkets) komissio vähennetään kertoimista
 - Vain valitut vedonvälittäjät (ne joilla on tili); haku tehdään vain niille, joten krediittejä ei kulu turhaan
@@ -21,6 +21,10 @@ API-avain ja asetukset tallentuvat vain käyttäjän omaan selaimeen (localStora
 ## Arvovedot
 
 **Arvo**-välilehti vertaa jokaisen vedonvälittäjän kerrointa oikeaan hintaan. Oikea hinta lasketaan Pinnaclen ja pörssien (Betfair, Matchbook, Smarkets) katteettomista kertoimista; jos niitä ei ole, vähintään neljän vedonvälittäjän mediaanista. Arvoveto = todennäköisyys × netto-kerroin − 1 ≥ raja. Panos on ¼ Kelly, enintään 5 % kokonaispanoksesta. **Laaja haku** käy läpi kaikki käynnissä olevat sarjat (näyttää krediittihinnan ennen hakua). Taustahaku ilmoittaa uusista vähintään 4 %:n arvovedoista (`value_min_ev` tiedostossa `python/config.ci.json`). Laskenta: `VALUE` index.html:ssä ja `python/value.py`.
+
+### Vinkit-osio
+
+Sarjasuodatin (Liiga, NHL, SHL, suuret jalkapallosarjat, Mestarien liiga, Eurooppa-liiga, NBA) ja neljä näkymää: **Arvo** (arvovedot), **Liike** (oikea hinta liikkunut, mutta vedonvälittäjä ei vielä seurannut), **Uutiset** (loukkaantumis- ja kokoonpanouutiset seuraavista otteluista) ja **Ottelut** (kaikki ottelut, paras kerroin ja oikea hinta). Taustahaku tallentaa kertoimet ja ilmoittaa liikkeistä (`move_min_pp`, `move_min_ev`).
 
 ### Perustelu ja uutiset
 
@@ -74,6 +78,7 @@ Ei sijoitusneuvo: valtaosa uusista meemikolikoista menettää arvonsa, eivätkä
 | `index.html` | Koko sovellus: Vedot, Meemit, Historia, Asetukset. Arbitraasilaskenta `<script id="core">` |
 | `api/odds.js` | Vercel-palvelinfunktio: Kambi-vedonvälittäjien kertoimet The Odds API -muodossa |
 | `lib/oddsmerge.js` | Saman ottelun tunnistus eri lähteistä (selain ja palvelin); Python-vastine `python/sources.py` |
+| `api/veikkaus.js` | Veikkauksen kertoimet (sarjat haetaan Veikkauksen sarjapuusta) |
 | `api/markets.js` | Polymarket + Kalshi -ennustemarkkinat vertailukohdaksi |
 | `api/news.js` | Ottelun uutiset ja loukkaantumiset (Google News RSS) |
 | `api/meme.js` | Vercel-palvelinfunktio: hakee meemikolikot DexScreeneristä ja RugCheckistä sovellukselle (ei avaimia) |

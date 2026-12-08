@@ -77,7 +77,7 @@ function convert(e, label, now) {
       const oc = [{ name: home.name, price: dec(h) }, { name: away.name, price: dec(a) }];
       if (three) oc.splice(1, 0, { name: 'Draw', price: dec(d) });
       markets.push({ key, outcomes: oc });
-    } else if (soccer && gc === 'TOTAL_GOALS_OVER/UNDER' && m.handicapValue != null && outs.length === 2) {
+    } else if (false && soccer && gc === 'TOTAL_GOALS_OVER/UNDER' && m.handicapValue != null && outs.length === 2) {   // pois käytöstä: maalirajan tulkinta epävarma
       const ov = outs.find(o => /^(yli|over|\+)/i.test(o.name || '')), un = outs.find(o => /^(alle|under|-)/i.test(o.name || ''));
       if (!ov || !un || !dec(ov) || !dec(un)) continue;
       const line = Math.abs(+m.handicapValue);
