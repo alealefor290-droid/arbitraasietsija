@@ -2,7 +2,7 @@
 
 Historia tallennetaan repon "data"-haaraan tiedostoon sure.json GitHubin rajapinnalla, josta
 sovellus lukee sen (raw.githubusercontent.com). Valinta on sama kuin sovelluksen etusivulla:
-kertoimet 1.80–2.50, suurin oikea todennäköisyys, ei selvästi alihinnoiteltuja, yksi veto per ottelu.
+kertoimet 1.60–2.50, suurin oikea todennäköisyys, ei selvästi alihinnoiteltuja, yksi veto per ottelu.
 Tulokset: ESPN:n julkiset tulostaulut (NHL, NBA, jalkapallosarjat) ja Liigan oma julkinen rajapinta.
 """
 import base64
@@ -23,7 +23,7 @@ import value as valmod
 import sources
 
 LOCK_HOUR = 10
-SURE_MIN, SURE_MAX = 1.8, 2.5
+SURE_MIN, SURE_MAX = 1.6, 2.5
 ESPN = ["hockey/nhl", "basketball/nba", "soccer/eng.1", "soccer/eng.2", "soccer/eng.3", "soccer/eng.4", "soccer/eng.5", "soccer/sco.2", "soccer/eng.fa", "soccer/eng.league_cup", "soccer/esp.1", "soccer/esp.2", "soccer/ger.1", "soccer/ger.2",
         "soccer/ita.1", "soccer/ita.2", "soccer/fra.1", "soccer/fra.2", "soccer/ned.1", "soccer/por.1", "soccer/bel.1", "soccer/sco.1",
         "soccer/tur.1", "soccer/aut.1", "soccer/sui.1", "soccer/gre.1", "soccer/den.1", "soccer/swe.1", "soccer/nor.1", "soccer/fin.1",

@@ -143,7 +143,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 <div id="intro" aria-hidden="true"><div class="ig"></div><div class="glow g1"></div><div class="glow g2"></div>
   <div class="tape t1">HIFK 1.92 <i>▲</i> · Over 5.5 2.07 · <i>+4.6 % EV</i> · Chelsea 5.90 · Tappara −1.5 3.24 · <i>ARB +1.8 %</i> · NHL 1.88 · Kärpät 2.45 · <i>+7.0 % EV</i> · BTTS 1.72 ·</div>
   <div class="tape t2"><u>$PEPE +312 %</u> · <u>$WIF +48 %</u> · SOL 5m <u>▲</u> · LIQ $84k · <u>$BONK +21 %</u> · <u>$MOODENG +97 %</u> · VOL 1h $1.2M · <u>$POPCAT +33 %</u> ·</div>
-  <div class="tape t3">1X2 · 2.30 BUUSTI · Asian −0.25 1.95 · Puck Line +1.5 1.34 · <i>CLV +3.1 %</i> · Kelly ¼ · 1.80–2.50 · Smarkets · Veikkaus · Unibet ·</div>
+  <div class="tape t3">1X2 · 2.30 BUUSTI · Asian −0.25 1.95 · Puck Line +1.5 1.34 · <i>CLV +3.1 %</i> · Kelly ¼ · 1.60–2.50 · Smarkets · Veikkaus · Unibet ·</div>
   <div class="tape t4"><i>▲ 52 %</i> · ▼ 31 % · <i>▲ 61 %</i> · ODDS 1.94 · FAIR 1.88 · <i>EDGE +3.2 %</i> · <u>RUG ✓</u> · <u>MINT ✓</u> ·</div>
   <div class="ctr"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></div>
   <div class="wd">ARBIT</div><div class="tg"><b>Kertoimet</b> · Arvovedot · <em>Meemit</em></div><div class="bar"><i></i></div></div></div>
@@ -1874,8 +1874,8 @@ $("#prSeg").addEventListener("click", e => { const b = e.target.closest("button"
 $("#prRe").addEventListener("click", () => loadProps(true));
 
 
-/* --- Päivän varmimmat: kertoimet 1.80–2.50, suurin oikea todennäköisyys + data + uutiset --- */
-const SURE_MIN = 1.8, SURE_MAX = 2.5;
+/* --- Päivän varmimmat: kertoimet 1.60–2.50, suurin oikea todennäköisyys + data + uutiset --- */
+const SURE_MIN = 1.6, SURE_MAX = 2.5;
 const teamKey = n => String(n || "").toLowerCase().split(/\s+/).filter(w => w.length > 3 && !/^(city|united|town|club|real|helsinki|tampere|turku|lahti|oulu|espoo)$/.test(w))[0] || String(n || "").toLowerCase();
 function newsFor(ev){
   // loukkaantumis-/poissaolouutiset joukkueittain otsikoiden perusteella
@@ -1991,8 +1991,8 @@ function renderSure(){
     return head + `<div class="hlc sure${i === 0 ? " top1" : ""}" data-s="${i}"><i class="rk">${gi}</i><div><span style="margin:0 0 2px">${x.weak ? '<span class="tag y" style="margin-right:6px">Alakanttiin</span>' : ""}${x.why.some(w => /^Uutinen vastustajasta/.test(w)) ? '<span class="tag no" style="margin-right:6px">📰 Uutinen</span>' : ""}${esc(lg ? lg.label : x.ev.sport_title || "")} · ${esc(fmtTime(x.ev.commence_time))}</span><b>${esc(x.prop ? x.prop.outcome : ocLabel(x.n))}</b><span>${x.prop ? esc(x.prop.market) + " · " : ""}${esc(x.ev.home_team)} – ${esc(x.ev.away_team)} · ${esc(x.title)}</span>
       <ul class="sw">${x.why.slice(0, 4).map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
       <div class="r num">${x.odds.toFixed(2)}<small>${(x.p * 100).toFixed(0)} %</small></div></div>`; }).join("")
-    + `<p class="hint" style="margin:4px 4px 0">Kaikki lajit ja sarjat. 1X2 kertoimilla 1.80–2.50, yli/alle ja pelaajat 1.50–2.80. Varmin ≠ varma: näillä kertoimilla noin joka toinen veto häviää.</p>`
-    : `<div class="empty" style="padding:18px"><b>Ei sopivia kohteita ${cfg.day && cfg.day !== "all" ? "(" + dayLabel() + ")" : "seuraavan 2 vrk aikana"}${sureF !== "all" ? " tästä lajista" : ""}</b>Kertoimilla 1.80–2.50 ei löytynyt kohteita, joista olisi luotettava todennäköisyysarvio (terävä vertailuhinta tai vähintään 4 vedonvälittäjää).</div>`;
+    + `<p class="hint" style="margin:4px 4px 0">Kaikki lajit ja sarjat. 1X2 kertoimilla 1.60–2.50, yli/alle ja pelaajat 1.50–2.80. Varmin ≠ varma: näillä kertoimilla noin joka toinen veto häviää.</p>`
+    : `<div class="empty" style="padding:18px"><b>Ei sopivia kohteita ${cfg.day && cfg.day !== "all" ? "(" + dayLabel() + ")" : "seuraavan 2 vrk aikana"}${sureF !== "all" ? " tästä lajista" : ""}</b>Kertoimilla 1.60–2.50 ei löytynyt kohteita, joista olisi luotettava todennäköisyysarvio (terävä vertailuhinta tai vähintään 4 vedonvälittäjää).</div>`;
 }
 $("#hSure").addEventListener("click", e => { const c = e.target.closest("[data-s]"); if (!c) return; const x = sureShown[+c.dataset.s]; if (!x) return;
   if (x.prop){ openBetForm({ event: x.prop.event, home: x.prop.home, away: x.prop.away, start: x.prop.start, league: x.ev.sport_title, outcome: `${x.prop.outcome} (${x.prop.market})`, book: x.title, odds: x.odds, fair: x.prop.fair, kind: "varmin" }); return; }
@@ -2849,7 +2849,7 @@ function chatCtx(q){
   hit.forEach(e => { L.push("KYSYTTY OTTELU:"); L.push(matchCtx(e)); });
   // 2) päivän varmimmat
   const sb = (typeof sureBets === "function" ? sureBets() : []);
-  if (sb.length){ L.push("Päivän varmimmat (1X2 kertoimilla 1.8–2.5, yli/alle ja pelaajat):"); sb.forEach((b, i) => { const e = b.ev && b.ev.home_team ? b.ev : null; L.push(`${i + 1}. [${SP[e ? sportOf(e) : "muut"]}] ${b.prop ? (b.prop.outcome || "") : ocLabel(b.n)} @ ${(+b.odds).toFixed(2)} – ${e ? e.home_team + " – " + e.away_team : ""} (${fmtTime(e ? e.commence_time : b.start)}), todennäköisyys ${(b.p * 100).toFixed(0)} %. Perusteet: ${(b.why || []).slice(0, 3).join("; ")}`); }); }
+  if (sb.length){ L.push("Päivän varmimmat (1X2 kertoimilla 1.6–2.5, yli/alle ja pelaajat):"); sb.forEach((b, i) => { const e = b.ev && b.ev.home_team ? b.ev : null; L.push(`${i + 1}. [${SP[e ? sportOf(e) : "muut"]}] ${b.prop ? (b.prop.outcome || "") : ocLabel(b.n)} @ ${(+b.odds).toFixed(2)} – ${e ? e.home_team + " – " + e.away_team : ""} (${fmtTime(e ? e.commence_time : b.start)}), todennäköisyys ${(b.p * 100).toFixed(0)} %. Perusteet: ${(b.why || []).slice(0, 3).join("; ")}`); }); }
   // 3) vedot lajeittain tasapuolisesti
   const all = valUpdated ? buildAllBets() : [], by = {};
   all.forEach(b => { const k = spOf(b); (by[k] = by[k] || []).push(b); });
