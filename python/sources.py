@@ -116,17 +116,27 @@ ALIAS = {"man utd": "manchester united", "man united": "manchester united", "man
          "bayern": "bayern munich", "bayern munchen": "bayern munich", "gladbach": "borussia monchengladbach", "dortmund": "borussia dortmund"}
 
 
+MARK = re.compile(r"\b(u1[5-9]|u2[0-3]|women|w|ii|b|reserves?|youth|academy|naiset)\b")
+
+
 def norm(s):
     s = unicodedata.normalize("NFKD", str(s or "").lower())
     s = "".join(c for c in s if not unicodedata.combining(c)).replace("&", " and ")
     s = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", s)).strip()
+    s = re.sub(r"\s+", " ", MARK.sub(" ", s)).strip()   # merkinnät verrataan erikseen (marks)
     s = ALIAS.get(s, s)
     t = [w for w in s.split(" ") if w and w not in STOP]
     s = " ".join(t) or s
     return ALIAS.get(s, s)
 
 
+def marks(s):
+    return ",".join(sorted(MARK.findall(str(s or "").lower())))
+
+
 def sim(a, b):
+    if marks(a) != marks(b):
+        return 0   # esim. "Man Utd U19" ≠ "Man Utd", "Arsenal W" ≠ "Arsenal"
     x, y = norm(a), norm(b)
     if not x or not y:
         return 0

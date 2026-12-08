@@ -169,8 +169,8 @@ def collect_prices(ev, cfg, now):
 
     for bm in ev.get("bookmakers", []):
         key = bm["key"]
-        if (allowed and key not in allowed) or key in blocked:
-            continue
+        if (allowed and key not in allowed) or key in blocked or key in ("polymarket", "kalshi"):
+            continue   # ennustemarkkinat ovat vain arvovetojen viitteitä, eivät pelattavia kertoimia
         for m in bm.get("markets", []):
             mkey = m["key"]
             if mkey not in cfg["markets"] and not (mkey == "h2h_3_way" and "h2h" in cfg["markets"]):

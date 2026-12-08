@@ -405,6 +405,7 @@ var ARB = (function(){
     var allow = new Set(o.books || []);
     (ev.bookmakers || []).forEach(function(bm){
       if (allow.size && !allow.has(bm.key)) return;
+      if (bm.key === "polymarket" || bm.key === "kalshi") return;   // vain viitteitä, ei pelattavia kertoimia
       (bm.markets || []).forEach(function(m){
         if (o.markets.indexOf(m.key) < 0) return;
         var upd = Date.parse(m.last_update || bm.last_update || "");
