@@ -477,7 +477,7 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
     <div><div class="lab">Kambi-vedonvälittäjät</div><div class="chips" id="kops"></div></div>
     <div><div class="lab">Kambi-lajit</div><div class="chips" id="ksports"></div></div>
     <label class="chip" style="width:max-content"><input type="checkbox" id="veikkaus"> Veikkaus (Liiga, NHL, SHL, NBA, suuret jalkapallosarjat)</label>
-    <label class="chip" style="width:max-content"><input type="checkbox" id="smarkets"> Smarkets-pörssi (terävä vertailukohta, 2 % komissio)</label>
+    <label class="chip" style="width:max-content"><input type="checkbox" id="smarkets"> Pörssit Smarkets + Matchbook (terävä vertailukohta, 2 % komissio)</label>
     <label class="chip" style="width:max-content"><input type="checkbox" id="predMarkets"> Polymarket + Kalshi vertailukohdaksi</label>
     <p class="hint">Kambi-sivustoilla on usein lähes samat kertoimet keskenään, joten arbitraasit syntyvät yleensä niiden ja muiden vedonvälittäjien välillä.</p>
   </div></details>
@@ -1230,12 +1230,13 @@ async function run(demo, wide, opts){
   if (demo) events = JSON.parse(JSON.stringify(DEMO));
   let srcInfo = "", kCount = 0, pmMatched = 0, vCount = 0;
   if (!demo){
-    const [oa, kb, pm, vk, sm] = await Promise.all([
+    const [oa, kb, pm, vk, sm, mb] = await Promise.all([
       useOA ? poolMap(sports, wide ? 2 : 4, fetchSport, wide ? 350 : 0) : Promise.resolve([]),
       useK ? fetchKambi(sports).catch(x => ({ error: x.message })) : Promise.resolve(null),
       cfg.predMarkets ? fetch("/api/markets", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null),
       cfg.veikkaus !== false ? fetch("/api/veikkaus", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null),
-      cfg.smarkets !== false ? fetch("/api/smarkets", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)
+      cfg.smarkets !== false ? fetch("/api/smarkets", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null),
+      cfg.smarkets !== false ? fetch("/api/matchbook", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)
     ]);
     if (cfg.veikkaus !== false) fetch("/api/veikkaus?boosts=1").then(r => r.ok ? r.json() : null).then(d => { if (d){ boostData = d; renderTips(); } }).catch(() => {});
     oa.forEach((r, i) => r.status === "fulfilled" ? events.push(...r.value) : (wide && /404|UNKNOWN_SPORT|not found/i.test(r.reason.message) ? 0 : errs.push(sports[i] + ": " + r.reason.message)));
@@ -1248,6 +1249,7 @@ async function run(demo, wide, opts){
       srcInfo = ` · Kambi ${kb.count}${before ? `, ${events.matched} yhdistetty` : ""}`;
     }
     if (sm && sm.events){ events = OddsMerge.merge(events, sm.events); srcInfo += ` · Smarkets ${sm.count}`; }
+    if (mb && mb.events){ events = OddsMerge.merge(events, mb.events); srcInfo += ` · Matchbook ${mb.count}`; }
     if (pm && pm.events){ events = OddsMerge.merge(events, pm.events); pmMatched = events.matched; }
   }
   events.forEach(ev => (ev.bookmakers || []).forEach(b => { seenBooks[b.key] = b.title || b.key; }));

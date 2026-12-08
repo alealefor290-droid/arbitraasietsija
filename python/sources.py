@@ -240,6 +240,15 @@ def fetch_smarkets(app_url=APP_URL):
         return [], [f"smarkets: {e}"]
 
 
+def fetch_matchbook(app_url=APP_URL):
+    """Matchbook-pörssin kertoimet sovelluksen palvelinfunktion kautta."""
+    try:
+        d = _get(f"{app_url}/api/matchbook", timeout=60)
+        return d.get("events") or [], d.get("errors") or []
+    except Exception as e:
+        return [], [f"matchbook: {e}"]
+
+
 def fetch_props(leagues, app_url=APP_URL):
     """Erikoisvedot (yli/alle, tasoitukset, pelaajan maalit) sarjoittain."""
     picks, errs = [], []

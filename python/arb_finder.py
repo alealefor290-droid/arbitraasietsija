@@ -523,6 +523,9 @@ def run_once(cfg, db, demo_file=None):
         sev, serr = sources.fetch_smarkets()
         events, sm = sources.merge(events, sev)
         print(f"  Smarkets: {len(sev)} ottelua, {sm} yhdistetty" + (f" – virheet: {'; '.join(serr[:3])}" if serr else ""))
+        mev, merr = sources.fetch_matchbook()
+        events, mm = sources.merge(events, mev)
+        print(f"  Matchbook: {len(mev)} ottelua, {mm} yhdistetty" + (f" – virheet: {'; '.join(merr[:3])}" if merr else ""))
 
     if cfg.get("prediction_markets") and not demo_file:
         import sources
