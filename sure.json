@@ -19,7 +19,9 @@
      "ref": "Smarkets + Polymarket + Kalshi",
      "score": 0.4759,
      "weak": false,
-     "result": null
+     "result": "lost",
+     "final": "1–1",
+     "src": "ESPN"
     },
     {
      "event": "Idaho Vandals – North Dakota State Bison",
@@ -55,7 +57,9 @@
      "ref": "Smarkets + Polymarket + Kalshi",
      "score": 0.4659,
      "weak": true,
-     "result": null
+     "result": "won",
+     "final": "2–1",
+     "src": "ESPN"
     },
     {
      "event": "Monmouth Hawks – La Salle Explorers",
@@ -197,7 +201,7 @@
    ]
   }
  },
- "updated": 1796765722,
+ "updated": 1796766968,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -223,7 +227,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 8,
+   "n": 9,
    "sent": 0,
    "nclv": 0,
    "clv": null,
@@ -277,8 +281,17 @@
    "muted": false
   }
  },
- "tipstats_t": 1796765722,
- "calib": [],
+ "tipstats_t": 1796766968,
+ "calib": [
+  {
+   "lo": 0.45,
+   "hi": 0.55,
+   "n": 2,
+   "p": 0.4993,
+   "hit": 0.5,
+   "k": 1.0
+  }
+ ],
  "tiprep": {
   "daily": {},
   "sports": {},
