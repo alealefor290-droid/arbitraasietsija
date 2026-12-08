@@ -151,6 +151,9 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 <style>
 .hl{display:grid;gap:8px;margin-bottom:6px}
 .hlc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--edge);border-radius:18px;padding:11px 14px;cursor:pointer}
+.hlc.sure{align-items:start}
+.sw{margin:6px 0 0;padding:0 0 0 16px;font-size:12.5px;color:var(--mut);line-height:1.4}
+.sw li{margin:2px 0}
 .hlc b{display:block;font-weight:700;font-size:15.5px;line-height:1.25}
 .hlc span{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
 .hlc .r{text-align:right;font:800 20px/1 var(--f)}
@@ -167,7 +170,9 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 <section id="v-koti" data-title="Vetouutiset">
   <div class="err" id="homeErr" role="alert"></div>
   <div class="chips row dayf" role="radiogroup" aria-label="Päivä"></div>
-  <h3 style="margin-top:6px">Päivän vinkit</h3>
+  <h3 style="margin-top:6px">Päivän varmimmat</h3>
+  <div class="hl" id="hSure"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
+  <h3>Päivän vinkit</h3>
   <div class="hl" id="hTop"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
   <h3>Uutiset otteluista</h3>
   <div class="chips row" id="homeLg"></div>
@@ -1075,7 +1080,8 @@ function upcoming(limitH){
 }
 async function loadTipNews(force){
   if (tipNewsBusy) return;
-  const evs = upcoming(72).slice(0, 24);
+  const sc = (valUpdated ? sureCands(48) : []).map(c => c.ev);
+  const evs = [...new Set([...sc, ...upcoming(72)])].slice(0, 30);
   const todo = evs.filter(ev => force || !tipNews[evKey(ev)] || Date.now() - tipNews[evKey(ev)].t > 30 * 60e3);
   if (!todo.length){ renderTips(); return; }
   tipNewsBusy = true; let done = 0;
@@ -1377,11 +1383,85 @@ $("#prList").addEventListener("click", e => { const t = e.target.closest("[data-
 $("#prSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cfg.propKind = b.dataset.k; save(); renderProps(); });
 $("#prRe").addEventListener("click", () => loadProps(true));
 
+
+/* --- Päivän varmimmat: kertoimet 1.80–2.20, suurin oikea todennäköisyys + data + uutiset --- */
+const SURE_MIN = 1.8, SURE_MAX = 2.2;
+const teamKey = n => String(n || "").toLowerCase().split(/\s+/).filter(w => w.length > 3 && !/^(city|united|town|club|real|helsinki|tampere|turku|lahti|oulu|espoo)$/.test(w))[0] || String(n || "").toLowerCase();
+function newsFor(ev){
+  // loukkaantumis-/poissaolouutiset joukkueittain otsikoiden perusteella
+  const n = tipNews[evKey(ev)], out = { home: [], away: [] }; if (!n) return out;
+  const kh = teamKey(ev.home_team), ka = teamKey(ev.away_team);
+  (n.items || []).forEach(it => { if (!it.injury) return; const t = it.title.toLowerCase(), h = t.indexOf(kh), a = t.indexOf(ka);
+    // jos molemmat mainitaan, uutinen koskee yleensä ensin mainittua ("X:n tähti sivussa Y:tä vastaan")
+    if (h >= 0 && (a < 0 || h < a)) out.home.push(it); else if (a >= 0) out.away.push(it); });
+  return out;
+}
+function sureCands(hours){
+  const now = Date.now(), res = [];
+  lastEvents.forEach(ev => {
+    const t = Date.parse(ev.commence_time);
+    if (!(t > now + 10 * 60e3) || !(cfg.day && cfg.day !== "all" ? inDay(t) : t - now < hours * 3600e3)) return;
+    if (!inTipLeagues(leagueOf(ev)) && !cfg.sureAll) return;
+    const A = mainGroup(ev, now); if (!A) return;
+    A.names.forEach(n => {
+      let best = null;
+      Object.keys(A.g.books).forEach(bk => { if (A.refKeys.has(bk) || VALUE.SHARP[bk]) return; const o = A.g.books[bk].outs[n]; if (o && o.raw >= SURE_MIN && o.raw <= SURE_MAX && (!best || o.eff > best.eff)) best = { ...o, title: A.g.books[bk].title, bk }; });
+      if (!best) return;
+      const p = A.fair[n], ev1 = p * best.eff - 1;
+      if (!(p > 0.4) || ev1 < -0.015) return;    // ei selvästi alihinnoiteltuja
+      res.push({ ev, A, n, p, odds: best.raw, title: best.title, evv: ev1, sharp: !/Konsensus/.test(A.ref) });
+    });
+  });
+  return res;
+}
+function sureBets(){
+  const S = matchSignals(), list = [];
+  let cands = sureCands(24); if (cands.length < 5) cands = sureCands(48);
+  cands.forEach(c => {
+    const why = [], ev = c.ev, side = c.n === ev.home_team ? "home" : c.n === ev.away_team ? "away" : null;
+    let sc = c.p + Math.max(-0.02, c.evv) * 0.8 + (c.sharp ? 0.01 : -0.02);
+    why.push(`${c.sharp ? c.A.ref : "Vedonvälittäjien konsensus"}: todennäköisyys ${(c.p * 100).toFixed(0)} % (oikea kerroin ${(1 / c.p).toFixed(2)})`);
+    if (c.evv > 0.005) why.push(`Kerroin ${c.odds.toFixed(2)} on oikeaa hintaa parempi: +${(c.evv * 100).toFixed(1)} %`);
+    // kertoimen liike tämän laitteen historiassa
+    const h = oddsHist[evKey(ev)];
+    if (h && h.pts.length > 1){ const a = h.pts[0].f[c.n], z = h.pts[h.pts.length - 1].f[c.n];
+      if (a && z){ const d = z - a; sc += Math.max(-0.04, Math.min(0.04, d)); if (Math.abs(d) >= 0.01) why.push(d > 0 ? `Markkina on kääntynyt tämän puolelle: ${(a * 100).toFixed(0)} % → ${(z * 100).toFixed(0)} %` : `Markkina on liikkunut vastaan: ${(a * 100).toFixed(0)} % → ${(z * 100).toFixed(0)} %`); } }
+    // uutiset: vastustajan poissaolot plussaa, omat miinusta
+    const nw = newsFor(ev);
+    if (side){ const own = nw[side], opp = nw[side === "home" ? "away" : "home"];
+      if (opp.length){ sc += Math.min(0.03, opp.length * 0.015); why.push(`Uutinen vastustajasta: ${opp[0].title}`); }
+      if (own.length){ sc -= Math.min(0.06, own.length * 0.03); why.push(`Huom. omasta joukkueesta: ${own[0].title}`); } }
+    else if (nw.home.length || nw.away.length) why.push(`Uutinen: ${(nw.home[0] || nw.away[0]).title}`);
+    if (side === "home") { sc += 0.005; }
+    list.push({ ...c, sc, why, side, stake: kellyStake(c.odds, c.p) });
+  });
+  // yksi veto per ottelu, paras pisteytys
+  const seen = new Set();
+  return list.sort((a, b) => b.sc - a.sc).filter(x => { const k = evKey(x.ev); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
+}
+let sureShown = [];
+function renderSure(){
+  const el = $("#hSure"); if (!el) return;
+  if (!valUpdated){ el.innerHTML = `<div class="skel"></div><div class="skel" style="width:80%"></div>`; return; }
+  const L = sureShown = sureBets();
+  el.innerHTML = L.length ? L.map((x, i) => {
+    const lg = TIP_LEAGUES.find(l => l.id === leagueOf(x.ev));
+    return `<div class="hlc sure" data-s="${i}"><div><span style="margin:0 0 2px">${esc(lg ? lg.label : x.ev.sport_title || "")} · ${esc(fmtTime(x.ev.commence_time))}</span><b>${esc(ocLabel(x.n))}</b><span>${esc(x.ev.home_team)} – ${esc(x.ev.away_team)} · ${esc(x.title)}</span>
+      <ul class="sw">${x.why.slice(0, 3).map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
+      <div class="r num">${x.odds.toFixed(2)}<small>${(x.p * 100).toFixed(0)} %</small></div></div>`; }).join("")
+    + `<p class="hint" style="margin:2px 4px 0">Varmin ei tarkoita varmaa: näissä kertoimissa noin joka toinen veto häviää. Valinta perustuu terävimpiin kertoimiin, markkinan liikkeeseen ja loukkaantumisuutisiin.</p>`
+    : `<div class="empty" style="padding:18px"><b>Ei sopivia kohteita ${cfg.day && cfg.day !== "all" ? "(" + dayLabel() + ")" : "seuraavan vuorokauden aikana"}</b>Kertoimilla 1.80–2.20 ei löytynyt kohteita, joiden hinta olisi vähintään reilu.</div>`;
+}
+$("#hSure").addEventListener("click", e => { const c = e.target.closest("[data-s]"); if (!c) return; const x = sureShown[+c.dataset.s]; if (!x) return;
+  const v = valList.find(v => v.evo === x.ev && v.n === x.n);
+  if (v) openVal(v); else openMatch(x.ev); });
+
 /* --- etusivu: päivän vinkit + uutisvirta --- */
 let homeEvents = [];
 function renderHome(){
   if (!$("#hTop")) return;
   const now = Date.now();
+  renderSure();
   if (!valUpdated){ return; }
   // Päivän vinkit: parhaat arvovedot + liikkeet, joissa vedonvälittäjä ei ole seurannut
   const vals = valList.filter(v => v.ev >= 0.03 && !v.susp && inTipLeagues(v.lg) && inDay(v.start)).sort((a, b) => valScore(b) - valScore(a)).slice(0, 3);
