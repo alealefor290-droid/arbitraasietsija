@@ -32,7 +32,8 @@ concurrency:
 jobs:
   haku:
     # Julkinen repo -> 10 min välein; yksityinen -> 2 h välein. Ohitettu ajo ei kuluta minuutteja.
-    if: ${{ github.event_name != 'schedule' || (github.event.schedule == '*/10 * * * *' && !github.event.repository.private) || (github.event.schedule == '17 */2 * * *' && github.event.repository.private) }}
+    # Julkinen repo: kaikki ajastukset ajetaan (GitHub jättää tiheitä ajoja väliin, joten useampi ajastus varmistaa tahdin)
+    if: ${{ github.event_name != 'schedule' || !github.event.repository.private || github.event.schedule == '17 */2 * * *' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
