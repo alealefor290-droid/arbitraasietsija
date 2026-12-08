@@ -11,7 +11,7 @@ const KB = 'https://eu-offering-api.kambicdn.com/offering/v2018';
 const KQ = 'lang=en_GB&market=FI&client_id=2&channel_id=1';
 const VB = 'https://vedot-icasino.veikkaus.fi/api/openbet/content';
 const VQ = 'channel=I&lang=fi-FI';
-const OPS = { ub: 'Unibet', leo: 'LeoVegas' }; // Paf hinnoittelee käytännössä kuten Unibet
+const OPS = { ub: 'Unibet' }; // Paf ja LeoVegas hinnoittelevat erikoisvedot käytännössä kuten Unibet – vähemmän kutsuja Kambille
 const PATHS = {
   liiga: 'ice_hockey/finland/liiga', nhl: 'ice_hockey/nhl', shl: 'ice_hockey/sweden/shl',
   epl: 'football/england/premier_league', laliga: 'football/spain/la_liga', bundesliga: 'football/germany/bundesliga',
@@ -315,14 +315,16 @@ module.exports = async (req, res) => {
   const jobs = [];
   for (const g of games) if (g.kid) for (const op of Object.keys(OPS)) jobs.push({ g, op });
   let kErr = 0;
-  await pool(jobs, 3, async ({ g, op }) => {
-    // Kambi rajoittaa välillä tiheitä kutsuja (410/429): odotetaan hetki ja kokeillaan toista Kambi-sivustoa
+  let blocked = false;
+  await pool(jobs, 2, async ({ g, op }) => {
+    // Kambi rajoittaa tiheitä kutsuja (410/429): kunnioitetaan rajoitusta – ei lisäkutsuja tämän haun aikana
+    if (blocked) throw new Error('rajoitettu');
     let d = null, last = null;
-    for (const o of op === 'ub' ? ['ub', 'paf', 'ub'] : [op, op]) {
+    for (const o of ['ub', 'ub']) {
       try { d = await getJson(`${KB}/${o}/betoffer/event/${g.kid}.json?${KQ}&includeParticipants=true`); break; }
-      catch (e) { last = e; if (!/410|429|5\d\d/.test(e.message)) break; await new Promise(r => setTimeout(r, 700)); }
+      catch (e) { last = e; if (/410|429/.test(e.message)) { blocked = true; break; } if (!/5\d\d/.test(e.message)) break; await new Promise(r => setTimeout(r, 1500)); }
     }
-    if (!d){ if (!kErr++) errors.push(`Kambi ${op}: ${last && last.message}`); throw last; }
+    if (!d){ if (!kErr++) errors.push(blocked ? 'Kambi rajoittaa hakuja hetkellisesti – erikoisvedot palaavat, kun rajoitus poistuu' : `Kambi ${op}: ${last && last.message}`); throw last; }
     const ev = (d.events || [])[0] || { homeName: g.home, awayName: g.away };
     g.books['kambi_' + op] = { title: OPS[op], family: 'kambi', list: kambiMarkets(d, ev, sport) };
   });
@@ -379,7 +381,7 @@ module.exports = async (req, res) => {
   picks.length = 0; picks.push(...uniq.map(p => p.kind === 'value' || p.kind === 'diff' ? { ...p, others: p.others.filter(o => !p.title.split(', ').includes(o.book)) } : p));
   const rank = p => p.kind === 'arb' ? 10 + p.pct : p.kind === 'value' ? p.ev * (p.sharpRef ? 1.5 : p.player ? 0.8 : 1) : (p.ratio - 1) * 0.1;
   picks.sort((a, b) => rank(b) - rank(a));
-  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=3600');
+  res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=7200');
   res.status(200).json({ updated: now, league: lg, games: games.map(g => ({ home: g.home, away: g.away, start: g.start, books: Object.keys(g.books), markets: Object.values(g.books).reduce((s, b) => s + b.list.length, 0) })), errors, count: picks.length, picks: picks.slice(0, 200) });
 };
 module.exports.analyze = analyze;
