@@ -102,7 +102,7 @@ module.exports = async (req, res) => {
   if (q.probe) return res.status(200).json({ ids });
   if (q.probe4) {
     const id = String(q.probe4).replace(/\D/g, '');
-    const vars = String(q.vars || '').split('|').filter(Boolean); if (!vars.length) vars.push('', 'marketGroupCodes=BLDR_FAST_TRACK', 'marketGroupCode=BLDR_FAST_TRACK', 'groupCodes=BLDR_FAST_TRACK', 'marketGroupCodesIncluded=BLDR_FAST_TRACK', 'includeMarketGroupCodes=BLDR_FAST_TRACK', 'boostedOnly=true', 'onlyBoosted=true', 'hasBoostedOutcome=true', 'marketTypes=BLDR_FAST_TRACK', 'marketSortsIncluded=BLDR_FAST_TRACK', 'priceTypes=LP_BOOST', 'tags=BOOSTED');
+    const vars = String(q.vars || '').split('~').filter(Boolean); if (!vars.length) vars.push('', 'marketGroupCodes=BLDR_FAST_TRACK', 'marketGroupCode=BLDR_FAST_TRACK', 'groupCodes=BLDR_FAST_TRACK', 'marketGroupCodesIncluded=BLDR_FAST_TRACK', 'includeMarketGroupCodes=BLDR_FAST_TRACK', 'boostedOnly=true', 'onlyBoosted=true', 'hasBoostedOutcome=true', 'marketTypes=BLDR_FAST_TRACK', 'marketSortsIncluded=BLDR_FAST_TRACK', 'priceTypes=LP_BOOST', 'tags=BOOSTED');
     const out = await Promise.all(vars.map(async v => { try {
       const d = await getJson(`${BASE}/event-list?eventIds=${id}&eventSortsIncluded=MTCH&includeChildMarkets=true&${v}&${Q}`, 15000);
       const ms = ((d.data && d.data.events) || []).flatMap(e => e.markets || []);
@@ -110,6 +110,7 @@ module.exports = async (req, res) => {
       const sorts = {}; ms.forEach(m => { sorts[m.sortCode] = (sorts[m.sortCode] || 0) + 1; });
       return { v, n: ms.length, boosted: bm.length, bytes: JSON.stringify(d).length, bm: v ? undefined : bm, sorts: v ? undefined : sorts };
     } catch (e) { return { v, error: e.message }; } }));
+    if (q.txt) return res.status(200).send(out.map(o => `${o.v || 'ALL'} => markets ${o.n} boosted ${o.boosted} bytes ${o.bytes}${o.error ? ' ERR ' + o.error : ''}`).join('\n'));
     return res.status(200).json(out);
   }
   if (q.probe3) {
