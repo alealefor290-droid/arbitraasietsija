@@ -10,7 +10,8 @@ name: Meemikolikkovahti
 
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '*/10 * * * *'   # nopea tahti: vain julkisena (rajattomat minuutit)
+    - cron: '7,37 * * * *'   # perustahti yksityiselle repolle
   workflow_dispatch:
 
 permissions:
@@ -22,6 +23,7 @@ concurrency:
 
 jobs:
   vahti:
+    if: ${{ github.event_name != 'schedule' || (github.event.schedule == '*/10 * * * *' && !github.event.repository.private) || (github.event.schedule == '7,37 * * * *' && github.event.repository.private) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

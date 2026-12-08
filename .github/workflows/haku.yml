@@ -18,7 +18,8 @@ name: Arbitraasihaku
 
 on:
   schedule:
-    - cron: '17 */2 * * *'
+    - cron: '*/10 * * * *'   # nopea tahti: käytössä vain, kun repo on julkinen (rajattomat minuutit)
+    - cron: '17 */2 * * *'   # perustahti yksityiselle repolle (ilmaiset 2000 min/kk riittävät)
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,8 @@ concurrency:
 
 jobs:
   haku:
+    # Julkinen repo -> 10 min välein; yksityinen -> 2 h välein. Ohitettu ajo ei kuluta minuutteja.
+    if: ${{ github.event_name != 'schedule' || (github.event.schedule == '*/10 * * * *' && !github.event.repository.private) || (github.event.schedule == '17 */2 * * *' && github.event.repository.private) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

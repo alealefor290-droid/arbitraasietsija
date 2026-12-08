@@ -41,5 +41,6 @@
   "value_min_books": 4,
   "value_notify_max": 5,
   "prediction_markets": true,
-  "veikkaus": true
+  "veikkaus": true,
+  "odds_api_min_interval": 7200
 }

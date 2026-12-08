@@ -99,6 +99,23 @@ module.exports = async (req, res) => {
   let ids;
   try { ids = await leagueIds(); } catch (e) { return res.status(200).json({ events: [], count: 0, errors: ['sarjapuu: ' + e.message] }); }
   if (q.probe) return res.status(200).json({ ids });
+  if (q.boostprobe) {   // vianmääritys: buustattujen kertoimien rakenne
+    const from = new Date(now).toISOString(), to = new Date(now + 72 * 3600e3).toISOString();
+    const tg = Object.values(ids).map(x => x.tag).join(',');
+    const d = await getJson(`${BASE}/event-list?drilldownTagIds=${tg}&eventSortsIncluded=MTCH&maxEventsPerDrilldownTagId=8&orderEventsBy=startTime&excludeExpiredMarkets=true&excludeEventsWithNoMarkets=true&startTimeFrom=${from}&startTimeTo=${to}&${Q}`);
+    const evs = ((d.data && d.data.events) || []).filter(e => !e.started).slice(0, 40);
+    const found = [];
+    for (let i = 0; i < evs.length && found.length < 6; i += 8) {
+      const ids2 = evs.slice(i, i + 8).map(e => e.id).join(',');
+      const m = await getJson(`${BASE}/event-list?eventIds=${ids2}&eventSortsIncluded=MTCH&useMarketGroupCodeCombis=true&marketGroupCodeCombiId=1&includeChildMarkets=true&${Q}`);
+      for (const e of (m.data && m.data.events) || []) for (const mk of e.markets || []) {
+        if (!mk.hasBoostedOutcome) continue;
+        found.push({ ev: e.name, market: mk.name, groupCode: mk.groupCode, flags: mk.flags, collectionIds: mk.collectionIds,
+          outcomes: (mk.outcomes || []).map(o => ({ name: o.name, subType: o.subType, prices: o.prices, flags: o.flags })) });
+      }
+    }
+    return res.status(200).json({ checked: evs.length, found });
+  }
   const tags = want.filter(x => ids[x]);
   const tagToLabel = {}; tags.forEach(x => { tagToLabel[ids[x].tag] = LEAGUES[x].label; });
   const from = new Date(now).toISOString(), to = new Date(now + hours * 3600e3).toISOString();

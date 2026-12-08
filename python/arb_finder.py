@@ -62,6 +62,7 @@ DEFAULTS = {
     "min_profit_pct": 0.3,
     "suspicious_profit_pct": 8.0,      # tätä suuremmat merkitään epäilyttäviksi
     "max_odds_age_seconds": 600,
+    "odds_api_min_interval": 0,        # The Odds API korkeintaan näin usein (s); 7200 = 2 h
     "skip_started": True,
     "loop_seconds": 300,
     "db_path": "arbs.db",
@@ -298,6 +299,18 @@ def sync_db(db, arbs, now):
     return new, len(closed)
 
 
+def oa_allowed(db, cfg, now):
+    """The Odds API -haku korkeintaan odds_api_min_interval sekunnin välein (muut lähteet ovat ilmaisia)."""
+    gap = cfg.get("odds_api_min_interval", 0)
+    db.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v REAL)")
+    row = db.execute("SELECT v FROM meta WHERE k='oa_last'").fetchone()
+    if row and now - row[0] < gap - 120:
+        return False
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('oa_last', ?)", (now,))
+    db.commit()
+    return True
+
+
 def sync_values(db, vals, now):
     """Palauttaa arvovedot, joista ei ole ilmoitettu 3 vuorokauden sisällä."""
     db.execute("CREATE TABLE IF NOT EXISTS vals (key TEXT PRIMARY KEY, first_seen REAL, last_seen REAL, max_ev REAL)")
@@ -453,7 +466,10 @@ def run_once(cfg, db, demo_file=None):
         with open(demo_file, encoding="utf-8") as f:
             events = json.load(f)
     else:
-        for sport in (resolve_sports(cfg) if cfg["api_key"] else []):
+        oa_due = oa_allowed(db, cfg, now)
+        if cfg["api_key"] and not oa_due:
+            print(f"  The Odds API ohitettu tällä ajolla (krediittien säästö, väli {cfg.get('odds_api_min_interval', 0) // 60} min)")
+        for sport in (resolve_sports(cfg) if cfg["api_key"] and oa_due else []):
             try:
                 ev, rem = fetch_odds(cfg, sport)
                 events.extend(ev)
