@@ -11,7 +11,7 @@ const KB = 'https://eu-offering-api.kambicdn.com/offering/v2018';
 const KQ = 'lang=en_GB&market=FI&client_id=2&channel_id=1';
 const VB = 'https://vedot-icasino.veikkaus.fi/api/openbet/content';
 const VQ = 'channel=I&lang=fi-FI';
-const OPS = { ub: 'Unibet', paf: 'Paf', leo: 'LeoVegas' };
+const OPS = { ub: 'Unibet', leo: 'LeoVegas' }; // Paf hinnoittelee käytännössä kuten Unibet
 const PATHS = {
   liiga: 'ice_hockey/finland/liiga', nhl: 'ice_hockey/nhl', shl: 'ice_hockey/sweden/shl',
   epl: 'football/england/premier_league', laliga: 'football/spain/la_liga', bundesliga: 'football/germany/bundesliga',
@@ -229,9 +229,13 @@ module.exports = async (req, res) => {
   // 1) Kambin ottelut
   let kev = [];
   try {
-    const lv = await getJson(`${KB}/ub/listView/${kpath(path)}.json?${KQ}&useCombined=true`);
-    kev = (lv.events || []).map(r => r.event).filter(e => e && e.state === 'NOT_STARTED' && Date.parse(e.start) < until && Date.parse(e.start) > now)
+    // Ottelulista sovelluksen omasta Kambi-hausta (välimuistissa), ei erillistä listakutsua
+    const host = req.headers && req.headers.host ? `https://${req.headers.host}` : 'https://arbitraasietsija.vercel.app';
+    const lv = await getJson(`${host}/api/odds?ops=ub&sports=${encodeURIComponent(path)}&hours=${hours}`, 20000);
+    kev = (lv.events || []).filter(e => e.kambi_id && Date.parse(e.commence_time) > now && Date.parse(e.commence_time) < until)
+      .map(e => ({ id: e.kambi_id, homeName: e.home_team, awayName: e.away_team, start: e.commence_time }))
       .sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).slice(0, maxEv);
+    if (lv.errors && lv.errors.length) errors.push('Kambi: ' + lv.errors[0]);
   } catch (e) { errors.push('Kambi: ' + e.message); }
   // 2) Veikkauksen ottelut samasta sarjasta
   let vev = [];
@@ -253,8 +257,11 @@ module.exports = async (req, res) => {
   // 4) kaikki markkinat
   const jobs = [];
   for (const g of games) if (g.kid) for (const op of Object.keys(OPS)) jobs.push({ g, op });
-  await pool(jobs, 10, async ({ g, op }) => {
-    const d = await getJson(`${KB}/${op}/betoffer/event/${g.kid}.json?${KQ}&includeParticipants=true`);
+  let kErr = 0;
+  await pool(jobs, 4, async ({ g, op }) => {
+    let d;
+    try { d = await getJson(`${KB}/${op}/betoffer/event/${g.kid}.json?${KQ}&includeParticipants=true`); }
+    catch (e) { if (!kErr++) errors.push(`Kambi ${op}: ${e.message}`); throw e; }
     const ev = (d.events || [])[0] || { homeName: g.home, awayName: g.away };
     g.books['kambi_' + op] = { title: OPS[op], family: 'kambi', list: kambiMarkets(d, ev, sport) };
   });
