@@ -290,7 +290,7 @@ module.exports = async (req, res) => {
     seen[k] = p; uniq.push(p);
   }
   picks.length = 0; picks.push(...uniq.map(p => p.kind === 'value' || p.kind === 'diff' ? { ...p, others: p.others.filter(o => !p.title.split(', ').includes(o.book)) } : p));
-  const rank = p => p.kind === 'arb' ? 10 + p.pct : p.kind === 'value' ? p.ev * (p.sharpRef ? 1.5 : 1) : (p.ratio - 1) * 0.25;
+  const rank = p => p.kind === 'arb' ? 10 + p.pct : p.kind === 'value' ? p.ev * (p.sharpRef ? 1.5 : 1) : (p.ratio - 1) * 0.1;
   picks.sort((a, b) => rank(b) - rank(a));
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
   res.status(200).json({ updated: now, league: lg, games: games.map(g => ({ home: g.home, away: g.away, start: g.start, books: Object.keys(g.books), markets: Object.values(g.books).reduce((s, b) => s + b.list.length, 0) })), errors, count: picks.length, picks: picks.slice(0, 150) });

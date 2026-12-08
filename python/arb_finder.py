@@ -75,6 +75,11 @@ DEFAULTS = {
     "boost_min_ev": 0.0,               # voittajavedon buusti ilmoitetaan, kun odotettu tuotto ≥ tämä %
     "boost_min_pct": 20,               # yhdistelmäbuusti ilmoitetaan, kun buusti ≥ tämä %
     "boost_notify_max": 3,
+    "props_leagues": [],               # erikoisvedot näistä sarjoista, esim. ["liiga", "nhl", "epl"]
+    "props_min_ev_sharp": 3.0,         # arvoveto pörssiä vastaan
+    "props_min_ev": 7.0,               # arvoveto pelkkää toista vedonvälittäjää vastaan
+    "props_min_arb": 0.8,
+    "props_notify_max": 3,
     "value_notify_max": 5,             # enintään näin monta arvovetoilmoitusta per ajo
     "veikkaus": False,                 # Veikkauksen kertoimet (Liiga, NHL, SHL, NBA, suuret jalkapallosarjat)
     "prediction_markets": False,       # Polymarket + Kalshi arvovetojen vertailukohdaksi
@@ -563,6 +568,32 @@ def run_once(cfg, db, demo_file=None):
                 "body": f"{bo['outcome']} · {bo['event']} ({bo['league']})", "tag": "boost-" + bo["id"], "url": "/#arvo"}})
             db.execute("INSERT OR REPLACE INTO boosts_sent VALUES (?,?)", (bo["id"], now))
         db.execute("DELETE FROM boosts_sent WHERE t < ?", (now - 7 * 86400,))
+        db.commit()
+
+    # Erikoisvedot: arbitraasit ja arvovedot yli/alle-, tasoitus- ja joukkuemarkkinoista
+    if cfg.get("props_leagues") and not demo_file:
+        import sources
+        picks, perr = sources.fetch_props(cfg["props_leagues"])
+        db.execute("CREATE TABLE IF NOT EXISTS props_sent (key TEXT PRIMARY KEY, t REAL)")
+        good = [p for p in picks if (p["kind"] == "arb" and p["pct"] >= cfg.get("props_min_arb", 0.8))
+                or (p["kind"] == "value" and p["ev"] * 100 >= (cfg.get("props_min_ev_sharp", 3) if p.get("sharpRef") else cfg.get("props_min_ev", 7)))]
+        fresh = []
+        for p in good:
+            k = f"{p['event']}|{p['key']}|{p.get('sel', '')}|{round(p.get('odds') or p.get('pct'), 2)}"
+            if not db.execute("SELECT 1 FROM props_sent WHERE key=?", (k,)).fetchone():
+                fresh.append((k, p))
+        print(f"  Erikoisvedot: {len(picks)} kohdetta, ilmoitettavia {len(good)}, uusia {len(fresh)}" + (f" – virheet: {'; '.join(perr[:3])}" if perr else ""))
+        for k, p in fresh[: cfg.get("props_notify_max", 3)]:
+            if p["kind"] == "arb":
+                title = f"⚖️ Arbitraasi +{p['pct']:.2f} % · {p['event']}"
+                body = " + ".join(f"{l['outcome']} {l['odds']:.2f} @ {l['title']}" for l in p["legs"])
+            else:
+                title = f"🎯 +{p['ev'] * 100:.1f} % EV · {p['outcome']} {p['odds']:.2f}"
+                body = f"{p['market']} · {p['event']} @ {p['title']} (oikea {p['fair']:.2f}, {' + '.join(p.get('refs') or [])})"
+            print(f"    {title} | {body}")
+            send_push({"outcomes": {}, "payload": {"title": title, "body": body, "tag": "prop-" + str(abs(hash(k)) % 10**9), "url": "/#arvo"}})
+            db.execute("INSERT OR REPLACE INTO props_sent VALUES (?,?)", (k, now))
+        db.execute("DELETE FROM props_sent WHERE t < ?", (now - 4 * 86400,))
         db.commit()
 
     for v in new_vals[: cfg.get("value_notify_max", 5)]:

@@ -238,3 +238,16 @@ def fetch_smarkets(app_url=APP_URL):
         return d.get("events") or [], d.get("errors") or []
     except Exception as e:
         return [], [f"smarkets: {e}"]
+
+
+def fetch_props(leagues, app_url=APP_URL):
+    """Erikoisvedot (yli/alle, tasoitukset, pelaajan maalit) sarjoittain."""
+    picks, errs = [], []
+    for lg in leagues:
+        try:
+            d = _get(f"{app_url}/api/props?league={lg}&hours=48", timeout=90)
+            picks += d.get("picks") or []
+            errs += [f"{lg}: {e}" for e in d.get("errors") or []]
+        except Exception as e:
+            errs.append(f"props {lg}: {e}")
+    return picks, errs
