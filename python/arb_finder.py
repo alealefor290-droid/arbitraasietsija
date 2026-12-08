@@ -596,6 +596,14 @@ def run_once(cfg, db, demo_file=None):
         db.execute("DELETE FROM props_sent WHERE t < ?", (now - 4 * 86400,))
         db.commit()
 
+    # Päivän varmimmat: lukitus klo 10 ja tulokset (vain GitHub Actionsissa)
+    if cfg.get("sure_lock", True) and not demo_file:
+        try:
+            import sure
+            sure.run(events, cfg, now)
+        except Exception as e:
+            print(f"  Varmimmat: virhe {e}")
+
     for v in new_vals[: cfg.get("value_notify_max", 5)]:
         send_telegram(cfg, valmod.value_text(v))
         send_push({"outcomes": {}, "payload": {

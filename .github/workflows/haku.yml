@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # Päivän varmimmat tallennetaan data-haaraan
 
 concurrency:
   group: arbitraasihaku
@@ -61,6 +61,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "$ODDS_API_KEY" ]; then echo "::error::Salaisuus ODDS_API_KEY puuttuu."; exit 1; fi
           python3 arb_finder.py --config config.ci.json

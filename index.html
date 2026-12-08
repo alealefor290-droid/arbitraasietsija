@@ -192,6 +192,7 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
   <div class="chips row dayf" role="radiogroup" aria-label="Päivä"></div>
   <div class="hero">
     <div class="hero-h"><h3 style="margin:0">Päivän varmimmat</h3><span class="badge">TOP 5</span></div>
+    <div class="seg" id="sureTabs" style="margin:0 0 8px"></div>
     <div class="chips row" id="sureF" role="radiogroup" aria-label="Laji" style="margin-bottom:8px"></div>
     <div class="hl" id="hSure"><div class="skel"></div><div class="skel" style="width:80%"></div></div>
   </div>
@@ -1641,6 +1642,7 @@ function sureBets(){
 let sureShown = [];
 function renderSure(){
   const el = $("#hSure"); if (!el) return;
+  if (sureTab === "lock"){ renderLocked(); return; }
   if (!valUpdated){ el.innerHTML = `<div class="skel"></div><div class="skel" style="width:80%"></div>`; return; }
   const L = sureShown = sureBets();
   el.innerHTML = L.length ? L.map((x, i) => {
@@ -1846,6 +1848,55 @@ function renderHomeLive(){
   el.innerHTML = F.map(w => { const L = liveFor(w), g = L && (L.k || L.e), live = g && g.state === "in";
     return `<a class="lvc${live ? " in" : ""}" href="#seuranta"><span>${live ? `<span class="lv"><i></i>${g.clock ? g.clock.min + "'" : "LIVE"}</span>` : esc(fmtTime(w.start).split(" klo ")[1] || fmtTime(w.start))}</span><b>${esc(w.home.split(" ")[0])} <em class="num">${live ? esc(g.score[0]) + "–" + esc(g.score[1]) : "–"}</em> ${esc(w.away.split(" ")[0])}</b></a>`; }).join("");
 }
+
+
+/* --- Lukitut varmimmat (taustahaku lukitsee klo 10) ja niiden historia --- */
+let sureLock = null, sureTab = "now";
+async function loadSureLock(){
+  try { const r = await fetch("https://raw.githubusercontent.com/alealefor290-droid/arbitraasietsija/data/sure.json?t=" + Math.floor(Date.now() / 120000), { cache: "no-store" });
+    if (r.ok){ sureLock = await r.json(); renderSureTabs(); if (sureTab === "lock") renderLocked(); } } catch {}
+}
+const todayKey = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Helsinki" });
+function lockStats(){
+  const all = Object.values(sureLock && sureLock.days || {}).flatMap(d => d.picks || []);
+  const done = all.filter(p => p.result === "won" || p.result === "lost");
+  const won = done.filter(p => p.result === "won");
+  const profit = done.reduce((s, p) => s + (p.result === "won" ? p.odds - 1 : -1), 0);
+  const exp = done.reduce((s, p) => s + p.p, 0);
+  return { n: all.length, done: done.length, won: won.length, profit, exp, open: all.filter(p => !p.result).length };
+}
+function renderSureTabs(){
+  const el = $("#sureTabs"); if (!el) return;
+  const d = sureLock && sureLock.days && sureLock.days[todayKey()];
+  el.innerHTML = `<button data-st="now" class="${sureTab === "now" ? "on" : ""}">Nyt</button><button data-st="lock" class="${sureTab === "lock" ? "on" : ""}">Lukittu${d ? " " + new Date(d.locked * 1000).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }) : " klo 10"}</button><button data-st="hist">Historia</button>`;
+}
+function lockedRow(p, i){
+  const res = p.result === "won" ? `<span class="tag ok">✓ ${esc(p.final || "")}</span>` : p.result === "lost" ? `<span class="tag no">✗ ${esc(p.final || "")}</span>` : p.result === "void" ? `<span class="tag">Ei tulosta</span>` : Date.parse(p.start) < Date.now() ? `<span class="tag y">Käynnissä / odottaa</span>` : "";
+  return `<div class="hlc sure${i === 0 ? " top1" : ""}"><i class="rk">${i + 1}</i><div><span style="margin:0 0 2px">${esc(p.league)} · ${esc(fmtTime(p.start))}</span><b>${esc(ocLabel(p.pick))}</b><span>${esc(p.event)} · ${esc(p.book)}</span>
+    <ul class="sw"><li>${esc(p.ref)}: ${(p.p * 100).toFixed(0)} % (oikea ${(1 / p.p).toFixed(2)})</li>${res ? `<li style="list-style:none;margin-left:-16px;margin-top:4px">${res}</li>` : ""}</ul></div>
+    <div class="r num">${p.odds.toFixed(2)}<small>${(p.p * 100).toFixed(0)} %</small></div></div>`;
+}
+function renderLocked(){
+  const el = $("#hSure"); if (!el) return;
+  const d = sureLock && sureLock.days && sureLock.days[todayKey()];
+  el.innerHTML = d && d.picks.length ? d.picks.map(lockedRow).join("") + `<p class="hint" style="margin:4px 4px 0">Lukittu ${new Date(d.locked * 1000).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })} – tämä lista ei enää muutu. Tulokset päivittyvät pelien jälkeen.</p>`
+    : `<div class="empty" style="padding:18px"><b>${sureLock ? "Tämän päivän listaa ei ole vielä lukittu" : "Haetaan…"}</b>Taustahaku lukitsee päivän top 5:n klo 10 alkaen ensimmäisellä ajollaan.</div>`;
+}
+function openSureHist(){
+  const s = lockStats(), days = Object.entries(sureLock && sureLock.days || {}).sort((a, b) => b[0].localeCompare(a[0]));
+  const hit = s.done ? s.won / s.done : 0;
+  showSheet(`<h4 style="font:400 28px/1 var(--d);text-transform:uppercase;margin:4px 0 12px">Varmimpien historia</h4>
+    <div class="stats">${[[s.done ? (hit * 100).toFixed(0) + " %" : "–", `osumat ${s.won}/${s.done}`], [s.done ? (s.exp / s.done * 100).toFixed(0) + " %" : "–", "odotettu osuma"],
+      [s.done ? (s.profit >= 0 ? "+" : "") + s.profit.toFixed(2) + " u" : "–", "tulos 1 u panoksilla"], [s.done ? ((s.profit / s.done) * 100).toFixed(1) + " %" : "–", "ROI"]]
+      .map(([v, l]) => `<div class="stat"><b class="num">${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
+    <p class="hint" style="margin:0 0 10px">Jos osumaprosentti pysyy pitkään odotetun yläpuolella, valinta toimii. Muutama päivä on vielä tuuria – luotettava kuva vaatii satoja kohteita.${s.open ? ` ${s.open} kohdetta odottaa tulosta.` : ""}</p>
+    ${days.length ? days.map(([d, x]) => { const w = x.picks.filter(p => p.result === "won").length, l = x.picks.filter(p => p.result === "lost").length;
+      return `<h3>${esc(new Date(d + "T12:00:00").toLocaleDateString("fi-FI", { weekday: "short", day: "numeric", month: "numeric" }))} · ${w}–${l}</h3>${x.picks.map(lockedRow).join("")}`; }).join("")
+      : `<div class="empty"><b>Ei vielä historiaa</b>Ensimmäinen lista lukitaan seuraavalla taustahaulla.</div>`}`);
+}
+$("#sureTabs").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (!b) return;
+  if (b.dataset.st === "hist"){ openSureHist(); return; }
+  sureTab = b.dataset.st; renderSureTabs(); $("#sureF").hidden = sureTab === "lock"; sureTab === "lock" ? renderLocked() : renderSure(); });
 
 /* --- kerrointaulu: juokseva rivi parhaista kohteista --- */
 function renderTicker(){
@@ -2239,7 +2290,7 @@ const DEMO = [
 ];
 
 /* ================= käynnistys ================= */
-renderSettings(); renderMemeFilters(); renderTipLeagues(); renderDayChips(); renderSureChips(); updWatchBadge(); startLive();
+renderSettings(); renderMemeFilters(); renderTipLeagues(); renderDayChips(); renderSureChips(); updWatchBadge(); startLive(); renderSureTabs(); loadSureLock();
 setTimeout(() => { if (!memeData) scanMeme(); }, 2500);
 if (pushHint() && "serviceWorker" in navigator) navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(s => s && showSub(s.toJSON())).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
