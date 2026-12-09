@@ -74,12 +74,12 @@ begin
 end $$;
 
 create or replace function public.arbit_create_invite(p_token text, p_uses int)
-returns text language plpgsql security definer set search_path = public as $$
+returns text language plpgsql security definer set search_path = public, extensions as $$
 declare u arbit_users; c text;
 begin
   select * into u from arbit_users where token = p_token;
   if u.id is null or not u.is_admin then raise exception 'Vain ylläpitäjä voi luoda kutsuja'; end if;
-  c := upper(substr(encode(gen_random_bytes(6), 'hex'), 1, 8));
+  c := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
   insert into arbit_invites(code, max_uses, created_by) values (c, greatest(1, least(coalesce(p_uses, 1), 20)), u.id);
   return c;
 end $$;
