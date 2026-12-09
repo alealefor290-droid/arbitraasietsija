@@ -835,7 +835,8 @@ def run_once(cfg, db, demo_file=None):
         send_push({"outcomes": {}, "payload": {
             "title": f"💎 Vahva ehdokas: {v['outcome']} {v['raw']:.2f}",
             "body": _lines(f"{v['event']} · {_when(v.get('start'))}",
-                           f"{_book(v['title'])} · reilu kerroin {e.get('fair', v['fair']):.2f}, ei kiinnostava alle {e.get('cutoff', v['fair']):.2f} · arvo +{e.get('ev', v['ev']) * 100:.0f} %"),
+                           f"Paras {_book(v['title'])} · reilu {e.get('fair', v['fair']):.2f} · arvo +{e.get('ev', v['ev']) * 100:.0f} %",
+                           valmod.mine_text(v)),
             "tag": v["key"][:120], "url": "/#koti", "open": {"e": v["event"], "o": v["outcome"]}}, "tip": tips.from_value(v), "score": v["ev"] * (1 if tips.refclass(v.get("ref")) == "pörssi" else 0.6), "kind": "value", "ev": v["ev"], "lg": v.get("sport", "")})
     new_keys = {a["key"] for a in new}
     stamp = datetime.now().strftime("%H:%M:%S")

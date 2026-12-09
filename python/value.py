@@ -58,6 +58,7 @@ def find_values(events, cfg, now):
     comm = cfg.get("commissions", {})
     allow = set(cfg.get("value_books") or cfg.get("allowed_bookmakers") or [])
     min_ev = cfg.get("value_min_ev", 3.0) / 100
+    my_books = set(cfg.get("paper_books") or [])
     res = []
     for ev in events:
         start = _ts(ev.get("commence_time"))
@@ -134,12 +135,15 @@ def find_values(events, cfg, now):
                 stake = min(kelly, cfg.get("value_max_stake_pct", 0.05)) * cfg["bankroll"]
                 if cfg.get("round_to"):
                     stake = max(cfg["round_to"], round(stake / cfg["round_to"]) * cfg["round_to"])
+                mine = [(b["outs"][n][0], b["title"]) for kk, b in books.items() if kk in my_books and n in b["outs"]]
                 res.append({
                     "key": f"{ev.get('id', home)}|{mk}|{line}|{n}|{k}",
                     "event": f"{home} – {ev.get('away_team')}", "sport": ev.get("sport_title", ev.get("sport_key")),
                     "start": ev.get("commence_time"), "market": LABEL.get(mk, mk), "outcome": _outcome_label(mk, n, line, ev),
                     "book": k, "title": title, "raw": raw, "p": p, "fair": 1 / p, "ev": evv, "stake": stake, "ref": ref,
                     "suspicious": evv * 100 >= cfg.get("value_suspicious_ev", 25),
+                    # käyttäjän paras kerroin omilla vedonvälittäjillä (paper_books): vain näyttöön, ei vaikuta valintaan
+                    "mine": ({"raw": max(mine)[0], "title": max(mine)[1]} if mine else None),
                 })
     return sorted(res, key=lambda v: -v["ev"])
 
@@ -179,11 +183,25 @@ def class_key(v):
     return f"{eid}|{mk}|{line}|{n}"
 
 
+def mine_text(v):
+    """Rivi: käyttäjän oma kerroin, sen odotusarvo moottorin todennäköisyydellä ja kerroin, jolla veto vielä kannattaa."""
+    e = v.get("eng") or {}
+    fair = e.get("fair", v["fair"])
+    cut = e.get("cutoff", fair)
+    m = v.get("mine")
+    if not m:
+        return f"Omilla vv:llä ei kerrointa · kannattaa vain ≥ {cut:.2f}"
+    ev = m["raw"] / fair - 1
+    verdict = "kannattaa" if m["raw"] >= cut else ("niukka" if ev > 0 else "EI kannata")
+    return f"Sinun: {m['title'].split(', ')[0]} {m['raw']:.2f} ({ev * 100:+.1f} %, {verdict}) · kannattaa vain ≥ {cut:.2f}"
+
+
 def value_text(v):
     warn = "⚠️ EPÄILYTTÄVÄ – tarkista\n" if v["suspicious"] else ""
     return (f"{warn}💎 +{v['ev'] * 100:.1f} % EV · {v['sport']}\n{v['event']} | {v['market']}\n"
             f"{v['outcome']} @ {v['title']} {v['raw']:.2f} (oikea {v['fair']:.2f}, {v['p'] * 100:.0f} %)\n"
             f"Viite: {v['ref']} · panos {v['stake']:.0f} € · alkaa {v['start']}"
+            + f"\n{mine_text(v)}"
             + (f"\nLuokka {v['cls']} · reilu {v['eng']['fair']:.2f}, ei kiinnostava alle {v['eng']['cutoff']:.2f} · EV alarajalla {v['eng']['evLow'] * 100:+.1f} %" if v.get("eng") else ""))
 
 

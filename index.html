@@ -229,6 +229,8 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 @keyframes aglow{0%,100%{box-shadow:inset 0 0 0 1.5px #FF8A1F,0 0 16px rgba(255,138,31,.28)}50%{box-shadow:inset 0 0 0 1.5px #FFA246,0 0 34px rgba(255,138,31,.55)}}
 @media (prefers-reduced-motion:reduce){.ctab.cA{animation:none}}
 .ctw{overflow-x:auto;margin:0 -4px}
+.ctbl td .mine{display:block;font-weight:700}.ctbl td .mine.p{color:var(--ok-ink)}.ctbl td .mine.n{color:var(--no-ink)}
+.minebox{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:14px;line-height:1.45}.minebox .p{color:var(--ok-ink)}.minebox .n{color:var(--no-ink)}
 .ctbl{width:100%;border-collapse:collapse;font-size:14px}
 .ctbl th{text-align:left;font:600 11.5px var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--tx2,var(--mut));padding:6px 6px;border-bottom:1px solid var(--line2,var(--line))}
 .ctbl th:nth-child(n+3),.ctbl td.co,.ctbl td.ce{text-align:right}
@@ -2088,6 +2090,16 @@ async function poolMap(items, n, fn, gap = 0){
 
 /* ================= arvovedot ================= */
 let valMarkets = ["h2h"], valDemo = false, valList = [];
+// Käyttäjän omat vedonvälittäjät (joilla on tili). Vain näyttöä varten: luokitus ja paras kerroin eivät riipu tästä.
+const MY_BOOKS = ["veikkaus", "kambi_ub", "kambi_paf"];
+function myBest(A, n, p){
+  const mine = cfg.myBooks && cfg.myBooks.length ? cfg.myBooks : MY_BOOKS;
+  let b = null;
+  Object.entries(A.g.books).forEach(([k, x]) => { const o = x.outs[n]; if (mine.includes(k) && o && (!b || o.raw > b.raw)) b = { key: k, title: String(x.title).split(", ")[0], raw: o.raw }; });
+  if (b) b.ev = p * b.raw - 1;
+  return b;
+}
+const mineHtml = v => v.mine ? `<span class="mine ${v.mine.ev > 0 ? "p" : "n"}">Sinun: ${esc(v.mine.title)} ${v.mine.raw.toFixed(2)} · ${sgn1(v.mine.ev)}</span>` : `<span class="mine">Ei omilla vv:llä</span>`;
 function computeValues(notify){
   const now = Date.now();
   engMemo = new WeakMap();
@@ -2103,6 +2115,7 @@ function computeValues(notify){
     v.eng = e; v.cls = e.cls; v.evMkt = v.ev;
     // näytettävät luvut moottorista: paras pelattava kerroin, lopullinen todennäköisyys ja sen EV
     v.p = e.p; v.fair = e.fair; v.ev = e.ev; v.raw = e.best.raw; v.eff = e.best.eff; v.title = e.best.title; v.book = e.best.key;
+    v.mine = myBest(A, v.n, v.p);
     v.kelly = e.kelly; v.stake = e.kelly > 0 ? (cfg.round > 0 ? Math.max(cfg.round, Math.round(e.kelly * bank / cfg.round) * cfg.round) : e.kelly * bank) : 0;
     const k = v.evo.id + "|" + gk + "|" + v.n; if (seenPick.has(k)) return null; seenPick.add(k);
     return v.ev > 0 ? v : null;
@@ -3515,7 +3528,7 @@ function renderClassTables(){
       return `<tr data-vi="${valList.indexOf(v)}" tabindex="0" role="button">
         <td class="ck"><b>${esc(v.outcome)}</b><span>${esc(v.event)}</span><span>${esc(lg ? lg.label : v.sport || "")} · ${esc(fmtTime(v.start))}${v.susp ? ' · <em class="tg y">Tarkista</em>' : ""}</span></td>
         <td class="cm">${esc(clsMkt(v))}</td>
-        <td class="co num"><b>${v.raw.toFixed(2)}</b><span>${esc(String(v.title).split(", ")[0])}</span></td>
+        <td class="co num"><b>${v.raw.toFixed(2)}</b><span>${esc(String(v.title).split(", ")[0])}</span>${mineHtml(v)}<span>kannattaa ≥ ${v.eng.cutoff.toFixed(2)}</span></td>
         <td class="ce num"><b>+${fi1(v.ev * 100)} %</b><span>${(v.p * 100).toFixed(0)} %</span></td></tr>`; }).join("");
     const bell = c === "A" ? `<button class="abell${onlyA() ? " on" : ""}" data-onlya aria-pressed="${onlyA()}">🔔 ${onlyA() ? "Vain A-ilmoitukset päällä" : "Ilmoita vain A-vedoista"}</button>` : "";
     return `<div class="ctab c${c}"><div class="cth"><span class="clsp c${c}">${c}</span><b>${c}-luokan vedot</b><em>${sub[c]} · ${L.length} kpl</em>${bell}</div>
@@ -3912,6 +3925,7 @@ function openVal(v){
     <div class="when">${esc(v.market)}</div>
     <div class="pick"><div><b>${esc(v.outcome)}</b><span>${esc(v.title)}</span></div><div class="od num">${v.raw.toFixed(2)}<span>reilu ${v.fair.toFixed(2)} · ${sgn1(v.ev)} EV</span></div></div>
     <div class="btns" style="margin:10px 0 2px"><button class="btn" id="shBet">Kirjaa veto${v.stake ? " · " + eur(v.stake) : ""}</button>${watchBtnHtml({ home: v.home, away: v.away, start: v.start, league: v.sport })}</div>
+    ${v.eng ? `<div class="minebox">${v.mine ? `<b>Sinun vedonvälittäjilläsi:</b> ${esc(v.mine.title)} ${v.mine.raw.toFixed(2)} → odotusarvo <b class="${v.mine.ev > 0 ? "p" : "n"}">${sgn1(v.mine.ev)}</b>.` : "<b>Omilla vedonvälittäjilläsi</b> (Veikkaus, Unibet, Paf) ei ole tähän kerrointa."} Kannattaa vain kertoimella vähintään <b>${v.eng.cutoff.toFixed(2)}</b> (tasapeli ${v.fair.toFixed(2)}). bet365:n kerroin tarkista itse.</div>` : ""}
     ${engPanel(v.eng)}
     <h3>Lisätiedot</h3>${whyList(v)}
     <h3>Uutiset ja loukkaantumiset</h3><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:85%"></div></div>`;
