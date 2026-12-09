@@ -485,6 +485,13 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
         <button class="btn sm" id="invNew">Luo kutsukoodi</button>
         <div id="invOut"></div>
         <details class="flt" id="memList" style="margin-top:10px"><summary>Käyttäjät</summary><div class="lst" id="memRows" style="padding:0 12px 12px"></div></details>
+        <details class="flt" id="paperBox" style="margin-top:10px"><summary>Paper tracking – A-luokan seuranta</summary>
+          <div style="padding:0 12px 12px">
+            <p class="hint" style="margin:8px 0">Jokainen A-luokan ehdotus tallennetaan ennen ottelun alkua. Ei oikeita panoksia. Tallennettuja ennusteita ei voi muuttaa eikä poistaa.</p>
+            <div class="ptf"><label class="f">Moottorin versio<select id="ptVer"><option value="">Kaikki</option></select></label>
+              <label class="chip" style="align-self:end"><input type="checkbox" id="ptAvail"> Vain käyttäjälle saatavilla olleet</label></div>
+            <div id="ptOut"><p class="hint">Ladataan…</p></div>
+          </div></details>
       </div>
       <button class="btn sm" id="memOut" style="margin-top:12px">Kirjaudu ulos tältä laitteelta</button>
     </div>
@@ -1179,6 +1186,19 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .insight{margin:10px 0 0;font-size:13.5px;color:var(--mut);line-height:1.45;border-left:2px solid var(--sun);padding-left:10px}.insight b{color:var(--ink)}
 /* vaakapalkit */
 .hb{display:grid;gap:7px}
+.ptf{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 10px}
+.ptf .chip{width:max-content}
+.ptk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.ptk div{background:var(--fill);border-radius:12px;padding:9px 11px}
+.ptk span{display:block;font-size:11.5px;color:var(--mut)}
+.ptk b{display:block;font:700 18px var(--f);color:var(--ink);margin-top:2px}
+.ptk small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.ptt{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 12px}
+.ptt th,.ptt td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ptt th{color:var(--mut);font-weight:600}
+.ptt th:first-child,.ptt td:first-child{text-align:left;white-space:normal}
+.ptw{overflow-x:auto}
+.ptn{font-size:12.5px;color:var(--mut);margin:4px 0 8px;line-height:1.45}
 .hbr{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;cursor:default}
 .hbl{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hbt{height:10px;border-radius:2px;background:rgba(255,255,255,.04);overflow:hidden}
@@ -1508,6 +1528,7 @@ svg.calib text{fill:var(--tx2)}
 </style>
 <script src="/lib/oddsmerge.js"></script>
 <script src="/lib/engine.js"></script>
+<script src="/lib/paperstats.js"></script>
 <script id="core">
 /* Puhdas laskentalogiikka – sama kuin arb_finder.py:ssä. */
 var ARB = (function(){
@@ -3141,6 +3162,66 @@ $("#memList").addEventListener("toggle", async e => {
     $("#memRows").innerHTML = L.map(m => `<div class="row"><div><b>${esc(m.name)}${m.admin ? " · ylläpitäjä" : ""}</b><span>Viimeksi ${esc(new Date(m.last_seen).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))} · ${m.devices} laitetta ilmoituksissa</span></div></div>`).join(""); }
   catch (x){ $("#memRows").textContent = x.message; }
 }, true);
+/* ---- Paper tracking -hallintanäkymä (vain ylläpitäjä; tilastot lib/paperstats.js) ---- */
+let paperRows = null;
+const ptPct = (x, d = 1) => x == null ? "–" : `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(d)} %`;
+const ptP = x => x == null ? "–" : `${(x * 100).toFixed(1)} %`;
+const ptN = (x, d = 3) => x == null ? "–" : x.toFixed(d).replace(".", ",");
+const ptCi = (lo, hi) => lo == null ? "väli: liian vähän dataa" : `95 %:n väli ${ptPct(lo)} … ${ptPct(hi)}`;
+function ptGroup(title, G){
+  if (!G.length) return "";
+  return `<div class="lab">${esc(title)}</div><div class="ptw"><table class="ptt"><thead><tr><th></th><th>Ehd.</th><th>V/T</th><th>ROI</th><th>CLV (n)</th></tr></thead><tbody>${
+    G.map(g => `<tr><td>${esc(g.key)}</td><td>${g.n}</td><td>${g.wins}/${g.losses}</td><td>${ptPct(g.roi)}</td><td>${ptPct(g.clv)} (${g.nClv})</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderPaper(){
+  const out = $("#ptOut"); if (!paperRows) return;
+  const sel = $("#ptVer"), cur = sel.value;
+  const S = PAPERSTATS.compute(paperRows, { version: cur || null, availableOnly: $("#ptAvail").checked });
+  sel.innerHTML = `<option value="">Kaikki (${paperRows.length})</option>` + S.versions.map(v => `<option value="${esc(v.key)}" ${v.key === cur ? "selected" : ""}>${esc(v.key)} (${v.n})</option>`).join("");
+  const s = S.summary, m = S.missing;
+  if (!s.n){ out.innerHTML = `<p class="hint">Ei vielä tallennettuja A-luokan ehdotuksia${paperRows.length ? " tällä rajauksella" : ""}. Tyhjä lista on hyväksyttävä tulos.</p>`; return; }
+  const tile = (l, v, sub) => `<div><span>${l}</span><b class="num">${v}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+  out.innerHTML = `
+    <div class="ptn"><b>Näytön taso:</b> ${S.evidence.map(esc).join(" ")}</div>
+    <div class="ptk">
+      ${tile("Ehdotuksia", s.n, `ratkennut ${s.settled} · mitätöity ${s.voids}`)}
+      ${tile("Toteutunut ROI", ptPct(s.roi), ptCi(s.roiLo, s.roiHi))}
+      ${tile("Keskimääräinen CLV", ptPct(s.clv, 2), `${s.nClv} havaintoa · ${ptCi(s.clvLo, s.clvHi)}`)}
+      ${tile("Voittaa loppukertoimen", ptP(s.beatClose), `mediaani-CLV ${ptPct(s.clvMedian, 2)}`)}
+      ${tile("Brier score", ptN(s.brier, 4), s.brierMarket != null ? `markkina ${ptN(s.brierMarket, 4)} (pienempi parempi)` : "pienempi parempi")}
+      ${tile("Log loss", ptN(s.logloss, 4), `osuma ${ptP(s.hit)} · odotettu ${ptP(s.expHit)}`)}
+    </div>
+    <div class="lab">Puuttuvat havainnot (ei lasketa onnistuneiksi)</div>
+    <div class="ptw"><table class="ptt"><tbody>
+      <tr><td>Alkaneita otteluita</td><td>${m.started}</td></tr>
+      <tr><td>Loppukerroin puuttuu (sama vedonvälittäjä ja markkina)</td><td>${m.noClose}</td></tr>
+      <tr><td>Loppukerroin yli ${PAPERSTATS.STALE_CLOSE_MIN} min ennen alkua</td><td>${m.staleClose}</td></tr>
+      <tr><td>Tulos ei löytynyt</td><td>${m.noResult}</td></tr>
+      <tr><td>Tulos vielä hakematta</td><td>${m.pendingResult}</td></tr>
+      <tr><td>Kerroin ei saatavilla käyttäjälle / saatavuus tuntematon</td><td>${m.notAvailable} / ${m.availUnknown}</td></tr>
+      <tr><td>Tallennettu tietokantaan vasta ottelun alettua (havainto ennen alkua)</td><td>${m.lateInsert}</td></tr>
+    </tbody></table></div>
+    <div class="lab">CLV-jakauma (${s.nClv} havaintoa)</div>
+    ${s.nClv ? hBars(S.clvDist.bins.map(b => ({ label: b.label, value: b.n, tip: `CLV ${b.label}: ${b.n} ehdotusta` })), { color: "var(--c1)" }) +
+      `<p class="ptn">10.–90. persentiili ${ptPct(S.clvDist.p10, 1)} … ${ptPct(S.clvDist.p90, 1)} · kvartiilit ${ptPct(S.clvDist.p25, 1)} … ${ptPct(S.clvDist.p75, 1)}</p>` : `<p class="hint">Ei vielä loppukertoimia.</p>`}
+    <div class="lab">Kalibrointi (ratkenneet)</div>
+    ${S.calibration.length ? `<div class="ptw"><table class="ptt"><thead><tr><th>Luokka</th><th>n</th><th>Ennuste</th><th>Toteuma (95 %:n väli)</th></tr></thead><tbody>${
+      S.calibration.map(c => `<tr><td style="white-space:nowrap">${c.bin}</td><td>${c.n}</td><td>${ptP(c.pred)}</td><td>${ptP(c.obs)} <small class="hint">(${Math.round(c.obsLo * 100)}–${Math.round(c.obsHi * 100)} %)</small></td></tr>`).join("")}</tbody></table></div>` : `<p class="hint">Ei vielä ratkenneita.</p>`}
+    ${ptGroup("Sarjoittain", S.byLeague)}
+    ${ptGroup("Markkinoittain", S.byMarket)}
+    ${ptGroup("Vedonvälittäjittäin", S.byBook)}
+    ${ptGroup("Saatavilla käyttäjälle", S.byAvailability)}
+    <div class="lab">Viimeisimmät</div>
+    <div class="lst">${S.rows.slice(0, 30).map(d => `<div class="row"><div><b>${esc(d.r.home)} – ${esc(d.r.away)}</b><span>${esc(d.r.selection_role)}${d.r.line != null ? " " + (+d.r.line) : ""} @ ${(+d.r.odds).toFixed(2)} → ${d.r.close_odds != null ? (+d.r.close_odds).toFixed(2) : "ei loppukerrointa"} · p ${ptP(d.p)} · ${esc(d.r.book_title || d.r.book_key)} · ${esc(new Date(d.start).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))}</span></div><b class="num">${esc({ won: "voitto", lost: "tappio", void: "mitätöity", missing: "ei tulosta" }[d.result] || "avoin")}</b></div>`).join("")}</div>
+    <p class="ptn">ROI: vain ratkenneet (voitto/tappio), panos 1 yks. CLV: otettu kerroin / saman vedonvälittäjän viimeinen kerroin samalta markkinalta ennen alkua − 1. Brier ja log loss: valitun lopputuloksen todennäköisyys. Paper tracking ei ole sijoitusneuvo eikä näyttö kannattavuudesta.</p>`;
+}
+$("#paperBox").addEventListener("toggle", async e => {
+  if (!e.target.open) return;
+  try { paperRows = await sbRpc("arbit_paper_list", { p_token: member.token }); renderPaper(); }
+  catch (x){ $("#ptOut").innerHTML = `<p class="hint">${/arbit_paper_list|function|404/i.test(x.message) ? "Seurantataulua ei ole vielä luotu: aja supabase/paper.sql Supabasen SQL Editorissa." : esc(x.message)}</p>`; }
+}, true);
+$("#ptVer").addEventListener("change", renderPaper);
+$("#ptAvail").addEventListener("change", renderPaper);
 $("#memOut").addEventListener("click", () => { LS.set("member", null); member = null; renderMember(); showGate(); });
 
 

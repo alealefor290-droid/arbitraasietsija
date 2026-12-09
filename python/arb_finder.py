@@ -782,6 +782,14 @@ def run_once(cfg, db, demo_file=None):
         except Exception as e:
             print(f"  Ehdotusten seuranta: virhe {e}")
 
+    # Paper tracking: A-luokan ehdotukset pysyvästi Supabaseen ennen alkua, saman vedonvälittäjän loppukerroin ja tulos (ei panoksia)
+    if not demo_file:
+        try:
+            import paper
+            paper.run(db, events, cls, cfg, now)
+        except Exception as e:
+            print(f"  Paper tracking: virhe {e}")
+
     # Päivän varmimmat: lukitus klo 10 ja tulokset (vain GitHub Actionsissa)
     if cfg.get("sure_lock", True) and not demo_file:
         try:

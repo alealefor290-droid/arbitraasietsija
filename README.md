@@ -31,6 +31,7 @@ Jokainen ehdokas kulkee analyysimoottorin läpi (`lib/engine.js`, sama koodi sel
 - **Luokat**: A = vahva ehdokas, B = seurattava, C = ei suositella. Ilmoitukset vain A-luokasta. Tyhjä lista on hyväksyttävä tulos.
 - **Historiallinen testi**: `node scripts/backtest.js --download --dir .bt-data` (walk-forward, football-data.co.uk, 8 sarjaa). Ennusteet käyttävät vain ottelua edeltävää dataa ja avauskertoimia; loppukerroin vain CLV:hen. Mittarit: ROI (95 %:n väli), Brier, log loss, CLV, kalibrointi, osumatarkkuus todennäköisyysluokittain. Tulos: `stats/backtest.json`, viikoittain data-haaraan (`.github/workflows/backtest.yml`).
 - **Testit**: `node scripts/engine.test.js`.
+- **Paper tracking** (ilman panoksia): taustahaku tallentaa jokaisen A-luokan ehdotuksen ennen ottelun alkua Supabaseen (`python/paper.py`, taulu `supabase/paper.sql`), seuraa saman vedonvälittäjän loppukertoimen samalta markkinalta (CLV) ja hakee tuloksen. Tallennettuja ennusteita ei voi muuttaa eikä poistaa (tietokannan triggerit). Tulokset: Asetukset → Ilmoitukset → Paper tracking (vain ylläpitäjä, tilastot `lib/paperstats.js`, testit `node scripts/paperstats.test.js`). Käyttäjän vedonvälittäjät saatavuuden arvioon: `paper_books` asetuksissa (oletus: Kambi-operaattorit + Veikkaus).
 - **Luotettavuuden validointi**: `node scripts/validate.js --dir .bt-data` (realistiset kertoimet, vuototesti, A-luokan erittely, kalibrointi, CLV). Tulokset ja johtopäätökset: `stats/VALIDOINTI.md`, raakadata `stats/validation.json`.
 
 ### Vinkit-osio
