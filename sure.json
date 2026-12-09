@@ -215,9 +215,74 @@
      "src": "ESPN"
     }
    ]
+  },
+  "2026-12-09": {
+   "locked": 1796803266,
+   "picks": [],
+   "v": 3,
+   "specials": [],
+   "players": [
+    {
+     "event": "Pelicans – Ilves",
+     "home": "Pelicans",
+     "away": "Ilves",
+     "start": "2026-12-09T16:30:00Z",
+     "league": "Liiga",
+     "key": "score|1|ot|jasek l",
+     "sel": "yes",
+     "market": "Pelaaja tekee maalin (sis. jatkoajan)",
+     "pick": "Lukas Jasek",
+     "odds": 4,
+     "book": "Unibet",
+     "p": 0.3211,
+     "ev": 0.2844,
+     "ref": "Pelaajamalli + muut kertoimet",
+     "kind": "player",
+     "est": false,
+     "result": null
+    },
+    {
+     "event": "New Jersey Devils – Detroit Red Wings",
+     "home": "New Jersey Devils",
+     "away": "Detroit Red Wings",
+     "start": "2026-12-10T00:00:00Z",
+     "league": "NHL",
+     "key": "score|1|ot|hughes l",
+     "sel": "yes",
+     "market": "Pelaaja tekee maalin (sis. jatkoajan)",
+     "pick": "Luke Hughes",
+     "odds": 5.4,
+     "book": "Unibet",
+     "p": 0.2253,
+     "ev": 0.2169,
+     "ref": "Pelaajamalli + muut kertoimet",
+     "kind": "player",
+     "est": false,
+     "result": null
+    },
+    {
+     "event": "Ässät – KooKoo",
+     "home": "Ässät",
+     "away": "KooKoo",
+     "start": "2026-12-09T16:30:00Z",
+     "league": "Liiga",
+     "key": "score|1|ot|juhola p",
+     "sel": "yes",
+     "market": "Pelaaja tekee maalin (sis. jatkoajan)",
+     "pick": "Patrik Juhola",
+     "odds": 5.2,
+     "book": "Unibet",
+     "p": 0.2323,
+     "ev": 0.2077,
+     "ref": "Pelaajamalli + muut kertoimet",
+     "kind": "player",
+     "est": false,
+     "result": null
+    }
+   ]
   }
  },
- "updated": 1796802631,
+ "updated": 1796803266,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -319,7 +384,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796802631,
+ "tipstats_t": 1796803266,
  "calib": [
   {
    "lo": 0.0,
