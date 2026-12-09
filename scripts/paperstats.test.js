@@ -46,5 +46,29 @@ t('Sarjoittain ja markkinoittain', () => {
   const S = PS.compute([row({}), row({ league: 'Serie A', market: 'totals', line: 2.5, result: 'lost' })], { now });
   assert.deepStrictEqual(S.byLeague.map(g => g.key), ['EPL', 'Serie A']); assert.deepStrictEqual(S.byMarket.map(g => g.key), ['h2h', 'totals 2.5']);
 });
+t('Kolme CLV-mittaria: moottorin välittäjä, käyttäjän paras välittäjä ja markkina erikseen', () => {
+  const S = PS.compute([row({ odds_eff: 2.2, close_odds_eff: 2.0, best_user_odds_eff: 2.1, close_user_odds_eff: 2.1, close_fair_odds: 2.05 }),
+    row({ odds_eff: 2.2, close_odds_eff: 2.0, close_fair_odds: null })], { now });
+  close(S.summary.clv, 0.1); assert.strictEqual(S.summary.nClv, 2);
+  close(S.summary.clvUser, 0); assert.strictEqual(S.summary.nClvUser, 1);      // puuttuva käyttäjän loppukerroin ei ole nolla-CLV
+  close(S.summary.clvFair, 2.2 / 2.05 - 1); assert.strictEqual(S.summary.nClvFair, 1);
+});
+t('API:n paras kerroin erotetaan käyttäjälle saatavasta', () => {
+  const S = PS.compute([row({ best_api_odds: 2.3, best_api_book: 'onexbet', best_user_odds: 2.1, n_api_books: 20 }),
+    row({ best_api_odds: 2.0, best_api_book: 'pinnacle', best_user_odds: null, n_api_books: 18, availability: { in_user_books: false } })], { now });
+  const a = S.apiVsUser;
+  assert.strictEqual(a.withApi, 2); assert.strictEqual(a.withUser, 1); assert.strictEqual(a.nBoth, 1); close(a.apiEdgeMedian, 2.3 / 2.1 - 1);
+  assert.strictEqual(a.engineBookIsApiOnly, 1); close(a.apiBooksMean, 19); assert.deepStrictEqual(a.bestApiBooks.map(b => b.key), ['onexbet', 'pinnacle']);
+});
+t('Kulutusennuste ja budjetti', () => {
+  const day = i => new Date(Date.UTC(2026, 11, 20) - i * 864e5).toISOString().slice(0, 10);
+  const days = []; for (let i = 1; i <= 7; i++) days.push({ day: day(i), caller: 'haku', phase: '6-24h', calls: 400, cost: 500, unknown_cost: 0 });
+  days.push({ day: day(0), caller: 'valvonta', phase: 'A<1h', calls: 30, cost: 30, unknown_cost: 2 });
+  const u = PS.usage({ days, last: { remaining: 12000 } }, { now: Date.UTC(2026, 11, 20, 12) });
+  assert.strictEqual(u.month, 3530); assert.strictEqual(u.daysLeft, 12); close(u.ratePerDay, 500); assert.strictEqual(u.rateDays, 7);
+  close(u.projected, 3530 + 6000); close(u.projectedApi, 8000 + 6000); assert.strictEqual(u.status, 'budjetissa'); assert.strictEqual(u.unknownCost, 2);
+  assert.strictEqual(PS.usage({ days, last: { remaining: 5000 } }, { now: Date.UTC(2026, 11, 20, 12) }).status, 'ylittyy');
+  assert.strictEqual(PS.usage({ days, last: { remaining: 7800 } }, { now: Date.UTC(2026, 11, 20, 12) }).status, 'varaus käytössä');
+});
 t('Tyhjä aineisto ei kaadu', () => { const S = PS.compute([], { now }); assert.strictEqual(S.summary.n, 0); assert.strictEqual(S.summary.roi, null); });
 console.log(`\n${n} testiä ok`);

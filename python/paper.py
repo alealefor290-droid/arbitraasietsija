@@ -10,6 +10,13 @@ Kulku taustahaun jokaisella ajolla (arb_finder.run_once):
      kerroin samalta markkinalta. Viimeinen ennen alkua tallennettu havainto on loppukerroin (tietokanta estää muutokset alun jälkeen).
   4. Tulos: ottelun jälkeen ESPN/Liiga (sure.settle). Jos tulosta ei löydy 3 vrk:ssa -> 'missing' (ei voitto eikä mitätöity).
 
+Vedonvälittäjät (2026-12): suositushetkellä tallennetaan kaikkien ottelusta saatujen vedonvälittäjien kertoimet (The Odds API eu-alue,
+26 välittäjää, sekä Kambi/Veikkaus/Smarkets/Matchbook), The Odds API:n paras kerroin ja käyttäjälle saatavilla oleva paras kerroin
+erikseen. API:ssa näkyminen ei tee kertoimesta käyttäjälle saatavaa: saatavuus = vedonvälittäjä käyttäjän listalla JA kerroin tuore.
+A-otteluiden kaikkien välittäjien kerroinhistoria tallennetaan tauluun arbit_paper_odds (vain muutokset; sama hinta päivittää
+viimeisen havaintoajan). Loppukerroin kolmella tavalla: moottorin valitsema välittäjä, paras käyttäjälle saatava välittäjä (kumpikin
+saman välittäjän omasta hinnasta) ja markkinan terävä marginaaliton hinta. Tiheä seuranta ennen alkua: paper_watch.py (erillinen työnkulku).
+
 Mikään tässä ei muuta moottoria, luokitusta tai ilmoituksia. Virhe ei koskaan estä taustahaun muita osia.
 Tietokanta: supabase/paper.sql (ennustekentät muuttumattomia, poisto estetty).
 """
@@ -24,6 +31,10 @@ import sources
 import value as valmod
 
 TABLE = "arbit_paper"
+HIST = "arbit_paper_odds"     # vedonvälittäjäkohtainen kerroinhistoria A-otteluille
+USAGE = "arbit_oa_usage"      # The Odds API -kutsujen kulutus
+WATCH_WORKFLOW = "paper-watch.yml"
+NOT_BOOKS = ("polymarket", "kalshi")   # ennustemarkkinat: vertailukohta, ei vedonvälittäjä
 LIVE_FETCH = ("kambi_", "veikkaus", "smarkets", "matchbook")   # lähteet, joiden last_update = hakuhetki (suora haku vedonvälittäjältä)
 RESULT_GRACE_H = 1.6          # tulosta haetaan aikaisintaan näin monta tuntia alun jälkeen
 MISSING_AFTER_S = 3 * 86400   # sen jälkeen tulos = 'missing'
@@ -101,6 +112,104 @@ def availability(x, cfg):
     return avail, info
 
 
+def book_source(bm):
+    """Mistä kerroin tuli: 'oa' = The Odds API (merkitty haussa), muuten suora haku vedonvälittäjältä/pörssistä."""
+    k = bm.get("key") or ""
+    if bm.get("_src") == "oa":
+        return "oa"
+    if k.startswith("kambi_"):
+        return "kambi"
+    if k in ("veikkaus", "smarkets", "matchbook"):
+        return k
+    if k in NOT_BOOKS:
+        return "ennustemarkkina"
+    return "muu"
+
+
+def _seen(ev, bm, now):
+    """Havaintohetki: The Odds API -kertoimille todellinen hakuhetki (välimuistista tullut voi olla vanhempi), muille tämä ajo."""
+    if book_source(bm) == "oa" and ev.get("_oa_fetched"):
+        return min(float(ev["_oa_fetched"]), now)
+    return now
+
+
+def _role_of(ev, name, market):
+    if market in ("totals",):
+        return name if name in ("Over", "Under") else None
+    if name == ev.get("home_team"):
+        return "H"
+    if name == ev.get("away_team"):
+        return "A"
+    if name in ("Draw", "Tasapeli", "X"):
+        return "D"
+    return None
+
+
+def _market_prices(bm, market, line):
+    """{rooli-nimi: (kerroin, last_update)} yhdeltä vedonvälittäjältä. line=None: ei linjaa."""
+    for m in bm.get("markets") or []:
+        if m.get("key") != market:
+            continue
+        outs = [o for o in m.get("outcomes") or [] if line is None or (o.get("point") is not None and abs(float(o["point"]) - line) < 1e-9)]
+        if not outs:
+            continue
+        upd = m.get("last_update") or bm.get("last_update")
+        return {o["name"]: float(o["price"]) for o in outs if float(o.get("price") or 0) > 1}, upd
+    return None, None
+
+
+def find_event(row, events):
+    sid = row.get("oa_event_id") or row.get("source_event_id")
+    if sid:
+        ev = next((e for e in events if e.get("id") == sid), None)
+        if ev:
+            return ev
+    return next((e for e in events if sources.same_event(e, {"home_team": row["home"], "away_team": row["away"], "commence_time": row["commence_time"]}) == 1), None)
+
+
+def snapshot(row, ev, cfg, now):
+    """Kaikkien vedonvälittäjien kerroin valitulle valinnalle suositushetkellä + paras API-kerroin + paras käyttäjälle saatava kerroin."""
+    books, comm, max_age = user_books(cfg), cfg.get("commissions") or {}, cfg.get("max_odds_age_seconds", 900)
+    name, line = _outcome_name(ev, row["selection_role"]), _line(row.get("line"))
+    out = []
+    for bm in ev.get("bookmakers") or []:
+        if bm.get("key") in NOT_BOOKS:
+            continue
+        prices, upd = _market_prices(bm, row["market"], line)
+        if not prices or name not in prices:
+            continue
+        src, seen = book_source(bm), _seen(ev, bm, now)
+        u = valmod._ts(upd) if upd else None
+        age = (seen - u) if (u and src == "oa") else 0 if src != "oa" else None
+        fresh = age is not None and age <= max_age
+        o = prices[name]
+        out.append({"k": bm["key"], "t": bm.get("title") or bm["key"], "o": o, "oe": round(1 + (o - 1) * (1 - comm.get(bm["key"], 0.0)), 4),
+                    "src": src, "upd": _iso(u) if u else None, "age_s": round(age) if age is not None else None, "fresh": fresh,
+                    "user": (bm["key"] in books) if books else None})
+    out.sort(key=lambda b: -b["o"])
+    api = [b for b in out if b["src"] == "oa" and b["fresh"]]
+    usr = sorted([b for b in out if b["user"] and b["fresh"]], key=lambda b: -b["oe"])
+    is_oa = bool(ev.get("_oa_fetched")) and bool(ev.get("id"))
+    return {
+        "oa_event_id": ev.get("id") if is_oa else None, "oa_sport_key": ev.get("sport_key") if is_oa else None,
+        "n_api_books": sum(1 for b in out if b["src"] == "oa"),
+        "best_api_odds": api[0]["o"] if api else None, "best_api_book": api[0]["k"] if api else None,
+        "best_user_odds": usr[0]["o"] if usr else None, "best_user_odds_eff": usr[0]["oe"] if usr else None,
+        "best_user_book": usr[0]["k"] if usr else None,
+        "books": out,
+    }
+
+
+def enrich(rows, events, cfg, now):
+    """Lisää riveille vedonvälittäjien tilannekuvan samasta datasta, josta ehdotus syntyi (ei tulevaa tietoa)."""
+    for r in rows:
+        ev = find_event(r, events)
+        empty = {"oa_event_id": None, "oa_sport_key": None, "n_api_books": 0, "best_api_odds": None, "best_api_book": None,
+                 "best_user_odds": None, "best_user_odds_eff": None, "best_user_book": None, "books": []}
+        r.update(snapshot(r, ev, cfg, now) if ev else empty)
+    return rows
+
+
 def row_from(x, c, cfg):
     start = x["start"]
     avail, info = availability(x, cfg)
@@ -157,8 +266,8 @@ def _insert(rows):
         _sb(f"{TABLE}?on_conflict=uniq_key", "POST", rows, prefer="resolution=ignore-duplicates,return=minimal")
 
 
-def record(db, cls, cfg, now, open_rows):
-    rows = [r for r in new_rows(cls, cfg, now) if not is_duplicate(r, open_rows)]
+def record(db, cls, cfg, now, open_rows, events=()):
+    rows = enrich([r for r in new_rows(cls, cfg, now) if not is_duplicate(r, open_rows)], events or [], cfg, now)
     _outbox(db)
     for r in rows:
         db.execute("INSERT OR IGNORE INTO paper_outbox VALUES (?,?,?)", (r["uniq_key"], json.dumps(r), now))
@@ -200,45 +309,138 @@ def _outcome_name(ev, role):
     return {"H": ev.get("home_team"), "A": ev.get("away_team"), "D": "Draw"}.get(role, role)
 
 
+def _newer(seen, old):
+    return old is None or seen > valmod._ts(old)
+
+
 def observe_close(row, events, cfg, now):
-    """Saman vedonvälittäjän tämänhetkinen kerroin samalta markkinalta (ja terävä marginaaliton hinta). None, jos ei havaintoa."""
+    """Loppukerroinhavainnot kolmella tavalla (kukin vain, jos havainto on uudempi kuin tallennettu ja ennen alkua):
+      close_*       moottorin valitseman vedonvälittäjän oma kerroin samalta markkinalta
+      close_user_*  suositushetken parhaan käyttäjälle saatavan vedonvälittäjän oma kerroin
+      close_fair_*  terävien (Pinnacle, Betfair, Matchbook, Smarkets) marginaaliton hinta
+    Vanhentunut kerroin (lähteen päivitysaika yli max_odds_age_seconds havaintohetkestä) ei kelpaa. None, jos ei mitään uutta."""
     st = valmod._ts(row["commence_time"])
     if not st or now >= st:
         return None
-    ev = next((e for e in events if sources.same_event(e, {"home_team": row["home"], "away_team": row["away"], "commence_time": row["commence_time"]}) == 1), None)
+    ev = find_event(row, events)
     if not ev:
         return None
     name, line, max_age = _outcome_name(ev, row["selection_role"]), _line(row.get("line")), cfg.get("max_odds_age_seconds", 900)
+    comm = cfg.get("commissions") or {}
 
-    def market_of(bm):
-        for m in bm.get("markets") or []:
-            if m["key"] != row["market"]:
-                continue
-            if line is not None and not any(o.get("point") is not None and abs(float(o["point"]) - line) < 1e-9 for o in m.get("outcomes") or []):
-                continue
-            upd = valmod._ts(m.get("last_update") or bm.get("last_update"))
-            if upd and now - upd > max_age:
-                return None                          # vanhentunut: ei kelpaa havainnoksi
-            outs = [o for o in m.get("outcomes") or [] if line is None or (o.get("point") is not None and abs(float(o["point"]) - line) < 1e-9)]
-            return {o["name"]: float(o["price"]) for o in outs if float(o.get("price") or 0) > 1}
-        return None
+    def price(bm):
+        prices, upd = _market_prices(bm, row["market"], line)
+        if not prices:
+            return None, None, None
+        seen = _seen(ev, bm, now)
+        u = valmod._ts(upd) if upd else None
+        if u and seen - u > max_age:
+            return None, None, None
+        return prices, seen, u
 
-    bm = next((b for b in ev.get("bookmakers") or [] if b.get("key") == row["book_key"]), None)
-    prices = market_of(bm) if bm else None
-    if not prices or name not in prices:
-        return None
-    raw = prices[name]
-    c = (cfg.get("commissions") or {}).get(row["book_key"], 0.0)
-    fair = []
+    out = {}
+    by_key = {b.get("key"): b for b in ev.get("bookmakers") or []}
+    for key, pre in ((row.get("book_key"), "close"), (row.get("best_user_book"), "close_user")):
+        bm = by_key.get(key) if key else None
+        if not bm:
+            continue
+        prices, seen, _ = price(bm)
+        if prices and name in prices and seen < st and _newer(seen, row.get(f"{pre}_seen_at")):
+            raw = prices[name]
+            out.update({f"{pre}_odds": raw, f"{pre}_odds_eff": round(1 + (raw - 1) * (1 - comm.get(key, 0.0)), 4), f"{pre}_seen_at": _iso(seen)})
+    fair, seens = [], []
     for b in ev.get("bookmakers") or []:
-        if b.get("key") in valmod.SHARP and b.get("key") not in ("polymarket", "kalshi"):
-            pr = market_of(b)
+        if b.get("key") in valmod.SHARP and b.get("key") not in NOT_BOOKS:
+            pr, seen, _ = price(b)
             if pr and name in pr and len(pr) >= 2:
-                s = sum(1 / v for v in pr.values())
-                if 0.97 <= s <= 1.25:
-                    fair.append((1 / pr[name]) / s)
-    return {"close_odds": raw, "close_odds_eff": round(1 + (raw - 1) * (1 - c), 4), "close_seen_at": _iso(now),
-            "close_fair_odds": round(len(fair) / sum(fair), 4) if fair else None}
+                sm = sum(1 / v for v in pr.values())
+                if 0.97 <= sm <= 1.25:
+                    fair.append((1 / pr[name]) / sm)
+                    seens.append(seen)
+    if fair:
+        seen = min(seens)   # varovainen: vanhin käytetyistä havainnoista
+        if seen < st and _newer(seen, row.get("close_fair_seen_at")):
+            out.update({"close_fair_odds": round(len(fair) / sum(fair), 4), "close_fair_seen_at": _iso(seen)})
+    return out or None
+
+
+# ---------------------------------------------------------------- 3b: kerroinhistoria (kaikki vedonvälittäjät, A-ottelut)
+def history_rows(rows, events, cfg, now):
+    """Kerroinhistorian havainnot avoimille A-otteluille: kaikki vedonvälittäjät, A-rivin markkina ja linja, kaikki valinnat.
+    Tietokanta tallentaa vain muutokset (sama hinta -> viimeisen havainnon aika päivittyy)."""
+    books = user_books(cfg)
+    out, done = [], set()
+    for r in rows:
+        st = valmod._ts(r["commence_time"])
+        if not st or now >= st:
+            continue
+        line = _line(r.get("line"))
+        k = (r["event_key"], r["market"], line)
+        if k in done:
+            continue
+        ev = find_event(r, events)
+        if not ev:
+            continue
+        done.add(k)
+        for bm in ev.get("bookmakers") or []:
+            if bm.get("key") in NOT_BOOKS:
+                continue
+            prices, upd = _market_prices(bm, r["market"], line)
+            if not prices:
+                continue
+            seen = _seen(ev, bm, now)
+            if seen >= st:
+                continue
+            for nm, o in prices.items():
+                role = _role_of(ev, nm, r["market"])
+                if not role:
+                    continue
+                out.append({"event_key": r["event_key"], "commence_time": r["commence_time"], "oa_event_id": r.get("oa_event_id"),
+                            "sport_key": r.get("oa_sport_key") or r.get("sport_key"), "book_key": bm["key"], "book_title": bm.get("title"),
+                            "source": book_source(bm), "market": r["market"], "line": line, "selection_role": role, "odds": o,
+                            "api_last_update": _iso(valmod._ts(upd)) if upd and valmod._ts(upd) else None,
+                            "first_seen_at": _iso(seen), "last_seen_at": _iso(seen), "in_user_books": (bm["key"] in books) if books else None})
+    return out
+
+
+def write_history(hrows):
+    n = 0
+    for i in range(0, len(hrows), 500):
+        part = hrows[i:i + 500]
+        _sb(HIST, "POST", part, prefer="return=minimal")
+        n += len(part)
+    return n
+
+
+def log_usage(rows):
+    """The Odds API -kutsujen kulutus Supabaseen (kuukausiseuranta hallintanäkymässä). Virhe ei estä muuta."""
+    rows = [{k: (_iso(v) if k == "at" else v) for k, v in r.items()} for r in rows or []]
+    if rows and enabled():
+        try:
+            _sb(USAGE, "POST", rows, prefer="return=minimal")
+        except Exception as e:
+            print(f"  Kulutusseuranta: tallennus epäonnistui ({e})")
+
+
+def dispatch_watch(open_rows, now):
+    """Käynnistää erillisen valvontatyönkulun (paper_watch.py), kun A-ottelu (The Odds API -tunnisteella) alkaa 6 h sisällä
+    eikä valvonta ole jo käynnissä. Valvonta hakee vain A-otteluiden event ID:t ja markkinat, ei koko taustahakua."""
+    if not any(r.get("oa_event_id") and 0 < valmod._ts(r["commence_time"]) - now <= 6 * 3600 for r in open_rows):
+        return "ei A-otteluita 6 h sisällä"
+    repo, tok = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
+    if not repo or not tok:
+        return "ei GitHub-ympäristöä"
+    h = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "User-Agent": "arbitraasietsija-ci"}
+    base = f"https://api.github.com/repos/{repo}/actions/workflows/{WATCH_WORKFLOW}"
+    for st in ("in_progress", "queued"):
+        with urllib.request.urlopen(urllib.request.Request(f"{base}/runs?status={st}&per_page=1", headers=h), timeout=15) as r:
+            if (json.loads(r.read().decode()).get("total_count") or 0) > 0:
+                return "valvonta jo käynnissä"
+    ref = os.environ.get("GITHUB_REF_NAME") or "main"
+    req = urllib.request.Request(f"{base}/dispatches", method="POST", headers={**h, "Content-Type": "application/json"},
+                                 data=json.dumps({"ref": ref}).encode())
+    urllib.request.urlopen(req, timeout=15).read()
+    return "valvonta käynnistetty"
 
 
 # ---------------------------------------------------------------- 4: tulos
@@ -273,11 +475,16 @@ def settle_rows(rows, now):
 
 
 # ---------------------------------------------------------------- pääfunktio
+OPEN_COLS = ("id,uniq_key,event_key,source_event_id,oa_event_id,oa_sport_key,sport_key,home,away,league,commence_time,market,line,"
+             "selection_role,book_key,best_user_book,close_seen_at,close_user_seen_at,close_fair_seen_at,result")
+
+
 def run(db, events, cls, cfg, now):
     if not cfg.get("paper_tracking", True):
         return
+    log_usage(cfg.get("_oa_usage"))
     if not enabled():
-        n = record(db, cls, cfg, now, [])
+        n = record(db, cls, cfg, now, [], events)
         print(f"  Paper tracking: Supabase-salaisuudet puuttuvat – {n} A-ehdotusta jonossa (arbs.db)")
         return
     try:
@@ -287,17 +494,27 @@ def run(db, events, cls, cfg, now):
         print(f"  Paper tracking: jonon tallennus epäonnistui ({e})")
     since = _iso(now - 10 * 86400)
     try:
-        open_rows = _sb(f"{TABLE}?select=id,uniq_key,home,away,league,commence_time,market,line,selection_role,book_key,close_seen_at,result"
+        open_rows = _sb(f"{TABLE}?select={OPEN_COLS}"
                         f"&result=is.null&commence_time=gte.{urllib.parse.quote(since)}&order=commence_time") or []
     except Exception as e:
-        n = record(db, cls, cfg, now, [])   # tietokannan uniq_key estää silti kaksoiskappaleet
+        n = record(db, cls, cfg, now, [], events)   # tietokannan uniq_key estää silti kaksoiskappaleet
         print(f"  Paper tracking: Supabase ei vastaa ({e}) – {n} A-ehdotusta jonossa")
         return
-    n = record(db, cls, cfg, now, open_rows)
+    n = record(db, cls, cfg, now, open_rows, events)
     try:
         sent += flush_outbox(db)
     except Exception as e:
         print(f"  Paper tracking: tallennus epäonnistui, {n} ehdotusta jäi jonoon ({e})")
+    if sent:
+        try:   # juuri tallennetut mukaan kerroinhistoriaan ja valvontaan
+            open_rows = _sb(f"{TABLE}?select={OPEN_COLS}&result=is.null&commence_time=gte.{urllib.parse.quote(since)}&order=commence_time") or open_rows
+        except Exception:
+            pass
+    hist = 0
+    try:
+        hist = write_history(history_rows(open_rows, events, cfg, now))
+    except Exception as e:
+        print(f"  Paper tracking: kerroinhistoria epäonnistui ({e})")
     closes = 0
     for r in open_rows:
         c = observe_close(r, events, cfg, now)
@@ -314,4 +531,9 @@ def run(db, events, cls, cfg, now):
             settled += 1
         except Exception as e:
             print(f"  Paper tracking: tulos {rid} ({e})")
-    print(f"  Paper tracking: uusia A-ehdotuksia {n} (tallennettu {sent}), avoimia {len(open_rows)}, loppukerroin päivitetty {closes}, tuloksia {settled}")
+    try:
+        w = dispatch_watch(open_rows, now)
+    except Exception as e:
+        w = f"käynnistys epäonnistui ({e})"
+    print(f"  Paper tracking: uusia A-ehdotuksia {n} (tallennettu {sent}), avoimia {len(open_rows)}, kerroinhavaintoja {hist}, "
+          f"loppukerroin päivitetty {closes}, tuloksia {settled}, valvonta: {w}")
