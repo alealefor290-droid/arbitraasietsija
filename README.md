@@ -31,6 +31,7 @@ Jokainen ehdokas kulkee analyysimoottorin läpi (`lib/engine.js`, sama koodi sel
 - **Luokat**: A = vahva ehdokas, B = seurattava, C = ei suositella. Ilmoitukset vain A-luokasta. Tyhjä lista on hyväksyttävä tulos.
 - **Historiallinen testi**: `node scripts/backtest.js --download --dir .bt-data` (walk-forward, football-data.co.uk, 8 sarjaa). Ennusteet käyttävät vain ottelua edeltävää dataa ja avauskertoimia; loppukerroin vain CLV:hen. Mittarit: ROI (95 %:n väli), Brier, log loss, CLV, kalibrointi, osumatarkkuus todennäköisyysluokittain. Tulos: `stats/backtest.json`, viikoittain data-haaraan (`.github/workflows/backtest.yml`).
 - **Testit**: `node scripts/engine.test.js`.
+- **Luotettavuuden validointi**: `node scripts/validate.js --dir .bt-data` (realistiset kertoimet, vuototesti, A-luokan erittely, kalibrointi, CLV). Tulokset ja johtopäätökset: `stats/VALIDOINTI.md`, raakadata `stats/validation.json`.
 
 ### Vinkit-osio
 

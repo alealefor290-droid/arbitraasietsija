@@ -1,0 +1,8290 @@
+{
+ "generated": "2026-12-09T16:02:52.526Z",
+ "original": {
+  "file": "stats/backtest.json",
+  "generated": "2026-12-09T15:15:56.404Z",
+  "h2hA": {
+   "bets": 439,
+   "hit": 0.45786,
+   "avgOdds": 2.61683,
+   "roi": 0.04563,
+   "roiLo": -0.07331,
+   "roiHi": 0.16456,
+   "clv": 0.04389,
+   "beatClose": 0.73804
+  }
+ },
+ "reproduced": true,
+ "realistic": {
+  "note": "Sama malli, kalibrointi ja moottori. Vain pelattava kerroin vaihtuu: paras avauskerroin (Max) → yhden vedonvälittäjän avauskerroin.",
+  "reclassified": {
+   "max": {
+    "title": "Paras avauskerroin (alkuperäinen)",
+    "h2h": {
+     "A": {
+      "bets": 439,
+      "wins": 201,
+      "losses": 238,
+      "hit": 0.45786,
+      "avgOdds": 2.61683,
+      "profit": 20.03,
+      "roi": 0.04563,
+      "roiLo": -0.07331,
+      "roiHi": 0.16456,
+      "pOneSided": 0.22605,
+      "expHit": 0.46275,
+      "clv": 0.04389,
+      "clvLo": 0.03352,
+      "clvHi": 0.05426,
+      "beatClose": 0.73804,
+      "bootLo": -0.07205,
+      "bootHi": 0.16499,
+      "bootP": 0.2271
+     },
+     "B": {
+      "bets": 2823,
+      "wins": 1528,
+      "losses": 1295,
+      "hit": 0.54127,
+      "avgOdds": 2.30366,
+      "profit": 140.02,
+      "roi": 0.0496,
+      "roiLo": 0.00713,
+      "roiHi": 0.09206,
+      "pOneSided": 0.01103,
+      "expHit": 0.53288,
+      "clv": 0.01289,
+      "clvLo": 0.0106,
+      "clvHi": 0.01518,
+      "beatClose": 0.6231,
+      "bootLo": 0.0073,
+      "bootHi": 0.09172,
+      "bootP": 0.0107
+     },
+     "AB": {
+      "bets": 3262,
+      "wins": 1729,
+      "losses": 1533,
+      "hit": 0.53004,
+      "avgOdds": 2.3458,
+      "profit": 160.05,
+      "roi": 0.04906,
+      "roiLo": 0.00899,
+      "roiHi": 0.08914,
+      "pOneSided": 0.00821,
+      "expHit": 0.52344,
+      "clv": 0.01706,
+      "clvLo": 0.01461,
+      "clvHi": 0.01952,
+      "beatClose": 0.63857,
+      "bootLo": 0.00973,
+      "bootHi": 0.08921,
+      "bootP": 0.0071
+     }
+    },
+    "totals": {
+     "A": {
+      "bets": 146,
+      "wins": 75,
+      "losses": 71,
+      "hit": 0.5137,
+      "avgOdds": 1.91021,
+      "profit": -11.79,
+      "roi": -0.08075,
+      "roiLo": -0.23322,
+      "roiHi": 0.07171,
+      "pOneSided": 0.85039,
+      "expHit": 0.58945,
+      "clv": 0.06128,
+      "clvLo": 0.04098,
+      "clvHi": 0.08158,
+      "beatClose": 0.70548,
+      "bootLo": -0.23089,
+      "bootHi": 0.07281,
+      "bootP": 0.8498
+     }
+    },
+    "perSeasonA": {
+     "2324": {
+      "bets": 124,
+      "wins": 51,
+      "losses": 73,
+      "hit": 0.41129,
+      "avgOdds": 2.99121,
+      "profit": 14.08,
+      "roi": 0.11355,
+      "roiLo": -0.14427,
+      "roiHi": 0.37136,
+      "pOneSided": 0.194,
+      "expHit": 0.40245,
+      "clv": 0.03546,
+      "clvLo": 0.02323,
+      "clvHi": 0.04769,
+      "beatClose": 0.71774
+     },
+     "2425": {
+      "bets": 216,
+      "wins": 106,
+      "losses": 110,
+      "hit": 0.49074,
+      "avgOdds": 2.37537,
+      "profit": -3.51,
+      "roi": -0.01625,
+      "roiLo": -0.16559,
+      "roiHi": 0.13309,
+      "pOneSided": 0.58444,
+      "expHit": 0.50144,
+      "clv": 0.03058,
+      "clvLo": 0.02195,
+      "clvHi": 0.03921,
+      "beatClose": 0.72685
+     },
+     "2526": {
+      "bets": 69,
+      "wins": 30,
+      "losses": 39,
+      "hit": 0.43478,
+      "avgOdds": 2.68174,
+      "profit": 4.85,
+      "roi": 0.07029,
+      "roiLo": -0.24676,
+      "roiHi": 0.38733,
+      "pOneSided": 0.33195,
+      "expHit": 0.44999,
+      "clv": 0.06908,
+      "clvLo": 0.02036,
+      "clvHi": 0.1178,
+      "beatClose": 0.7971
+     },
+     "2627": {
+      "bets": 30,
+      "wins": 14,
+      "losses": 16,
+      "hit": 0.46667,
+      "avgOdds": 2.65867,
+      "profit": 4.61,
+      "roi": 0.15367,
+      "roiLo": -0.31592,
+      "roiHi": 0.62326,
+      "pOneSided": 0.26064,
+      "expHit": 0.46275,
+      "clv": 0.11661,
+      "clvLo": 0.05942,
+      "clvHi": 0.1738,
+      "beatClose": 0.76667
+     }
+    }
+   },
+   "B365": {
+    "title": "bet365",
+    "h2h": {
+     "A": {
+      "bets": 31,
+      "wins": 9,
+      "losses": 22,
+      "hit": 0.29032,
+      "avgOdds": 3.28226,
+      "profit": -5.17,
+      "roi": -0.16677,
+      "roiLo": -0.6658,
+      "roiHi": 0.33225,
+      "pOneSided": 0.74378,
+      "expHit": 0.36841,
+      "clv": 0.01567,
+      "clvLo": -0.00627,
+      "clvHi": 0.03762,
+      "beatClose": 0.6129,
+      "bootLo": -0.62903,
+      "bootHi": 0.35001,
+      "bootP": 0.759
+     },
+     "B": {
+      "bets": 209,
+      "wins": 116,
+      "losses": 93,
+      "hit": 0.55502,
+      "avgOdds": 2.36737,
+      "profit": -1.3,
+      "roi": -0.00622,
+      "roiLo": -0.16371,
+      "roiHi": 0.15127,
+      "pOneSided": 0.53085,
+      "expHit": 0.56545,
+      "clv": -0.00252,
+      "clvLo": -0.00914,
+      "clvHi": 0.00409,
+      "beatClose": 0.5311,
+      "bootLo": -0.16278,
+      "bootHi": 0.15263,
+      "bootP": 0.5382
+     },
+     "AB": {
+      "bets": 240,
+      "wins": 125,
+      "losses": 115,
+      "hit": 0.52083,
+      "avgOdds": 2.48554,
+      "profit": -6.47,
+      "roi": -0.02696,
+      "roiLo": -0.17822,
+      "roiHi": 0.12431,
+      "pOneSided": 0.63657,
+      "expHit": 0.53999,
+      "clv": -0.00017,
+      "clvLo": -0.00662,
+      "clvHi": 0.00628,
+      "beatClose": 0.54167,
+      "bootLo": -0.17604,
+      "bootHi": 0.12571,
+      "bootP": 0.6319
+     }
+    },
+    "totals": {
+     "A": {
+      "bets": 13,
+      "wins": 6,
+      "losses": 7,
+      "hit": 0.46154,
+      "avgOdds": 2.11385,
+      "profit": -0.52,
+      "roi": -0.04,
+      "roiLo": -0.69011,
+      "roiHi": 0.61011,
+      "pOneSided": 0.54799,
+      "expHit": 0.56447,
+      "clv": 0.00102,
+      "clvLo": -0.09847,
+      "clvHi": 0.10052,
+      "beatClose": 0.30769
+     }
+    },
+    "perSeasonA": {
+     "2324": {
+      "bets": 6,
+      "wins": 2,
+      "losses": 4,
+      "hit": 0.33333,
+      "avgOdds": 4.02167,
+      "profit": 1.58,
+      "roi": 0.26333,
+      "roiLo": -1.32638,
+      "roiHi": 1.85304,
+      "pOneSided": 0.37271,
+      "expHit": 0.27132,
+      "clv": 0.05686,
+      "clvLo": 0.02503,
+      "clvHi": 0.08869,
+      "beatClose": 0.83333
+     },
+     "2425": {
+      "bets": 12,
+      "wins": 3,
+      "losses": 9,
+      "hit": 0.25,
+      "avgOdds": 3.375,
+      "profit": -1.95,
+      "roi": -0.1625,
+      "roiLo": -1.02034,
+      "roiHi": 0.69534,
+      "pOneSided": 0.64479,
+      "expHit": 0.31246,
+      "clv": 0.04244,
+      "clvLo": 0.01987,
+      "clvHi": 0.06501,
+      "beatClose": 0.83333
+     },
+     "2526": {
+      "bets": 7,
+      "wins": 3,
+      "losses": 4,
+      "hit": 0.42857,
+      "avgOdds": 2.75,
+      "profit": -0.75,
+      "roi": -0.10714,
+      "roiLo": -1.03499,
+      "roiHi": 0.8207,
+      "pOneSided": 0.58953,
+      "expHit": 0.45906,
+      "clv": -0.03478,
+      "clvLo": -0.07694,
+      "clvHi": 0.00739,
+      "beatClose": 0.28571
+     },
+     "2627": {
+      "bets": 6,
+      "wins": 1,
+      "losses": 5,
+      "hit": 0.16667,
+      "avgOdds": 2.97833,
+      "profit": -4.05,
+      "roi": -0.675,
+      "roiLo": -1.312,
+      "roiHi": -0.038,
+      "pOneSided": 0.9811,
+      "expHit": 0.47161,
+      "clv": -0.02019,
+      "clvLo": -0.07943,
+      "clvHi": 0.03906,
+      "beatClose": 0.33333
+     }
+    }
+   },
+   "BW": {
+    "title": "bwin",
+    "h2h": {
+     "A": {
+      "bets": 36,
+      "wins": 20,
+      "losses": 16,
+      "hit": 0.55556,
+      "avgOdds": 2.23194,
+      "profit": 2.85,
+      "roi": 0.07917,
+      "roiLo": -0.26914,
+      "roiHi": 0.42747,
+      "pOneSided": 0.32798,
+      "expHit": 0.5276,
+      "clv": 0.04021,
+      "clvLo": 0.01786,
+      "clvHi": 0.06256,
+      "beatClose": 0.66667,
+      "bootLo": -0.25919,
+      "bootHi": 0.42834,
+      "bootP": 0.3301
+     },
+     "B": {
+      "bets": 417,
+      "wins": 272,
+      "losses": 145,
+      "hit": 0.65228,
+      "avgOdds": 1.76612,
+      "profit": 11.31,
+      "roi": 0.02712,
+      "roiLo": -0.05615,
+      "roiHi": 0.1104,
+      "pOneSided": 0.26162,
+      "expHit": 0.64615,
+      "clv": 0.00774,
+      "clvLo": 0.00316,
+      "clvHi": 0.01231,
+      "beatClose": 0.56835,
+      "bootLo": -0.0558,
+      "bootHi": 0.10976,
+      "bootP": 0.2688
+     },
+     "AB": {
+      "bets": 453,
+      "wins": 292,
+      "losses": 161,
+      "hit": 0.64459,
+      "avgOdds": 1.80313,
+      "profit": 14.16,
+      "roi": 0.03126,
+      "roiLo": -0.05013,
+      "roiHi": 0.11264,
+      "pOneSided": 0.22579,
+      "expHit": 0.63673,
+      "clv": 0.01032,
+      "clvLo": 0.00568,
+      "clvHi": 0.01495,
+      "beatClose": 0.57616,
+      "bootLo": -0.04808,
+      "bootHi": 0.11435,
+      "bootP": 0.2237
+     }
+    },
+    "totals": {
+     "A": {
+      "bets": 0
+     }
+    },
+    "perSeasonA": {
+     "2324": {
+      "bets": 4,
+      "wins": 1,
+      "losses": 3,
+      "hit": 0.25,
+      "avgOdds": 2.925,
+      "profit": -2.2,
+      "roi": -0.55,
+      "roiLo": -1.432,
+      "roiHi": 0.332,
+      "pOneSided": 0.88919,
+      "expHit": 0.38314,
+      "clv": 0.02973,
+      "clvLo": -0.03143,
+      "clvHi": 0.0909,
+      "beatClose": 0.5
+     },
+     "2425": {
+      "bets": 13,
+      "wins": 10,
+      "losses": 3,
+      "hit": 0.76923,
+      "avgOdds": 1.64692,
+      "profit": 3.25,
+      "roi": 0.25,
+      "roiLo": -0.14711,
+      "roiHi": 0.64711,
+      "pOneSided": 0.10861,
+      "expHit": 0.63639,
+      "clv": 0.04154,
+      "clvLo": 0.01405,
+      "clvHi": 0.06903,
+      "beatClose": 0.84615
+     },
+     "2526": {
+      "bets": 8,
+      "wins": 4,
+      "losses": 4,
+      "hit": 0.5,
+      "avgOdds": 2.66875,
+      "profit": 1.53,
+      "roi": 0.19125,
+      "roiLo": -0.80946,
+      "roiHi": 1.19196,
+      "pOneSided": 0.35398,
+      "expHit": 0.45488,
+      "clv": 0.02207,
+      "clvLo": -0.04034,
+      "clvHi": 0.08448,
+      "beatClose": 0.5
+     },
+     "2627": {
+      "bets": 11,
+      "wins": 5,
+      "losses": 6,
+      "hit": 0.45455,
+      "avgOdds": 2.35364,
+      "profit": 0.27,
+      "roi": 0.02455,
+      "roiLo": -0.68123,
+      "roiHi": 0.73033,
+      "pOneSided": 0.47283,
+      "expHit": 0.50445,
+      "clv": 0.05563,
+      "clvLo": 0.01024,
+      "clvHi": 0.10102,
+      "beatClose": 0.63636
+     }
+    }
+   },
+   "WH": {
+    "title": "William Hill",
+    "h2h": {
+     "A": {
+      "bets": 10,
+      "wins": 4,
+      "losses": 6,
+      "hit": 0.4,
+      "avgOdds": 2.202,
+      "profit": -2.14,
+      "roi": -0.214,
+      "roiLo": -0.84752,
+      "roiHi": 0.41952,
+      "pOneSided": 0.74604,
+      "expHit": 0.50426,
+      "clv": 0.01758,
+      "clvLo": -0.02156,
+      "clvHi": 0.05671,
+      "beatClose": 0.5
+     },
+     "B": {
+      "bets": 168,
+      "wins": 94,
+      "losses": 74,
+      "hit": 0.55952,
+      "avgOdds": 1.97226,
+      "profit": -10.62,
+      "roi": -0.06321,
+      "roiLo": -0.20898,
+      "roiHi": 0.08255,
+      "pOneSided": 0.80233,
+      "expHit": 0.5881,
+      "clv": 0.00432,
+      "clvLo": -0.00367,
+      "clvHi": 0.0123,
+      "beatClose": 0.55952,
+      "bootLo": -0.2084,
+      "bootHi": 0.08464,
+      "bootP": 0.8089
+     },
+     "AB": {
+      "bets": 178,
+      "wins": 98,
+      "losses": 80,
+      "hit": 0.55056,
+      "avgOdds": 1.98517,
+      "profit": -12.76,
+      "roi": -0.07169,
+      "roiLo": -0.21344,
+      "roiHi": 0.07007,
+      "pOneSided": 0.8392,
+      "expHit": 0.58339,
+      "clv": 0.00506,
+      "clvLo": -0.00277,
+      "clvHi": 0.01289,
+      "beatClose": 0.55618,
+      "bootLo": -0.21422,
+      "bootHi": 0.07141,
+      "bootP": 0.8411
+     }
+    },
+    "totals": {
+     "A": {
+      "bets": 0
+     }
+    },
+    "perSeasonA": {
+     "2324": {
+      "bets": 3,
+      "wins": 1,
+      "losses": 2,
+      "hit": 0.33333,
+      "avgOdds": 2.96667,
+      "profit": -0.95,
+      "roi": -0.31667,
+      "roiLo": -1.656,
+      "roiHi": 1.02267,
+      "pOneSided": 0.67847,
+      "expHit": 0.37606,
+      "clv": -0.03203,
+      "clvLo": -0.05354,
+      "clvHi": -0.01053,
+      "beatClose": 0
+     },
+     "2425": {
+      "bets": 7,
+      "wins": 3,
+      "losses": 4,
+      "hit": 0.42857,
+      "avgOdds": 1.87429,
+      "profit": -1.19,
+      "roi": -0.17,
+      "roiLo": -0.94436,
+      "roiHi": 0.60436,
+      "pOneSided": 0.66651,
+      "expHit": 0.5592,
+      "clv": 0.03884,
+      "clvLo": -0.0086,
+      "clvHi": 0.08628,
+      "beatClose": 0.71429
+     }
+    }
+   },
+   "PS": {
+    "title": "Pinnacle",
+    "h2h": {
+     "A": {
+      "bets": 0
+     },
+     "B": {
+      "bets": 0
+     },
+     "AB": {
+      "bets": 0
+     }
+    },
+    "totals": {
+     "A": {
+      "bets": 0
+     }
+    },
+    "perSeasonA": {}
+   },
+   "BFE": {
+    "title": "Betfair-pörssi (2 % komissio)",
+    "h2h": {
+     "A": {
+      "bets": 66,
+      "wins": 31,
+      "losses": 35,
+      "hit": 0.4697,
+      "avgOdds": 2.82042,
+      "profit": 7.1596,
+      "roi": 0.10848,
+      "roiLo": -0.21799,
+      "roiHi": 0.43495,
+      "pOneSided": 0.25744,
+      "expHit": 0.44059,
+      "clv": 0.02202,
+      "clvLo": 0.00206,
+      "clvHi": 0.04198,
+      "beatClose": 0.57576,
+      "bootLo": -0.20784,
+      "bootHi": 0.43995,
+      "bootP": 0.2612
+     },
+     "B": {
+      "bets": 947,
+      "wins": 506,
+      "losses": 441,
+      "hit": 0.53432,
+      "avgOdds": 2.24138,
+      "profit": -31.1444,
+      "roi": -0.03289,
+      "roiLo": -0.10082,
+      "roiHi": 0.03505,
+      "pOneSided": 0.82865,
+      "expHit": 0.55204,
+      "clv": -0.00468,
+      "clvLo": -0.00953,
+      "clvHi": 0.00017,
+      "beatClose": 0.45723,
+      "bootLo": -0.10021,
+      "bootHi": 0.03518,
+      "bootP": 0.8318
+     },
+     "AB": {
+      "bets": 1013,
+      "wins": 537,
+      "losses": 476,
+      "hit": 0.53011,
+      "avgOdds": 2.27911,
+      "profit": -23.9848,
+      "roi": -0.02368,
+      "roiLo": -0.09064,
+      "roiHi": 0.04328,
+      "pOneSided": 0.75586,
+      "expHit": 0.54478,
+      "clv": -0.00294,
+      "clvLo": -0.00767,
+      "clvHi": 0.00179,
+      "beatClose": 0.46496,
+      "bootLo": -0.09158,
+      "bootHi": 0.04482,
+      "bootP": 0.7631
+     }
+    },
+    "totals": {
+     "A": {
+      "bets": 27,
+      "wins": 14,
+      "losses": 13,
+      "hit": 0.51852,
+      "avgOdds": 1.69072,
+      "profit": -5.3364,
+      "roi": -0.19764,
+      "roiLo": -0.49703,
+      "roiHi": 0.10174,
+      "pOneSided": 0.90216,
+      "expHit": 0.63412,
+      "clv": 0.03475,
+      "clvLo": 0.01707,
+      "clvHi": 0.05244,
+      "beatClose": 0.81481,
+      "bootLo": -0.48845,
+      "bootHi": 0.09608,
+      "bootP": 0.9011
+     }
+    },
+    "perSeasonA": {
+     "2425": {
+      "bets": 40,
+      "wins": 21,
+      "losses": 19,
+      "hit": 0.525,
+      "avgOdds": 2.58956,
+      "profit": 7.1954,
+      "roi": 0.17989,
+      "roiLo": -0.23303,
+      "roiHi": 0.5928,
+      "pOneSided": 0.19659,
+      "expHit": 0.4904,
+      "clv": 0.02156,
+      "clvLo": -0.00861,
+      "clvHi": 0.05173,
+      "beatClose": 0.575
+     },
+     "2526": {
+      "bets": 26,
+      "wins": 10,
+      "losses": 16,
+      "hit": 0.38462,
+      "avgOdds": 3.1756,
+      "profit": -0.0358,
+      "roi": -0.00138,
+      "roiLo": -0.54101,
+      "roiHi": 0.53826,
+      "pOneSided": 0.502,
+      "expHit": 0.36395,
+      "clv": 0.02273,
+      "clvLo": 0.00166,
+      "clvHi": 0.04379,
+      "beatClose": 0.57692
+     }
+    }
+   }
+  },
+  "repriced": {
+   "B365": {
+    "title": "bet365",
+    "available": 439,
+    "of": 439,
+    "all": {
+     "bets": 439,
+     "wins": 201,
+     "losses": 238,
+     "hit": 0.45786,
+     "avgOdds": 2.421,
+     "profit": -14.87,
+     "roi": -0.03387,
+     "roiLo": -0.14291,
+     "roiHi": 0.07517,
+     "pOneSided": 0.72869,
+     "expHit": 0.46275,
+     "clv": -0.03352,
+     "clvLo": -0.03949,
+     "clvHi": -0.02755,
+     "beatClose": 0.27563,
+     "bootLo": -0.14162,
+     "bootHi": 0.07563,
+     "bootP": 0.7229
+    },
+    "sameBetsAtMax": {
+     "bets": 439,
+     "wins": 201,
+     "losses": 238,
+     "hit": 0.45786,
+     "avgOdds": 2.61683,
+     "profit": 20.03,
+     "roi": 0.04563,
+     "roiLo": -0.07331,
+     "roiHi": 0.16456,
+     "pOneSided": 0.22605,
+     "expHit": 0.46275,
+     "clv": 0.04389,
+     "clvLo": 0.03352,
+     "clvHi": 0.05426,
+     "beatClose": 0.73804
+    },
+    "stillPositiveEv": 83,
+    "avgOddsRatio": 0.92953,
+    "onlyStillPositive": {
+     "bets": 83,
+     "wins": 38,
+     "losses": 45,
+     "hit": 0.45783,
+     "avgOdds": 2.70349,
+     "profit": 1.98,
+     "roi": 0.02386,
+     "roiLo": -0.25864,
+     "roiHi": 0.30635,
+     "pOneSided": 0.43427,
+     "expHit": 0.46487,
+     "clv": -0.00685,
+     "clvLo": -0.01991,
+     "clvHi": 0.0062,
+     "beatClose": 0.53012,
+     "bootLo": -0.25241,
+     "bootHi": 0.30904,
+     "bootP": 0.4402
+    }
+   },
+   "BW": {
+    "title": "bwin",
+    "available": 361,
+    "of": 439,
+    "all": {
+     "bets": 361,
+     "wins": 162,
+     "losses": 199,
+     "hit": 0.44875,
+     "avgOdds": 2.45645,
+     "profit": -11.49,
+     "roi": -0.03183,
+     "roiLo": -0.15361,
+     "roiHi": 0.08996,
+     "pOneSided": 0.69576,
+     "expHit": 0.45998,
+     "clv": -0.02307,
+     "clvLo": -0.02994,
+     "clvHi": -0.01621,
+     "beatClose": 0.37119,
+     "bootLo": -0.15269,
+     "bootHi": 0.08978,
+     "bootP": 0.7058
+    },
+    "sameBetsAtMax": {
+     "bets": 361,
+     "wins": 162,
+     "losses": 199,
+     "hit": 0.44875,
+     "avgOdds": 2.6441,
+     "profit": 14.26,
+     "roi": 0.0395,
+     "roiLo": -0.09335,
+     "roiHi": 0.17235,
+     "pOneSided": 0.28002,
+     "expHit": 0.45998,
+     "clv": 0.04632,
+     "clvLo": 0.03424,
+     "clvHi": 0.05839,
+     "beatClose": 0.74238
+    },
+    "stillPositiveEv": 133,
+    "avgOddsRatio": 0.9378,
+    "onlyStillPositive": {
+     "bets": 133,
+     "wins": 71,
+     "losses": 62,
+     "hit": 0.53383,
+     "avgOdds": 2.12451,
+     "profit": 2.22,
+     "roi": 0.01669,
+     "roiLo": -0.1617,
+     "roiHi": 0.19508,
+     "pOneSided": 0.42724,
+     "expHit": 0.53866,
+     "clv": 0.00654,
+     "clvLo": -0.00374,
+     "clvHi": 0.01682,
+     "beatClose": 0.57143,
+     "bootLo": -0.1582,
+     "bootHi": 0.19724,
+     "bootP": 0.4343
+    }
+   },
+   "WH": {
+    "title": "William Hill",
+    "available": 287,
+    "of": 439,
+    "all": {
+     "bets": 287,
+     "wins": 130,
+     "losses": 157,
+     "hit": 0.45296,
+     "avgOdds": 2.45923,
+     "profit": -10.35,
+     "roi": -0.03606,
+     "roiLo": -0.17296,
+     "roiHi": 0.10084,
+     "pOneSided": 0.69718,
+     "expHit": 0.46127,
+     "clv": -0.03269,
+     "clvLo": -0.04028,
+     "clvHi": -0.02511,
+     "beatClose": 0.32056,
+     "bootLo": -0.16963,
+     "bootHi": 0.10701,
+     "bootP": 0.6996
+    },
+    "sameBetsAtMax": {
+     "bets": 287,
+     "wins": 130,
+     "losses": 157,
+     "hit": 0.45296,
+     "avgOdds": 2.63676,
+     "profit": 8.68,
+     "roi": 0.03024,
+     "roiLo": -0.11804,
+     "roiHi": 0.17852,
+     "pOneSided": 0.34466,
+     "expHit": 0.46127,
+     "clv": 0.03035,
+     "clvLo": 0.02299,
+     "clvHi": 0.03771,
+     "beatClose": 0.71777
+    },
+    "stillPositiveEv": 97,
+    "avgOddsRatio": 0.93923,
+    "onlyStillPositive": {
+     "bets": 97,
+     "wins": 49,
+     "losses": 48,
+     "hit": 0.50515,
+     "avgOdds": 2.26495,
+     "profit": -1.46,
+     "roi": -0.01505,
+     "roiLo": -0.23283,
+     "roiHi": 0.20273,
+     "pOneSided": 0.55388,
+     "expHit": 0.51261,
+     "clv": -0.00189,
+     "clvLo": -0.01241,
+     "clvHi": 0.00862,
+     "beatClose": 0.52577,
+     "bootLo": -0.22557,
+     "bootHi": 0.20722,
+     "bootP": 0.5518
+    }
+   },
+   "PS": {
+    "title": "Pinnacle",
+    "available": 382,
+    "of": 439,
+    "all": {
+     "bets": 382,
+     "wins": 175,
+     "losses": 207,
+     "hit": 0.45812,
+     "avgOdds": 2.41236,
+     "profit": -15.93,
+     "roi": -0.0417,
+     "roiLo": -0.15762,
+     "roiHi": 0.07422,
+     "pOneSided": 0.75962,
+     "expHit": 0.4611,
+     "clv": -0.03889,
+     "clvLo": -0.045,
+     "clvHi": -0.03277,
+     "beatClose": 0.24084,
+     "bootLo": -0.15579,
+     "bootHi": 0.0734,
+     "bootP": 0.7673
+    },
+    "sameBetsAtMax": {
+     "bets": 382,
+     "wins": 175,
+     "losses": 207,
+     "hit": 0.45812,
+     "avgOdds": 2.62312,
+     "profit": 13.49,
+     "roi": 0.03531,
+     "roiLo": -0.09179,
+     "roiHi": 0.16242,
+     "pOneSided": 0.29303,
+     "expHit": 0.4611,
+     "clv": 0.03796,
+     "clvLo": 0.02741,
+     "clvHi": 0.04852,
+     "beatClose": 0.73822
+    },
+    "stillPositiveEv": 2,
+    "avgOddsRatio": 0.92862,
+    "onlyStillPositive": {
+     "bets": 2,
+     "wins": 2,
+     "losses": 0,
+     "hit": 1,
+     "avgOdds": 1.34,
+     "profit": 0.68,
+     "roi": 0.34,
+     "roiLo": 0.2812,
+     "roiHi": 0.3988,
+     "pOneSided": 0,
+     "expHit": 0.74739,
+     "clv": -0.01627,
+     "clvLo": -0.03828,
+     "clvHi": 0.00575,
+     "beatClose": 0
+    }
+   },
+   "BFE": {
+    "title": "Betfair-pörssi (2 % komissio)",
+    "available": 315,
+    "of": 439,
+    "all": {
+     "bets": 315,
+     "wins": 150,
+     "losses": 165,
+     "hit": 0.47619,
+     "avgOdds": 2.30626,
+     "profit": -13.0706,
+     "roi": -0.04149,
+     "roiLo": -0.1632,
+     "roiHi": 0.08021,
+     "pOneSided": 0.748,
+     "expHit": 0.48648,
+     "clv": -0.01788,
+     "clvLo": -0.02639,
+     "clvHi": -0.00937,
+     "beatClose": 0.45079,
+     "bootLo": -0.16686,
+     "bootHi": 0.08151,
+     "bootP": 0.7532
+    },
+    "sameBetsAtMax": {
+     "bets": 315,
+     "wins": 150,
+     "losses": 165,
+     "hit": 0.47619,
+     "avgOdds": 2.46946,
+     "profit": 5.95,
+     "roi": 0.01889,
+     "roiLo": -0.11233,
+     "roiHi": 0.15011,
+     "pOneSided": 0.38892,
+     "expHit": 0.48648,
+     "clv": 0.04721,
+     "clvLo": 0.03359,
+     "clvHi": 0.06083,
+     "beatClose": 0.74603
+    },
+    "stillPositiveEv": 167,
+    "avgOddsRatio": 0.94224,
+    "onlyStillPositive": {
+     "bets": 167,
+     "wins": 95,
+     "losses": 72,
+     "hit": 0.56886,
+     "avgOdds": 2.07477,
+     "profit": 10.3984,
+     "roi": 0.06227,
+     "roiLo": -0.09294,
+     "roiHi": 0.21747,
+     "pOneSided": 0.21584,
+     "expHit": 0.54255,
+     "clv": -0.00252,
+     "clvLo": -0.0111,
+     "clvHi": 0.00607,
+     "beatClose": 0.5509,
+     "bootLo": -0.0918,
+     "bootHi": 0.21721,
+     "bootP": 0.2179
+    }
+   }
+  },
+  "maxSource": {
+   "betsWithExchange": 315,
+   "maxEqualsExchange": 11,
+   "maxOverB365": {
+    "n": 439,
+    "mean": 0.08088,
+    "p10": 0.03115,
+    "p25": 0.04709,
+    "median": 0.06667,
+    "p75": 0.0929,
+    "p90": 0.12225
+   }
+  }
+ },
+ "temporal": {
+  "checks": [
+   {
+    "season": "2324",
+    "trainLast": "2023-06-04",
+    "testFirst": "2023-08-04",
+    "separated": true,
+    "trainSeasons": [
+     "2122",
+     "2223"
+    ]
+   },
+   {
+    "season": "2425",
+    "trainLast": "2024-06-02",
+    "testFirst": "2024-08-09",
+    "separated": true,
+    "trainSeasons": [
+     "2122",
+     "2223",
+     "2324"
+    ]
+   },
+   {
+    "season": "2526",
+    "trainLast": "2025-05-25",
+    "testFirst": "2025-08-08",
+    "separated": true,
+    "trainSeasons": [
+     "2122",
+     "2223",
+     "2324",
+     "2425"
+    ]
+   },
+   {
+    "season": "2627",
+    "trainLast": "2026-05-24",
+    "testFirst": "2026-08-07",
+    "separated": true,
+    "trainSeasons": [
+     "2122",
+     "2223",
+     "2324",
+     "2425",
+     "2526"
+    ]
+   }
+  ],
+  "perSeason": [
+   {
+    "season": "2324",
+    "train": 5979,
+    "test": 2916,
+    "params": {
+     "gi": 8,
+     "wElo": 0.5,
+     "halfLife": 240,
+     "wSot": 0.5,
+     "h2h": {
+      "w": 0,
+      "T": 1.01
+     },
+     "totals": {
+      "w": 0,
+      "T": 1.03
+     }
+    },
+    "sharpSource": {
+     "pinnacle": 2915,
+     "exchange": 0,
+     "avgOnly": 1
+    },
+    "h2h": {
+     "uniform": {
+      "n": 2825,
+      "logloss": 1.09861,
+      "brier": 0.66667
+     },
+     "market": {
+      "n": 2825,
+      "logloss": 0.9571,
+      "brier": 0.56846
+     },
+     "model": {
+      "n": 2825,
+      "logloss": 0.97818,
+      "brier": 0.58243
+     },
+     "blend": {
+      "n": 2825,
+      "logloss": 0.95698,
+      "brier": 0.56841
+     },
+     "closing": {
+      "n": 2916,
+      "logloss": 0.95081,
+      "brier": 0.56444
+     }
+    },
+    "totals": {
+     "market": {
+      "n": 2825,
+      "logloss": 0.66386,
+      "brier": 0.47133
+     },
+     "model": {
+      "n": 2825,
+      "logloss": 0.67264,
+      "brier": 0.47982
+     },
+     "blend": {
+      "n": 2825,
+      "logloss": 0.66365,
+      "brier": 0.47113
+     }
+    },
+    "A_h2h": {
+     "bets": 124,
+     "wins": 51,
+     "losses": 73,
+     "hit": 0.41129,
+     "avgOdds": 2.99121,
+     "profit": 14.08,
+     "roi": 0.11355,
+     "roiLo": -0.14427,
+     "roiHi": 0.37136,
+     "pOneSided": 0.194,
+     "expHit": 0.40245,
+     "clv": 0.03546,
+     "clvLo": 0.02323,
+     "clvHi": 0.04769,
+     "beatClose": 0.71774,
+     "bootLo": -0.14162,
+     "bootHi": 0.38026,
+     "bootP": 0.1892
+    },
+    "B_h2h": {
+     "bets": 1038,
+     "wins": 525,
+     "losses": 513,
+     "hit": 0.50578,
+     "avgOdds": 2.49653,
+     "profit": 32.48,
+     "roi": 0.03129,
+     "roiLo": -0.04263,
+     "roiHi": 0.10522,
+     "pOneSided": 0.20338,
+     "expHit": 0.5031,
+     "clv": 0.01786,
+     "clvLo": 0.01416,
+     "clvHi": 0.02156,
+     "beatClose": 0.68015,
+     "bootLo": -0.04161,
+     "bootHi": 0.10483,
+     "bootP": 0.2045
+    },
+    "A_totals": {
+     "bets": 31,
+     "wins": 16,
+     "losses": 15,
+     "hit": 0.51613,
+     "avgOdds": 2.08452,
+     "profit": -1.54,
+     "roi": -0.04968,
+     "roiLo": -0.38314,
+     "roiHi": 0.28378,
+     "pOneSided": 0.61485,
+     "expHit": 0.53762,
+     "clv": 0.05638,
+     "clvLo": 0.03183,
+     "clvHi": 0.08092,
+     "beatClose": 0.87097,
+     "bootLo": -0.37419,
+     "bootHi": 0.2784,
+     "bootP": 0.6135
+    },
+    "A_h2h_B365": {
+     "bets": 6,
+     "wins": 2,
+     "losses": 4,
+     "hit": 0.33333,
+     "avgOdds": 4.02167,
+     "profit": 1.58,
+     "roi": 0.26333,
+     "roiLo": -1.32638,
+     "roiHi": 1.85304,
+     "pOneSided": 0.37271,
+     "expHit": 0.27132,
+     "clv": 0.05686,
+     "clvLo": 0.02503,
+     "clvHi": 0.08869,
+     "beatClose": 0.83333
+    }
+   },
+   {
+    "season": "2425",
+    "train": 8895,
+    "test": 2916,
+    "params": {
+     "gi": 7,
+     "wElo": 0.5,
+     "halfLife": 240,
+     "wSot": 0.3,
+     "h2h": {
+      "w": 0,
+      "T": 1.03
+     },
+     "totals": {
+      "w": 0,
+      "T": 1.09
+     }
+    },
+    "sharpSource": {
+     "pinnacle": 2916,
+     "exchange": 0,
+     "avgOnly": 0
+    },
+    "h2h": {
+     "uniform": {
+      "n": 2824,
+      "logloss": 1.09861,
+      "brier": 0.66667
+     },
+     "market": {
+      "n": 2824,
+      "logloss": 0.96977,
+      "brier": 0.57795
+     },
+     "model": {
+      "n": 2824,
+      "logloss": 0.98423,
+      "brier": 0.5874
+     },
+     "blend": {
+      "n": 2824,
+      "logloss": 0.96983,
+      "brier": 0.5781
+     },
+     "closing": {
+      "n": 2916,
+      "logloss": 0.96659,
+      "brier": 0.57547
+     }
+    },
+    "totals": {
+     "market": {
+      "n": 2824,
+      "logloss": 0.67015,
+      "brier": 0.47766
+     },
+     "model": {
+      "n": 2824,
+      "logloss": 0.67967,
+      "brier": 0.48664
+     },
+     "blend": {
+      "n": 2824,
+      "logloss": 0.67021,
+      "brier": 0.47775
+     }
+    },
+    "A_h2h": {
+     "bets": 216,
+     "wins": 106,
+     "losses": 110,
+     "hit": 0.49074,
+     "avgOdds": 2.37537,
+     "profit": -3.51,
+     "roi": -0.01625,
+     "roiLo": -0.16559,
+     "roiHi": 0.13309,
+     "pOneSided": 0.58444,
+     "expHit": 0.50144,
+     "clv": 0.03058,
+     "clvLo": 0.02195,
+     "clvHi": 0.03921,
+     "beatClose": 0.72685,
+     "bootLo": -0.1632,
+     "bootHi": 0.13523,
+     "bootP": 0.5843
+    },
+    "B_h2h": {
+     "bets": 1241,
+     "wins": 714,
+     "losses": 527,
+     "hit": 0.57534,
+     "avgOdds": 2.0799,
+     "profit": 68.15,
+     "roi": 0.05492,
+     "roiLo": -0.00385,
+     "roiHi": 0.11369,
+     "pOneSided": 0.03352,
+     "expHit": 0.56563,
+     "clv": 0.00839,
+     "clvLo": 0.00495,
+     "clvHi": 0.01183,
+     "beatClose": 0.59226,
+     "bootLo": -0.00393,
+     "bootHi": 0.11432,
+     "bootP": 0.0331
+    },
+    "A_totals": {
+     "bets": 60,
+     "wins": 37,
+     "losses": 23,
+     "hit": 0.61667,
+     "avgOdds": 1.708,
+     "profit": 1.71,
+     "roi": 0.0285,
+     "roiLo": -0.18721,
+     "roiHi": 0.24421,
+     "pOneSided": 0.39784,
+     "expHit": 0.62416,
+     "clv": 0.02776,
+     "clvLo": 0.00519,
+     "clvHi": 0.05033,
+     "beatClose": 0.66667,
+     "bootLo": -0.18584,
+     "bootHi": 0.24001,
+     "bootP": 0.3982
+    },
+    "A_h2h_B365": {
+     "bets": 12,
+     "wins": 3,
+     "losses": 9,
+     "hit": 0.25,
+     "avgOdds": 3.375,
+     "profit": -1.95,
+     "roi": -0.1625,
+     "roiLo": -1.02034,
+     "roiHi": 0.69534,
+     "pOneSided": 0.64479,
+     "expHit": 0.31246,
+     "clv": 0.04244,
+     "clvLo": 0.01987,
+     "clvHi": 0.06501,
+     "beatClose": 0.83333
+    }
+   },
+   {
+    "season": "2526",
+    "train": 11811,
+    "test": 2916,
+    "params": {
+     "gi": 8,
+     "wElo": 0.5,
+     "halfLife": 240,
+     "wSot": 0.5,
+     "h2h": {
+      "w": 0,
+      "T": 1.02
+     },
+     "totals": {
+      "w": 0,
+      "T": 1.08
+     }
+    },
+    "sharpSource": {
+     "pinnacle": 1457,
+     "exchange": 1278,
+     "avgOnly": 181
+    },
+    "h2h": {
+     "uniform": {
+      "n": 2824,
+      "logloss": 1.09861,
+      "brier": 0.66667
+     },
+     "market": {
+      "n": 2824,
+      "logloss": 0.98223,
+      "brier": 0.58604
+     },
+     "model": {
+      "n": 2824,
+      "logloss": 0.99734,
+      "brier": 0.59536
+     },
+     "blend": {
+      "n": 2824,
+      "logloss": 0.98225,
+      "brier": 0.5861
+     },
+     "closing": {
+      "n": 2916,
+      "logloss": 0.98116,
+      "brier": 0.58531
+     }
+    },
+    "totals": {
+     "market": {
+      "n": 2824,
+      "logloss": 0.67819,
+      "brier": 0.48519
+     },
+     "model": {
+      "n": 2824,
+      "logloss": 0.68417,
+      "brier": 0.49135
+     },
+     "blend": {
+      "n": 2824,
+      "logloss": 0.67876,
+      "brier": 0.48568
+     }
+    },
+    "A_h2h": {
+     "bets": 69,
+     "wins": 30,
+     "losses": 39,
+     "hit": 0.43478,
+     "avgOdds": 2.68174,
+     "profit": 4.85,
+     "roi": 0.07029,
+     "roiLo": -0.24676,
+     "roiHi": 0.38733,
+     "pOneSided": 0.33195,
+     "expHit": 0.44999,
+     "clv": 0.06908,
+     "clvLo": 0.02036,
+     "clvHi": 0.1178,
+     "beatClose": 0.7971,
+     "bootLo": -0.23783,
+     "bootHi": 0.38392,
+     "bootP": 0.33
+    },
+    "B_h2h": {
+     "bets": 409,
+     "wins": 207,
+     "losses": 202,
+     "hit": 0.50611,
+     "avgOdds": 2.46242,
+     "profit": 13.58,
+     "roi": 0.0332,
+     "roiLo": -0.08645,
+     "roiHi": 0.15286,
+     "pOneSided": 0.29326,
+     "expHit": 0.51227,
+     "clv": 0.01294,
+     "clvLo": 0.00654,
+     "clvHi": 0.01935,
+     "beatClose": 0.57946,
+     "bootLo": -0.08379,
+     "bootHi": 0.15374,
+     "bootP": 0.2945
+    },
+    "A_totals": {
+     "bets": 28,
+     "wins": 11,
+     "losses": 17,
+     "hit": 0.39286,
+     "avgOdds": 1.82107,
+     "profit": -10.33,
+     "roi": -0.36893,
+     "roiLo": -0.66863,
+     "roiHi": -0.06922,
+     "pOneSided": 0.99208,
+     "expHit": 0.60888,
+     "clv": 0.01145,
+     "clvLo": -0.01519,
+     "clvHi": 0.03809,
+     "beatClose": 0.5,
+     "bootLo": -0.65857,
+     "bootHi": -0.06285,
+     "bootP": 0.9899
+    },
+    "A_h2h_B365": {
+     "bets": 7,
+     "wins": 3,
+     "losses": 4,
+     "hit": 0.42857,
+     "avgOdds": 2.75,
+     "profit": -0.75,
+     "roi": -0.10714,
+     "roiLo": -1.03499,
+     "roiHi": 0.8207,
+     "pOneSided": 0.58953,
+     "expHit": 0.45906,
+     "clv": -0.03478,
+     "clvLo": -0.07694,
+     "clvHi": 0.00739,
+     "beatClose": 0.28571
+    }
+   },
+   {
+    "season": "2627",
+    "train": 14727,
+    "test": 1134,
+    "params": {
+     "gi": 8,
+     "wElo": 0.5,
+     "halfLife": 240,
+     "wSot": 0.5,
+     "h2h": {
+      "w": 0,
+      "T": 1.02
+     },
+     "totals": {
+      "w": 0,
+      "T": 1.03
+     }
+    },
+    "sharpSource": {
+     "pinnacle": 0,
+     "exchange": 1128,
+     "avgOnly": 6
+    },
+    "h2h": {
+     "uniform": {
+      "n": 1024,
+      "logloss": 1.09861,
+      "brier": 0.66667
+     },
+     "market": {
+      "n": 1024,
+      "logloss": 0.98177,
+      "brier": 0.5846
+     },
+     "model": {
+      "n": 1024,
+      "logloss": 0.99177,
+      "brier": 0.5912
+     },
+     "blend": {
+      "n": 1024,
+      "logloss": 0.98199,
+      "brier": 0.58473
+     },
+     "closing": {
+      "n": 1134,
+      "logloss": 0.97967,
+      "brier": 0.58345
+     }
+    },
+    "totals": {
+     "market": {
+      "n": 1024,
+      "logloss": 0.66298,
+      "brier": 0.47089
+     },
+     "model": {
+      "n": 1024,
+      "logloss": 0.66943,
+      "brier": 0.47696
+     },
+     "blend": {
+      "n": 1024,
+      "logloss": 0.66304,
+      "brier": 0.47095
+     }
+    },
+    "A_h2h": {
+     "bets": 30,
+     "wins": 14,
+     "losses": 16,
+     "hit": 0.46667,
+     "avgOdds": 2.65867,
+     "profit": 4.61,
+     "roi": 0.15367,
+     "roiLo": -0.31592,
+     "roiHi": 0.62326,
+     "pOneSided": 0.26064,
+     "expHit": 0.46275,
+     "clv": 0.11661,
+     "clvLo": 0.05942,
+     "clvHi": 0.1738,
+     "beatClose": 0.76667,
+     "bootLo": -0.29634,
+     "bootHi": 0.61867,
+     "bootP": 0.2588
+    },
+    "B_h2h": {
+     "bets": 135,
+     "wins": 82,
+     "losses": 53,
+     "hit": 0.60741,
+     "avgOdds": 2.39659,
+     "profit": 25.81,
+     "roi": 0.19119,
+     "roiLo": -0.0147,
+     "roiHi": 0.39707,
+     "pOneSided": 0.03438,
+     "expHit": 0.52325,
+     "clv": 0.01583,
+     "clvLo": 0.00543,
+     "clvHi": 0.02624,
+     "beatClose": 0.6,
+     "bootLo": -0.00245,
+     "bootHi": 0.40437,
+     "bootP": 0.0269
+    },
+    "A_totals": {
+     "bets": 27,
+     "wins": 11,
+     "losses": 16,
+     "hit": 0.40741,
+     "avgOdds": 2.25185,
+     "profit": -1.63,
+     "roi": -0.06037,
+     "roiLo": -0.51362,
+     "roiHi": 0.39288,
+     "pOneSided": 0.60298,
+     "expHit": 0.55169,
+     "clv": 0.19308,
+     "clvLo": 0.12253,
+     "clvHi": 0.26363,
+     "beatClose": 0.81481,
+     "bootLo": -0.48889,
+     "bootHi": 0.39259,
+     "bootP": 0.607
+    },
+    "A_h2h_B365": {
+     "bets": 6,
+     "wins": 1,
+     "losses": 5,
+     "hit": 0.16667,
+     "avgOdds": 2.97833,
+     "profit": -4.05,
+     "roi": -0.675,
+     "roiLo": -1.312,
+     "roiHi": -0.038,
+     "pOneSided": 0.9811,
+     "expHit": 0.47161,
+     "clv": -0.02019,
+     "clvLo": -0.07943,
+     "clvHi": 0.03906,
+     "beatClose": 0.33333
+    }
+   }
+  ],
+  "fixedParams": {
+   "note": "Parametrit ja kalibrointi sovitettu kerran (2021/22–2022/23), ei uudelleensovitusta testikausien välillä.",
+   "h2hA": {
+    "bets": 328,
+    "wins": 125,
+    "losses": 203,
+    "hit": 0.3811,
+    "avgOdds": 2.95207,
+    "profit": -0.95,
+    "roi": -0.0029,
+    "roiLo": -0.15238,
+    "roiHi": 0.14659,
+    "pOneSided": 0.51515,
+    "expHit": 0.40776,
+    "clv": 0.05273,
+    "clvLo": 0.03945,
+    "clvHi": 0.06602,
+    "beatClose": 0.7622,
+    "bootLo": -0.14869,
+    "bootHi": 0.1464,
+    "bootP": 0.5159
+   },
+   "perSeason": {
+    "2324": {
+     "bets": 124,
+     "wins": 51,
+     "losses": 73,
+     "hit": 0.41129,
+     "avgOdds": 2.99121,
+     "profit": 14.08,
+     "roi": 0.11355,
+     "roiLo": -0.14427,
+     "roiHi": 0.37136,
+     "pOneSided": 0.194,
+     "expHit": 0.40245,
+     "clv": 0.03546,
+     "clvLo": 0.02323,
+     "clvHi": 0.04769,
+     "beatClose": 0.71774
+    },
+    "2425": {
+     "bets": 124,
+     "wins": 46,
+     "losses": 78,
+     "hit": 0.37097,
+     "avgOdds": 2.96927,
+     "profit": -6.16,
+     "roi": -0.04968,
+     "roiLo": -0.28633,
+     "roiHi": 0.18698,
+     "pOneSided": 0.65962,
+     "expHit": 0.3971,
+     "clv": 0.04277,
+     "clvLo": 0.03089,
+     "clvHi": 0.05466,
+     "beatClose": 0.79032
+    },
+    "2526": {
+     "bets": 54,
+     "wins": 19,
+     "losses": 35,
+     "hit": 0.35185,
+     "avgOdds": 2.87778,
+     "profit": -5.58,
+     "roi": -0.10333,
+     "roiLo": -0.4591,
+     "roiHi": 0.25243,
+     "pOneSided": 0.71542,
+     "expHit": 0.42586,
+     "clv": 0.08085,
+     "clvLo": 0.01917,
+     "clvHi": 0.14252,
+     "beatClose": 0.7963
+    },
+    "2627": {
+     "bets": 26,
+     "wins": 9,
+     "losses": 17,
+     "hit": 0.34615,
+     "avgOdds": 2.83769,
+     "profit": -3.29,
+     "roi": -0.12654,
+     "roiLo": -0.61543,
+     "roiHi": 0.36236,
+     "pOneSided": 0.69403,
+     "expHit": 0.44637,
+     "clv": 0.12424,
+     "clvLo": 0.05938,
+     "clvHi": 0.1891,
+     "beatClose": 0.76923
+    }
+   }
+  },
+  "leakTest": {
+   "cutoff": "2025-07-01",
+   "what": "tulokset, laukaukset, avaus- ja loppukertoimet korvattu satunnaisilla päivästä alkaen",
+   "betsBefore": 6868,
+   "betsIdentical": true,
+   "predsBefore": 11664,
+   "predsIdentical": true,
+   "paramsIdentical": true,
+   "betsAfterChanged": true
+  }
+ },
+ "aAnalysis": {
+  "total": {
+   "bets": 439,
+   "wins": 201,
+   "losses": 238,
+   "hit": 0.45786,
+   "avgOdds": 2.61683,
+   "profit": 20.03,
+   "roi": 0.04563,
+   "roiLo": -0.07331,
+   "roiHi": 0.16456,
+   "pOneSided": 0.22605,
+   "expHit": 0.46275,
+   "clv": 0.04389,
+   "clvLo": 0.03352,
+   "clvHi": 0.05426,
+   "beatClose": 0.73804,
+   "bootLo": -0.07205,
+   "bootHi": 0.16499,
+   "bootP": 0.2271
+  },
+  "bySeason": {
+   "2324": {
+    "bets": 124,
+    "wins": 51,
+    "losses": 73,
+    "hit": 0.41129,
+    "avgOdds": 2.99121,
+    "profit": 14.08,
+    "roi": 0.11355,
+    "roiLo": -0.14427,
+    "roiHi": 0.37136,
+    "pOneSided": 0.194,
+    "expHit": 0.40245,
+    "clv": 0.03546,
+    "clvLo": 0.02323,
+    "clvHi": 0.04769,
+    "beatClose": 0.71774,
+    "bootLo": -0.14162,
+    "bootHi": 0.38026,
+    "bootP": 0.1892
+   },
+   "2425": {
+    "bets": 216,
+    "wins": 106,
+    "losses": 110,
+    "hit": 0.49074,
+    "avgOdds": 2.37537,
+    "profit": -3.51,
+    "roi": -0.01625,
+    "roiLo": -0.16559,
+    "roiHi": 0.13309,
+    "pOneSided": 0.58444,
+    "expHit": 0.50144,
+    "clv": 0.03058,
+    "clvLo": 0.02195,
+    "clvHi": 0.03921,
+    "beatClose": 0.72685,
+    "bootLo": -0.1632,
+    "bootHi": 0.13523,
+    "bootP": 0.5843
+   },
+   "2526": {
+    "bets": 69,
+    "wins": 30,
+    "losses": 39,
+    "hit": 0.43478,
+    "avgOdds": 2.68174,
+    "profit": 4.85,
+    "roi": 0.07029,
+    "roiLo": -0.24676,
+    "roiHi": 0.38733,
+    "pOneSided": 0.33195,
+    "expHit": 0.44999,
+    "clv": 0.06908,
+    "clvLo": 0.02036,
+    "clvHi": 0.1178,
+    "beatClose": 0.7971,
+    "bootLo": -0.23783,
+    "bootHi": 0.38392,
+    "bootP": 0.33
+   },
+   "2627": {
+    "bets": 30,
+    "wins": 14,
+    "losses": 16,
+    "hit": 0.46667,
+    "avgOdds": 2.65867,
+    "profit": 4.61,
+    "roi": 0.15367,
+    "roiLo": -0.31592,
+    "roiHi": 0.62326,
+    "pOneSided": 0.26064,
+    "expHit": 0.46275,
+    "clv": 0.11661,
+    "clvLo": 0.05942,
+    "clvHi": 0.1738,
+    "beatClose": 0.76667,
+    "bootLo": -0.29634,
+    "bootHi": 0.61867,
+    "bootP": 0.2588
+   }
+  },
+  "byLeague": {
+   "Bundesliga": {
+    "bets": 39,
+    "wins": 19,
+    "losses": 20,
+    "hit": 0.48718,
+    "avgOdds": 2.50077,
+    "profit": 0.43,
+    "roi": 0.01103,
+    "roiLo": -0.37243,
+    "roiHi": 0.39448,
+    "pOneSided": 0.47753,
+    "expHit": 0.51416,
+    "clv": 0.05172,
+    "clvLo": 0.03021,
+    "clvHi": 0.07324,
+    "beatClose": 0.79487,
+    "bootLo": -0.3559,
+    "bootHi": 0.41077,
+    "bootP": 0.4777
+   },
+   "Premier League": {
+    "bets": 57,
+    "wins": 30,
+    "losses": 27,
+    "hit": 0.52632,
+    "avgOdds": 2.44053,
+    "profit": 9.07,
+    "roi": 0.15912,
+    "roiLo": -0.17913,
+    "roiHi": 0.49737,
+    "pOneSided": 0.17825,
+    "expHit": 0.50706,
+    "clv": 0.07482,
+    "clvLo": 0.04167,
+    "clvHi": 0.10796,
+    "beatClose": 0.75439,
+    "bootLo": -0.17177,
+    "bootHi": 0.50421,
+    "bootP": 0.1775
+   },
+   "Championship": {
+    "bets": 67,
+    "wins": 28,
+    "losses": 39,
+    "hit": 0.41791,
+    "avgOdds": 2.71597,
+    "profit": 6.03,
+    "roi": 0.09,
+    "roiLo": -0.23895,
+    "roiHi": 0.41895,
+    "pOneSided": 0.29589,
+    "expHit": 0.42035,
+    "clv": 0.04245,
+    "clvLo": 0.02635,
+    "clvHi": 0.05855,
+    "beatClose": 0.79104,
+    "bootLo": -0.22362,
+    "bootHi": 0.4245,
+    "bootP": 0.2958
+   },
+   "Ligue 1": {
+    "bets": 60,
+    "wins": 26,
+    "losses": 34,
+    "hit": 0.43333,
+    "avgOdds": 2.49767,
+    "profit": -9.45,
+    "roi": -0.1575,
+    "roiLo": -0.42385,
+    "roiHi": 0.10885,
+    "pOneSided": 0.87678,
+    "expHit": 0.4839,
+    "clv": 0.03334,
+    "clvLo": 0.01891,
+    "clvHi": 0.04776,
+    "beatClose": 0.75,
+    "bootLo": -0.41451,
+    "bootHi": 0.11517,
+    "bootP": 0.8812
+   },
+   "Serie A": {
+    "bets": 85,
+    "wins": 43,
+    "losses": 42,
+    "hit": 0.50588,
+    "avgOdds": 2.80047,
+    "profit": 26.98,
+    "roi": 0.31741,
+    "roiLo": 0.01002,
+    "roiHi": 0.62481,
+    "pOneSided": 0.02149,
+    "expHit": 0.42514,
+    "clv": 0.05974,
+    "clvLo": 0.0208,
+    "clvHi": 0.09868,
+    "beatClose": 0.76471,
+    "bootLo": 0.01799,
+    "bootHi": 0.62729,
+    "bootP": 0.0191
+   },
+   "Eredivisie": {
+    "bets": 19,
+    "wins": 8,
+    "losses": 11,
+    "hit": 0.42105,
+    "avgOdds": 2.57579,
+    "profit": -5.67,
+    "roi": -0.29842,
+    "roiLo": -0.68353,
+    "roiHi": 0.08669,
+    "pOneSided": 0.93559,
+    "expHit": 0.48889,
+    "clv": 0.00584,
+    "clvLo": -0.02763,
+    "clvHi": 0.03931,
+    "beatClose": 0.47368
+   },
+   "Primeira Liga": {
+    "bets": 37,
+    "wins": 16,
+    "losses": 21,
+    "hit": 0.43243,
+    "avgOdds": 2.55892,
+    "profit": -0.04,
+    "roi": -0.00108,
+    "roiLo": -0.40303,
+    "roiHi": 0.40087,
+    "pOneSided": 0.5021,
+    "expHit": 0.46991,
+    "clv": -0.00103,
+    "clvLo": -0.02474,
+    "clvHi": 0.02268,
+    "beatClose": 0.59459,
+    "bootLo": -0.38733,
+    "bootHi": 0.40784,
+    "bootP": 0.5084
+   },
+   "La Liga": {
+    "bets": 75,
+    "wins": 31,
+    "losses": 44,
+    "hit": 0.41333,
+    "avgOdds": 2.6488,
+    "profit": -7.32,
+    "roi": -0.0976,
+    "roiLo": -0.37089,
+    "roiHi": 0.17569,
+    "pOneSided": 0.75803,
+    "expHit": 0.45574,
+    "clv": 0.03987,
+    "clvLo": 0.02125,
+    "clvHi": 0.0585,
+    "beatClose": 0.74667,
+    "bootLo": -0.36253,
+    "bootHi": 0.17547,
+    "bootP": 0.7665
+   }
+  },
+  "byProbability": {
+   "10–20 %": {
+    "bets": 5,
+    "wins": 0,
+    "losses": 5,
+    "hit": 0,
+    "avgOdds": 5.82,
+    "profit": -5,
+    "roi": -1,
+    "roiLo": -1,
+    "roiHi": -1,
+    "pOneSided": 1,
+    "expHit": 0.18678,
+    "clv": 0.0663,
+    "clvLo": -0.05419,
+    "clvHi": 0.18679,
+    "beatClose": 0.8
+   },
+   "20–30 %": {
+    "bets": 86,
+    "wins": 20,
+    "losses": 66,
+    "hit": 0.23256,
+    "avgOdds": 3.83814,
+    "profit": -9.56,
+    "roi": -0.11116,
+    "roiLo": -0.45742,
+    "roiHi": 0.2351,
+    "pOneSided": 0.7354,
+    "expHit": 0.27669,
+    "clv": 0.03471,
+    "clvLo": 0.02081,
+    "clvHi": 0.0486,
+    "beatClose": 0.75581,
+    "bootLo": -0.44373,
+    "bootHi": 0.24629,
+    "bootP": 0.7399
+   },
+   "30–40 %": {
+    "bets": 105,
+    "wins": 37,
+    "losses": 68,
+    "hit": 0.35238,
+    "avgOdds": 3.23962,
+    "profit": 15.04,
+    "roi": 0.14324,
+    "roiLo": -0.15552,
+    "roiHi": 0.442,
+    "pOneSided": 0.17368,
+    "expHit": 0.32866,
+    "clv": 0.05399,
+    "clvLo": 0.03751,
+    "clvHi": 0.07046,
+    "beatClose": 0.79048,
+    "bootLo": -0.14734,
+    "bootHi": 0.44829,
+    "bootP": 0.1697
+   },
+   "40–50 %": {
+    "bets": 48,
+    "wins": 25,
+    "losses": 23,
+    "hit": 0.52083,
+    "avgOdds": 2.37062,
+    "profit": 11.53,
+    "roi": 0.24021,
+    "roiLo": -0.10283,
+    "roiHi": 0.58325,
+    "pOneSided": 0.08496,
+    "expHit": 0.454,
+    "clv": 0.05468,
+    "clvLo": 0.0289,
+    "clvHi": 0.08046,
+    "beatClose": 0.70833,
+    "bootLo": -0.10023,
+    "bootHi": 0.58083,
+    "bootP": 0.0797
+   },
+   "50–60 %": {
+    "bets": 90,
+    "wins": 52,
+    "losses": 38,
+    "hit": 0.57778,
+    "avgOdds": 1.91644,
+    "profit": 9.31,
+    "roi": 0.10344,
+    "roiLo": -0.09324,
+    "roiHi": 0.30013,
+    "pOneSided": 0.15131,
+    "expHit": 0.55001,
+    "clv": 0.03024,
+    "clvLo": 0.01151,
+    "clvHi": 0.04897,
+    "beatClose": 0.66667,
+    "bootLo": -0.09656,
+    "bootHi": 0.29767,
+    "bootP": 0.1558
+   },
+   "60–70 %": {
+    "bets": 62,
+    "wins": 36,
+    "losses": 26,
+    "hit": 0.58065,
+    "avgOdds": 1.66194,
+    "profit": -1.89,
+    "roi": -0.03048,
+    "roiLo": -0.25147,
+    "roiHi": 0.19051,
+    "pOneSided": 0.60656,
+    "expHit": 0.65312,
+    "clv": 0.06314,
+    "clvLo": 0.00907,
+    "clvHi": 0.11721,
+    "beatClose": 0.75806,
+    "bootLo": -0.24904,
+    "bootHi": 0.19195,
+    "bootP": 0.6062
+   },
+   "70–80 %": {
+    "bets": 39,
+    "wins": 29,
+    "losses": 10,
+    "hit": 0.74359,
+    "avgOdds": 1.40821,
+    "profit": 1.98,
+    "roi": 0.05077,
+    "roiLo": -0.14579,
+    "roiHi": 0.24732,
+    "pOneSided": 0.30634,
+    "expHit": 0.73833,
+    "clv": 0.02847,
+    "clvLo": 0.01518,
+    "clvHi": 0.04176,
+    "beatClose": 0.74359,
+    "bootLo": -0.16103,
+    "bootHi": 0.23795,
+    "bootP": 0.2854
+   },
+   "80–90 %": {
+    "bets": 3,
+    "wins": 1,
+    "losses": 2,
+    "hit": 0.33333,
+    "avgOdds": 1.3,
+    "profit": -1.7,
+    "roi": -0.56667,
+    "roiLo": -1.416,
+    "roiHi": 0.28267,
+    "pOneSided": 0.90451,
+    "expHit": 0.80373,
+    "clv": -0.02138,
+    "clvLo": -0.0972,
+    "clvHi": 0.05444,
+    "beatClose": 0.66667
+   },
+   "90–100 %": {
+    "bets": 1,
+    "wins": 1,
+    "losses": 0,
+    "hit": 1,
+    "avgOdds": 1.32,
+    "profit": 0.32,
+    "roi": 0.32,
+    "roiLo": 0.32,
+    "roiHi": 0.32,
+    "pOneSided": 0,
+    "expHit": 0.91451,
+    "clv": -0.02465,
+    "clvLo": null,
+    "clvHi": null,
+    "beatClose": 0
+   }
+  },
+  "byOdds": {
+   "1.30–1.99": {
+    "bets": 167,
+    "wins": 103,
+    "losses": 64,
+    "hit": 0.61677,
+    "avgOdds": 1.64868,
+    "profit": 1.35,
+    "roi": 0.00808,
+    "roiLo": -0.11513,
+    "roiHi": 0.1313,
+    "pOneSided": 0.44884,
+    "expHit": 0.64231,
+    "clv": 0.02468,
+    "clvLo": 0.0158,
+    "clvHi": 0.03356,
+    "beatClose": 0.70659,
+    "bootLo": -0.11581,
+    "bootHi": 0.12766,
+    "bootP": 0.4527
+   },
+   "2.00–2.99": {
+    "bets": 87,
+    "wins": 42,
+    "losses": 45,
+    "hit": 0.48276,
+    "avgOdds": 2.33368,
+    "profit": 8.06,
+    "roi": 0.09264,
+    "roiLo": -0.14847,
+    "roiHi": 0.33376,
+    "pOneSided": 0.2257,
+    "expHit": 0.4643,
+    "clv": 0.05301,
+    "clvLo": 0.03242,
+    "clvHi": 0.07359,
+    "beatClose": 0.72414,
+    "bootLo": -0.1438,
+    "bootHi": 0.32679,
+    "bootP": 0.2269
+   },
+   "3.00–3.99": {
+    "bets": 157,
+    "wins": 50,
+    "losses": 107,
+    "hit": 0.31847,
+    "avgOdds": 3.4372,
+    "profit": 12.04,
+    "roi": 0.07669,
+    "roiLo": -0.17095,
+    "roiHi": 0.32433,
+    "pOneSided": 0.27194,
+    "expHit": 0.30926,
+    "clv": 0.04967,
+    "clvLo": 0.03668,
+    "clvHi": 0.06267,
+    "beatClose": 0.79618,
+    "bootLo": -0.16446,
+    "bootHi": 0.32958,
+    "bootP": 0.2725
+   },
+   "4.00–6.00": {
+    "bets": 28,
+    "wins": 6,
+    "losses": 22,
+    "hit": 0.21429,
+    "avgOdds": 4.67107,
+    "profit": -1.42,
+    "roi": -0.05071,
+    "roiLo": -0.73963,
+    "roiHi": 0.6382,
+    "pOneSided": 0.55736,
+    "expHit": 0.24757,
+    "clv": 0.09771,
+    "clvLo": -0.02069,
+    "clvHi": 0.21611,
+    "beatClose": 0.64286,
+    "bootLo": -0.68214,
+    "bootHi": 0.6693,
+    "bootP": 0.5889
+   }
+  },
+  "bySelection": {
+   "koti": {
+    "bets": 185,
+    "wins": 99,
+    "losses": 86,
+    "hit": 0.53514,
+    "avgOdds": 2.05492,
+    "profit": 4.54,
+    "roi": 0.02454,
+    "roiLo": -0.12631,
+    "roiHi": 0.17539,
+    "pOneSided": 0.37492,
+    "expHit": 0.55926,
+    "clv": 0.04447,
+    "clvLo": 0.03029,
+    "clvHi": 0.05866,
+    "beatClose": 0.72432,
+    "bootLo": -0.12595,
+    "bootHi": 0.17411,
+    "bootP": 0.3776
+   },
+   "tasapeli": {
+    "bets": 140,
+    "wins": 38,
+    "losses": 102,
+    "hit": 0.27143,
+    "avgOdds": 3.54943,
+    "profit": -9.88,
+    "roi": -0.07057,
+    "roiLo": -0.32428,
+    "roiHi": 0.18313,
+    "pOneSided": 0.70719,
+    "expHit": 0.29899,
+    "clv": 0.03816,
+    "clvLo": 0.02949,
+    "clvHi": 0.04684,
+    "beatClose": 0.79286,
+    "bootLo": -0.32057,
+    "bootHi": 0.18894,
+    "bootP": 0.7111
+   },
+   "vieras": {
+    "bets": 114,
+    "wins": 64,
+    "losses": 50,
+    "hit": 0.5614,
+    "avgOdds": 2.38342,
+    "profit": 25.37,
+    "roi": 0.22254,
+    "roiLo": -0.00575,
+    "roiHi": 0.45084,
+    "pOneSided": 0.02803,
+    "expHit": 0.50723,
+    "clv": 0.04998,
+    "clvLo": 0.01903,
+    "clvHi": 0.08092,
+    "beatClose": 0.69298,
+    "bootLo": -0.00176,
+    "bootHi": 0.45526,
+    "bootP": 0.0257
+   }
+  },
+  "leaveOneLeagueOut": {
+   "Bundesliga": {
+    "bets": 400,
+    "wins": 182,
+    "losses": 218,
+    "hit": 0.455,
+    "avgOdds": 2.62815,
+    "profit": 19.6,
+    "roi": 0.049,
+    "roiLo": -0.0762,
+    "roiHi": 0.1742,
+    "pOneSided": 0.22151,
+    "expHit": 0.45773,
+    "clv": 0.04313,
+    "clvLo": 0.03194,
+    "clvHi": 0.05432,
+    "beatClose": 0.7325
+   },
+   "Premier League": {
+    "bets": 382,
+    "wins": 171,
+    "losses": 211,
+    "hit": 0.44764,
+    "avgOdds": 2.64314,
+    "profit": 10.96,
+    "roi": 0.02869,
+    "roiLo": -0.09842,
+    "roiHi": 0.1558,
+    "pOneSided": 0.32909,
+    "expHit": 0.45613,
+    "clv": 0.03928,
+    "clvLo": 0.02849,
+    "clvHi": 0.05006,
+    "beatClose": 0.7356
+   },
+   "Championship": {
+    "bets": 372,
+    "wins": 173,
+    "losses": 199,
+    "hit": 0.46505,
+    "avgOdds": 2.59898,
+    "profit": 14,
+    "roi": 0.03763,
+    "roiLo": -0.08979,
+    "roiHi": 0.16505,
+    "pOneSided": 0.28133,
+    "expHit": 0.47038,
+    "clv": 0.04415,
+    "clvLo": 0.03225,
+    "clvHi": 0.05605,
+    "beatClose": 0.72849
+   },
+   "Ligue 1": {
+    "bets": 379,
+    "wins": 175,
+    "losses": 204,
+    "hit": 0.46174,
+    "avgOdds": 2.6357,
+    "profit": 29.48,
+    "roi": 0.07778,
+    "roiLo": -0.05319,
+    "roiHi": 0.20876,
+    "pOneSided": 0.12222,
+    "expHit": 0.4594,
+    "clv": 0.04556,
+    "clvLo": 0.03377,
+    "clvHi": 0.05735,
+    "beatClose": 0.73615
+   },
+   "Serie A": {
+    "bets": 354,
+    "wins": 158,
+    "losses": 196,
+    "hit": 0.44633,
+    "avgOdds": 2.57274,
+    "profit": -6.95,
+    "roi": -0.01963,
+    "roiLo": -0.14663,
+    "roiHi": 0.10736,
+    "pOneSided": 0.61906,
+    "expHit": 0.47178,
+    "clv": 0.04008,
+    "clvLo": 0.03125,
+    "clvHi": 0.04892,
+    "beatClose": 0.73164
+   },
+   "Eredivisie": {
+    "bets": 420,
+    "wins": 193,
+    "losses": 227,
+    "hit": 0.45952,
+    "avgOdds": 2.61869,
+    "profit": 25.7,
+    "roi": 0.06119,
+    "roiLo": -0.06176,
+    "roiHi": 0.18414,
+    "pOneSided": 0.16466,
+    "expHit": 0.46156,
+    "clv": 0.04561,
+    "clvLo": 0.0349,
+    "clvHi": 0.05632,
+    "beatClose": 0.75
+   },
+   "Primeira Liga": {
+    "bets": 402,
+    "wins": 185,
+    "losses": 217,
+    "hit": 0.4602,
+    "avgOdds": 2.62216,
+    "profit": 20.07,
+    "roi": 0.04993,
+    "roiLo": -0.07472,
+    "roiHi": 0.17457,
+    "pOneSided": 0.2162,
+    "expHit": 0.46209,
+    "clv": 0.04802,
+    "clvLo": 0.03699,
+    "clvHi": 0.05906,
+    "beatClose": 0.75124
+   },
+   "La Liga": {
+    "bets": 364,
+    "wins": 170,
+    "losses": 194,
+    "hit": 0.46703,
+    "avgOdds": 2.61025,
+    "profit": 27.35,
+    "roi": 0.07514,
+    "roiLo": -0.05675,
+    "roiHi": 0.20702,
+    "pOneSided": 0.13207,
+    "expHit": 0.46419,
+    "clv": 0.04472,
+    "clvLo": 0.0328,
+    "clvHi": 0.05663,
+    "beatClose": 0.73626
+   }
+  },
+  "leaveOneSeasonOut": {
+   "2324": {
+    "bets": 315,
+    "wins": 150,
+    "losses": 165,
+    "hit": 0.47619,
+    "avgOdds": 2.46946,
+    "profit": 5.95,
+    "roi": 0.01889,
+    "roiLo": -0.11233,
+    "roiHi": 0.15011,
+    "pOneSided": 0.38892,
+    "expHit": 0.48648,
+    "clv": 0.04721,
+    "clvLo": 0.03359,
+    "clvHi": 0.06083,
+    "beatClose": 0.74603
+   },
+   "2425": {
+    "bets": 223,
+    "wins": 95,
+    "losses": 128,
+    "hit": 0.42601,
+    "avgOdds": 2.85072,
+    "profit": 23.54,
+    "roi": 0.10556,
+    "roiLo": -0.07854,
+    "roiHi": 0.28966,
+    "pOneSided": 0.13054,
+    "expHit": 0.42527,
+    "clv": 0.05678,
+    "clvLo": 0.03828,
+    "clvHi": 0.07527,
+    "beatClose": 0.74888
+   },
+   "2526": {
+    "bets": 370,
+    "wins": 171,
+    "losses": 199,
+    "hit": 0.46216,
+    "avgOdds": 2.60473,
+    "profit": 15.18,
+    "roi": 0.04103,
+    "roiLo": -0.08729,
+    "roiHi": 0.16934,
+    "pOneSided": 0.26544,
+    "expHit": 0.46513,
+    "clv": 0.03919,
+    "clvLo": 0.03092,
+    "clvHi": 0.04747,
+    "beatClose": 0.72703
+   },
+   "2627": {
+    "bets": 409,
+    "wins": 187,
+    "losses": 222,
+    "hit": 0.45721,
+    "avgOdds": 2.61377,
+    "profit": 15.42,
+    "roi": 0.0377,
+    "roiLo": -0.08535,
+    "roiHi": 0.16075,
+    "pOneSided": 0.27407,
+    "expHit": 0.46275,
+    "clv": 0.03856,
+    "clvLo": 0.02841,
+    "clvHi": 0.0487,
+    "beatClose": 0.73594
+   }
+  },
+  "dropBiggestWins": {
+   "top5": {
+    "bets": 434,
+    "wins": 196,
+    "losses": 238,
+    "hit": 0.45161,
+    "avgOdds": 2.59495,
+    "profit": 2.45,
+    "roi": 0.00565,
+    "roiLo": -0.10931,
+    "roiHi": 0.1206,
+    "pOneSided": 0.46166,
+    "expHit": 0.46525,
+    "clv": 0.04382,
+    "clvLo": 0.0334,
+    "clvHi": 0.05423,
+    "beatClose": 0.73963
+   },
+   "top10": {
+    "bets": 429,
+    "wins": 191,
+    "losses": 238,
+    "hit": 0.44522,
+    "avgOdds": 2.58159,
+    "profit": -11.26,
+    "roi": -0.02625,
+    "roiLo": -0.13908,
+    "roiHi": 0.08658,
+    "pOneSided": 0.67579,
+    "expHit": 0.4665,
+    "clv": 0.04017,
+    "clvLo": 0.03261,
+    "clvHi": 0.04773,
+    "beatClose": 0.73893
+   },
+   "top20": {
+    "bets": 419,
+    "wins": 181,
+    "losses": 238,
+    "hit": 0.43198,
+    "avgOdds": 2.55816,
+    "profit": -36.89,
+    "roi": -0.08804,
+    "roiLo": -0.19686,
+    "roiHi": 0.02077,
+    "pOneSided": 0.94362,
+    "expHit": 0.4706,
+    "clv": 0.03972,
+    "clvLo": 0.03203,
+    "clvHi": 0.04742,
+    "beatClose": 0.73508
+   }
+  },
+  "modelAgainstFlag": {
+   "with": {
+    "bets": 140,
+    "wins": 82,
+    "losses": 58,
+    "hit": 0.58571,
+    "avgOdds": 1.89836,
+    "profit": 11.11,
+    "roi": 0.07936,
+    "roiLo": -0.08723,
+    "roiHi": 0.24594,
+    "pOneSided": 0.17523,
+    "expHit": 0.59661,
+    "clv": 0.04978,
+    "clvLo": 0.0238,
+    "clvHi": 0.07575,
+    "beatClose": 0.72857
+   },
+   "without": {
+    "bets": 299,
+    "wins": 119,
+    "losses": 180,
+    "hit": 0.39799,
+    "avgOdds": 2.95324,
+    "profit": 8.92,
+    "roi": 0.02983,
+    "roiLo": -0.12655,
+    "roiHi": 0.18621,
+    "pOneSided": 0.35423,
+    "expHit": 0.40007,
+    "clv": 0.04113,
+    "clvLo": 0.03194,
+    "clvHi": 0.05032,
+    "beatClose": 0.74247
+   }
+  },
+  "avgEvClaimed": 0.05971,
+  "avgEvLowClaimed": 0.02534,
+  "bets": [
+   {
+    "id": "E0|1692403200000|Wolves|Brighton",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.5241,
+    "odds": 1.97,
+    "B365": 1.85,
+    "win": true,
+    "clv": 0.0589
+   },
+   {
+    "id": "E0|1693008000000|Bournemouth|Tottenham",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.5049,
+    "odds": 2.05,
+    "B365": 1.91,
+    "win": true,
+    "clv": -0.0354
+   },
+   {
+    "id": "E0|1695513600000|Arsenal|Tottenham",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5871,
+    "odds": 1.76,
+    "B365": 1.67,
+    "win": false,
+    "clv": 0.05
+   },
+   {
+    "id": "E0|1696636800000|Luton|Tottenham",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.6787,
+    "odds": 1.54,
+    "B365": 1.45,
+    "win": true,
+    "clv": 0.0476
+   },
+   {
+    "id": "E0|1699056000000|Fulham|Man United",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.2991,
+    "odds": 3.5,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.1212
+   },
+   {
+    "id": "E0|1699660800000|Wolves|Tottenham",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.3095,
+    "odds": 3.41,
+    "B365": 3.1,
+    "win": true,
+    "clv": 0.0566
+   },
+   {
+    "id": "E0|1699660800000|Man United|Luton",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.755,
+    "odds": 1.38,
+    "B365": 1.33,
+    "win": true,
+    "clv": 0.0551
+   },
+   {
+    "id": "E0|1701475200000|Newcastle|Man United",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5168,
+    "odds": 2,
+    "B365": 1.91,
+    "win": true,
+    "clv": -0.0189
+   },
+   {
+    "id": "E0|1701561600000|Bournemouth|Aston Villa",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.498,
+    "odds": 2.07,
+    "B365": 1.95,
+    "win": false,
+    "clv": -0.0745
+   },
+   {
+    "id": "E0|1701561600000|Man City|Tottenham",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.7781,
+    "odds": 1.34,
+    "B365": 1.29,
+    "win": false,
+    "clv": 0.0759
+   },
+   {
+    "id": "E0|1701820800000|Crystal Palace|Bournemouth",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.2978,
+    "odds": 3.6,
+    "B365": 3.1,
+    "win": true,
+    "clv": 0.0916
+   },
+   {
+    "id": "E0|1701820800000|Aston Villa|Man City",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.2171,
+    "odds": 4.9,
+    "B365": 4.75,
+    "win": true,
+    "clv": -0.1012
+   },
+   {
+    "id": "E0|1701820800000|Man United|Chelsea",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.4028,
+    "odds": 2.63,
+    "B365": 2.45,
+    "win": false,
+    "clv": 0.0312
+   },
+   {
+    "id": "E0|1702080000000|Crystal Palace|Liverpool",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.6532,
+    "odds": 1.63,
+    "B365": 1.5,
+    "win": true,
+    "clv": 0.0716
+   },
+   {
+    "id": "E0|1702771200000|Brentford|Aston Villa",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.297,
+    "odds": 3.5,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0688
+   },
+   {
+    "id": "E0|1702771200000|West Ham|Wolves",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.4618,
+    "odds": 2.27,
+    "B365": 2.15,
+    "win": true,
+    "clv": 0.1717
+   },
+   {
+    "id": "E0|1702771200000|Liverpool|Man United",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.7483,
+    "odds": 1.42,
+    "B365": 1.3,
+    "win": false,
+    "clv": 0.0539
+   },
+   {
+    "id": "E0|1703289600000|Liverpool|Arsenal",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.3412,
+    "odds": 3.05,
+    "B365": 2.8,
+    "win": false,
+    "clv": 0.0613
+   },
+   {
+    "id": "E0|1707523200000|Wolves|Brentford",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.2805,
+    "odds": 3.7,
+    "B365": 3.4,
+    "win": true,
+    "clv": 0.0935
+   },
+   {
+    "id": "E0|1709942400000|Man United|Everton",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5337,
+    "odds": 1.94,
+    "B365": 1.83,
+    "win": true,
+    "clv": -0.0241
+   },
+   {
+    "id": "E0|1713830400000|Arsenal|Chelsea",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.6817,
+    "odds": 1.52,
+    "B365": 1.44,
+    "win": true,
+    "clv": 0.0649
+   },
+   {
+    "id": "E0|1714176000000|West Ham|Liverpool",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.6584,
+    "odds": 1.58,
+    "B365": 1.5,
+    "win": false,
+    "clv": -0.002
+   },
+   {
+    "id": "E0|1714262400000|Nott'm Forest|Man City",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.7618,
+    "odds": 1.38,
+    "B365": 1.3,
+    "win": true,
+    "clv": 0.059
+   },
+   {
+    "id": "E0|1716076800000|Luton|Fulham",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2417,
+    "odds": 4.35,
+    "B365": 3.9,
+    "win": false,
+    "clv": 0.0498
+   },
+   {
+    "id": "E1|1691193600000|Middlesbrough|Millwall",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.2426,
+    "odds": 4.33,
+    "B365": 4.33,
+    "win": true,
+    "clv": 0.1042
+   },
+   {
+    "id": "E1|1691798400000|Rotherham|Blackburn",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2846,
+    "odds": 3.66,
+    "B365": 3.4,
+    "win": true,
+    "clv": 0.0161
+   },
+   {
+    "id": "E1|1693008000000|Millwall|Stoke",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.3009,
+    "odds": 3.7,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.2237
+   },
+   {
+    "id": "E1|1696032000000|Preston|West Brom",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2964,
+    "odds": 3.5,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0738
+   },
+   {
+    "id": "E1|1702339200000|Sunderland|Leeds",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.3378,
+    "odds": 3.23,
+    "B365": 2.8,
+    "win": true,
+    "clv": -0.1106
+   },
+   {
+    "id": "E1|1712361600000|QPR|Sheffield Weds",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2972,
+    "odds": 3.48,
+    "B365": 3.3,
+    "win": false,
+    "clv": -0.0275
+   },
+   {
+    "id": "E1|1712620800000|Preston|Huddersfield",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.3278,
+    "odds": 3.25,
+    "B365": 2.88,
+    "win": false,
+    "clv": 0.0339
+   },
+   {
+    "id": "E1|1712707200000|Swansea|Stoke",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.308,
+    "odds": 3.4,
+    "B365": 3.3,
+    "win": false,
+    "clv": -0.0149
+   },
+   {
+    "id": "E1|1713571200000|Stoke|Plymouth",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2909,
+    "odds": 3.68,
+    "B365": 3.5,
+    "win": false,
+    "clv": -0.064
+   },
+   {
+    "id": "E1|1714089600000|QPR|Leeds",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.62,
+    "odds": 1.68,
+    "B365": 1.57,
+    "win": false,
+    "clv": 0.0032
+   },
+   {
+    "id": "E1|1714176000000|Blackburn|Coventry",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.4523,
+    "odds": 2.32,
+    "B365": 2.15,
+    "win": false,
+    "clv": 0.0381
+   },
+   {
+    "id": "SP1|1691884800000|Celta|Osasuna",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3031,
+    "odds": 3.44,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0422
+   },
+   {
+    "id": "SP1|1695427200000|Osasuna|Sevilla",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.3255,
+    "odds": 3.2,
+    "B365": 2.88,
+    "win": false,
+    "clv": -0.0474
+   },
+   {
+    "id": "SP1|1697932800000|Las Palmas|Vallecano",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3112,
+    "odds": 3.34,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.0738
+   },
+   {
+    "id": "SP1|1699574400000|Ath Bilbao|Celta",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.1873,
+    "odds": 5.95,
+    "B365": 5,
+    "win": false,
+    "clv": 0.1211
+   },
+   {
+    "id": "SP1|1701561600000|Sevilla|Villarreal",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.4776,
+    "odds": 2.2,
+    "B365": 2,
+    "win": false,
+    "clv": 0.137
+   },
+   {
+    "id": "SP1|1702080000000|Villarreal|Sociedad",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.4527,
+    "odds": 2.31,
+    "B365": 2.1,
+    "win": true,
+    "clv": 0.0331
+   },
+   {
+    "id": "SP1|1702252800000|Granada|Ath Bilbao",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.5819,
+    "odds": 1.78,
+    "B365": 1.67,
+    "win": false,
+    "clv": -0.0948
+   },
+   {
+    "id": "SP1|1702684800000|Sevilla|Getafe",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.2194,
+    "odds": 5,
+    "B365": 4.2,
+    "win": true,
+    "clv": -0.0929
+   },
+   {
+    "id": "SP1|1704326400000|Sevilla|Ath Bilbao",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2976,
+    "odds": 3.54,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.054
+   },
+   {
+    "id": "SP1|1706313600000|Sociedad|Vallecano",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5891,
+    "odds": 1.75,
+    "B365": 1.67,
+    "win": false,
+    "clv": -0.056
+   },
+   {
+    "id": "SP1|1706400000000|Cadiz|Ath Bilbao",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.1831,
+    "odds": 6,
+    "B365": 5.5,
+    "win": false,
+    "clv": 0.113
+   },
+   {
+    "id": "SP1|1708041600000|Villarreal|Getafe",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.487,
+    "odds": 2.12,
+    "B365": 1.95,
+    "win": false,
+    "clv": -0.0006
+   },
+   {
+    "id": "SP1|1712966400000|Cadiz|Barcelona",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2729,
+    "odds": 3.8,
+    "B365": 3.6,
+    "win": false,
+    "clv": 0.0684
+   },
+   {
+    "id": "SP1|1713052800000|Las Palmas|Sevilla",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3107,
+    "odds": 3.41,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0244
+   },
+   {
+    "id": "SP1|1713744000000|Sevilla|Mallorca",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3188,
+    "odds": 3.34,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.03
+   },
+   {
+    "id": "SP1|1714089600000|Sociedad|Real Madrid",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.3901,
+    "odds": 2.7,
+    "B365": 2.45,
+    "win": false,
+    "clv": 0.1142
+   },
+   {
+    "id": "SP1|1715472000000|Ath Madrid|Celta",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2126,
+    "odds": 5,
+    "B365": 4.75,
+    "win": false,
+    "clv": -0.0804
+   },
+   {
+    "id": "SP1|1716076800000|Granada|Celta",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.4899,
+    "odds": 2.12,
+    "B365": 2,
+    "win": true,
+    "clv": -0.0054
+   },
+   {
+    "id": "SP1|1716076800000|Valencia|Girona",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.4281,
+    "odds": 2.44,
+    "B365": 2.3,
+    "win": true,
+    "clv": 0.227
+   },
+   {
+    "id": "SP1|1716595200000|Real Madrid|Betis",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.7308,
+    "odds": 1.42,
+    "B365": 1.33,
+    "win": false,
+    "clv": 0.1685
+   },
+   {
+    "id": "I1|1692489600000|Sassuolo|Atalanta",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.2847,
+    "odds": 3.65,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0058
+   },
+   {
+    "id": "I1|1692489600000|Lecce|Lazio",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2922,
+    "odds": 3.56,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0395
+   },
+   {
+    "id": "I1|1692489600000|Udinese|Juventus",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.5329,
+    "odds": 1.95,
+    "B365": 1.83,
+    "win": true,
+    "clv": -0.0731
+   },
+   {
+    "id": "I1|1693612800000|Bologna|Cagliari",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2639,
+    "odds": 4,
+    "B365": 3.75,
+    "win": false,
+    "clv": -0.0053
+   },
+   {
+    "id": "I1|1695772800000|Empoli|Salernitana",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.301,
+    "odds": 3.52,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0784
+   },
+   {
+    "id": "I1|1696118400000|Udinese|Genoa",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3106,
+    "odds": 3.35,
+    "B365": 3.1,
+    "win": true,
+    "clv": -0.004
+   },
+   {
+    "id": "I1|1696204800000|Torino|Verona",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5305,
+    "odds": 1.99,
+    "B365": 1.85,
+    "win": false,
+    "clv": 0.112
+   },
+   {
+    "id": "I1|1696550400000|Empoli|Udinese",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2943,
+    "odds": 3.52,
+    "B365": 3.25,
+    "win": true,
+    "clv": 0.0135
+   },
+   {
+    "id": "I1|1698019200000|Udinese|Lecce",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3035,
+    "odds": 3.5,
+    "B365": 3.3,
+    "win": true,
+    "clv": 0.047
+   },
+   {
+    "id": "I1|1699574400000|Genoa|Verona",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5098,
+    "odds": 2.09,
+    "B365": 1.91,
+    "win": true,
+    "clv": 0.097
+   },
+   {
+    "id": "I1|1700956800000|Cagliari|Monza",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2965,
+    "odds": 3.58,
+    "B365": 3.25,
+    "win": true,
+    "clv": 0.0691
+   },
+   {
+    "id": "I1|1701043200000|Verona|Lecce",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3225,
+    "odds": 3.23,
+    "B365": 3,
+    "win": true,
+    "clv": 0.0408
+   },
+   {
+    "id": "I1|1701561600000|Lecce|Bologna",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3127,
+    "odds": 3.37,
+    "B365": 3.2,
+    "win": true,
+    "clv": 0.077
+   },
+   {
+    "id": "I1|1701993600000|Juventus|Napoli",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.4244,
+    "odds": 2.5,
+    "B365": 2.25,
+    "win": true,
+    "clv": 0.0675
+   },
+   {
+    "id": "I1|1702252800000|Cagliari|Sassuolo",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.4152,
+    "odds": 2.6,
+    "B365": 2.3,
+    "win": true,
+    "clv": -0.0071
+   },
+   {
+    "id": "I1|1703289600000|Bologna|Atalanta",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3114,
+    "odds": 3.37,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0534
+   },
+   {
+    "id": "I1|1704412800000|Bologna|Genoa",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.2209,
+    "odds": 4.75,
+    "B365": 4.33,
+    "win": false,
+    "clv": 0.2037
+   },
+   {
+    "id": "I1|1705104000000|Verona|Empoli",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3006,
+    "odds": 3.49,
+    "B365": 3.25,
+    "win": false,
+    "clv": 0.0191
+   },
+   {
+    "id": "I1|1705363200000|Juventus|Sassuolo",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.7112,
+    "odds": 1.46,
+    "B365": 1.4,
+    "win": true,
+    "clv": 0.0286
+   },
+   {
+    "id": "I1|1706918400000|Empoli|Genoa",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3163,
+    "odds": 3.35,
+    "B365": 3,
+    "win": true,
+    "clv": 0.105
+   },
+   {
+    "id": "I1|1706918400000|Udinese|Monza",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2926,
+    "odds": 3.56,
+    "B365": 3.3,
+    "win": true,
+    "clv": 0.0541
+   },
+   {
+    "id": "I1|1707609600000|Monza|Verona",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2968,
+    "odds": 3.52,
+    "B365": 3.4,
+    "win": true,
+    "clv": 0.0845
+   },
+   {
+    "id": "I1|1709251200000|Lazio|Milan",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.4442,
+    "odds": 2.35,
+    "B365": 2.2,
+    "win": true,
+    "clv": -0.0459
+   },
+   {
+    "id": "I1|1709856000000|Napoli|Torino",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.554,
+    "odds": 1.92,
+    "B365": 1.75,
+    "win": false,
+    "clv": 0.1103
+   },
+   {
+    "id": "I1|1710028800000|Lecce|Verona",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3124,
+    "odds": 3.4,
+    "B365": 3.25,
+    "win": false,
+    "clv": 0.0474
+   },
+   {
+    "id": "I1|1710028800000|Fiorentina|Roma",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2944,
+    "odds": 3.52,
+    "B365": 3.3,
+    "win": true,
+    "clv": 0.0546
+   },
+   {
+    "id": "I1|1711929600000|Cagliari|Verona",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3016,
+    "odds": 3.52,
+    "B365": 3.2,
+    "win": true,
+    "clv": 0.0907
+   },
+   {
+    "id": "I1|1711929600000|Sassuolo|Udinese",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2974,
+    "odds": 3.52,
+    "B365": 3.25,
+    "win": true,
+    "clv": 0.0387
+   },
+   {
+    "id": "I1|1712448000000|Verona|Genoa",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3257,
+    "odds": 3.21,
+    "B365": 3,
+    "win": false,
+    "clv": 0.0665
+   },
+   {
+    "id": "I1|1713571200000|Verona|Udinese",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3168,
+    "odds": 3.34,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.1128
+   },
+   {
+    "id": "I1|1714348800000|Genoa|Cagliari",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3098,
+    "odds": 3.39,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.0021
+   },
+   {
+    "id": "I1|1715558400000|Lecce|Udinese",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3212,
+    "odds": 3.24,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.0381
+   },
+   {
+    "id": "D1|1692316800000|Werder Bremen|Bayern Munich",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.7478,
+    "odds": 1.4,
+    "B365": 1.3,
+    "win": true,
+    "clv": 0.0544
+   },
+   {
+    "id": "D1|1695513600000|Ein Frankfurt|Freiburg",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.2823,
+    "odds": 3.7,
+    "B365": 3.4,
+    "win": false,
+    "clv": 0.0383
+   },
+   {
+    "id": "D1|1699056000000|Mainz|RB Leipzig",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.6241,
+    "odds": 1.73,
+    "B365": 1.6,
+    "win": false,
+    "clv": -0.044
+   },
+   {
+    "id": "D1|1702080000000|Ein Frankfurt|Bayern Munich",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.7552,
+    "odds": 1.4,
+    "B365": 1.3,
+    "win": false,
+    "clv": 0.0474
+   },
+   {
+    "id": "D1|1702080000000|Wolfsburg|Freiburg",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.3214,
+    "odds": 3.28,
+    "B365": 3.1,
+    "win": true,
+    "clv": -0.063
+   },
+   {
+    "id": "D1|1702080000000|Dortmund|RB Leipzig",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.3781,
+    "odds": 2.8,
+    "B365": 2.55,
+    "win": true,
+    "clv": 0.0933
+   },
+   {
+    "id": "D1|1702166400000|FC Koln|Mainz",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.3278,
+    "odds": 3.2,
+    "B365": 3,
+    "win": false,
+    "clv": 0.1786
+   },
+   {
+    "id": "D1|1702771200000|Bayern Munich|Stuttgart",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.6857,
+    "odds": 1.51,
+    "B365": 1.45,
+    "win": true,
+    "clv": -0.0459
+   },
+   {
+    "id": "D1|1702944000000|Hoffenheim|Darmstadt",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.6831,
+    "odds": 1.56,
+    "B365": 1.44,
+    "win": false,
+    "clv": 0.0191
+   },
+   {
+    "id": "D1|1703030400000|Ein Frankfurt|M'gladbach",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5229,
+    "odds": 1.98,
+    "B365": 1.83,
+    "win": true,
+    "clv": 0.1198
+   },
+   {
+    "id": "D1|1707436800000|Dortmund|Freiburg",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.6734,
+    "odds": 1.53,
+    "B365": 1.45,
+    "win": true,
+    "clv": 0.0255
+   },
+   {
+    "id": "D1|1714176000000|Leverkusen|Stuttgart",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.2222,
+    "odds": 4.75,
+    "B365": 4.33,
+    "win": false,
+    "clv": 0.1011
+   },
+   {
+    "id": "D1|1715385600000|RB Leipzig|Werder Bremen",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.7665,
+    "odds": 1.35,
+    "B365": 1.29,
+    "win": false,
+    "clv": -0.0356
+   },
+   {
+    "id": "D1|1715990400000|Union Berlin|Freiburg",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.281,
+    "odds": 3.7,
+    "B365": 3.4,
+    "win": false,
+    "clv": -0.0668
+   },
+   {
+    "id": "D1|1715990400000|Werder Bremen|Bochum",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2636,
+    "odds": 3.99,
+    "B365": 3.6,
+    "win": false,
+    "clv": -0.0142
+   },
+   {
+    "id": "F1|1691884800000|Strasbourg|Lyon",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2723,
+    "odds": 3.85,
+    "B365": 3.6,
+    "win": false,
+    "clv": 0.0402
+   },
+   {
+    "id": "F1|1694908800000|Reims|Brest",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2667,
+    "odds": 3.93,
+    "B365": 3.6,
+    "win": false,
+    "clv": 0.0613
+   },
+   {
+    "id": "F1|1695945600000|Strasbourg|Lens",
+    "season": "2324",
+    "sel": "A",
+    "p": 0.4615,
+    "odds": 2.27,
+    "B365": 2.05,
+    "win": true,
+    "clv": 0.1069
+   },
+   {
+    "id": "F1|1696636800000|Reims|Monaco",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2665,
+    "odds": 3.91,
+    "B365": 3.6,
+    "win": false,
+    "clv": 0.011
+   },
+   {
+    "id": "F1|1700956800000|Lyon|Lille",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2938,
+    "odds": 3.6,
+    "B365": 3.3,
+    "win": false,
+    "clv": -0.0263
+   },
+   {
+    "id": "F1|1701907200000|Brest|Strasbourg",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.537,
+    "odds": 2.01,
+    "B365": 1.83,
+    "win": false,
+    "clv": 0.0347
+   },
+   {
+    "id": "F1|1703030400000|Lyon|Nantes",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5782,
+    "odds": 1.85,
+    "B365": 1.67,
+    "win": true,
+    "clv": -0.0647
+   },
+   {
+    "id": "F1|1710633600000|Clermont|Le Havre",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3116,
+    "odds": 3.36,
+    "B365": 3.25,
+    "win": false,
+    "clv": 0.0429
+   },
+   {
+    "id": "F1|1714262400000|Strasbourg|Nice",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2994,
+    "odds": 3.47,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0215
+   },
+   {
+    "id": "N1|1692489600000|Waalwijk|AZ Alkmaar",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.1859,
+    "odds": 5.75,
+    "B365": 5.75,
+    "win": false,
+    "clv": 0.0331
+   },
+   {
+    "id": "N1|1697932800000|Excelsior|Zwolle",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2602,
+    "odds": 4,
+    "B365": 4,
+    "win": false,
+    "clv": -0.0076
+   },
+   {
+    "id": "N1|1714262400000|Zwolle|Heracles",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2624,
+    "odds": 4,
+    "B365": 3.8,
+    "win": false,
+    "clv": -0.0068
+   },
+   {
+    "id": "P1|1692576000000|Famalicao|Moreirense",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5026,
+    "odds": 2.06,
+    "B365": 1.95,
+    "win": false,
+    "clv": -0.1466
+   },
+   {
+    "id": "P1|1693094400000|Guimaraes|Vizela",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5109,
+    "odds": 2.05,
+    "B365": 1.85,
+    "win": true,
+    "clv": -0.0532
+   },
+   {
+    "id": "P1|1695945600000|Benfica|Porto",
+    "season": "2324",
+    "sel": "H",
+    "p": 0.5098,
+    "odds": 2.07,
+    "B365": 1.91,
+    "win": true,
+    "clv": 0.0816
+   },
+   {
+    "id": "P1|1707523200000|Boavista|Estoril",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2841,
+    "odds": 3.66,
+    "B365": 3.25,
+    "win": false,
+    "clv": 0.029
+   },
+   {
+    "id": "P1|1712361600000|Rio Ave|Gil Vicente",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3186,
+    "odds": 3.3,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0825
+   },
+   {
+    "id": "P1|1712534400000|Casa Pia|Estoril",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3342,
+    "odds": 3.22,
+    "B365": 3.1,
+    "win": true,
+    "clv": 0.0416
+   },
+   {
+    "id": "P1|1713052800000|Estrela|Rio Ave",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3243,
+    "odds": 3.25,
+    "B365": 3.25,
+    "win": true,
+    "clv": 0.0552
+   },
+   {
+    "id": "P1|1714867200000|Farense|Estoril",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.3235,
+    "odds": 3.4,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0289
+   },
+   {
+    "id": "P1|1715472000000|Gil Vicente|Farense",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2899,
+    "odds": 3.62,
+    "B365": 3.5,
+    "win": false,
+    "clv": -0.1515
+   },
+   {
+    "id": "P1|1715990400000|Moreirense|Estoril",
+    "season": "2324",
+    "sel": "D",
+    "p": 0.2973,
+    "odds": 3.5,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0215
+   },
+   {
+    "id": "E0|1723852800000|Everton|Brighton",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2855,
+    "odds": 3.66,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0403
+   },
+   {
+    "id": "E0|1724457600000|Aston Villa|Arsenal",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.56,
+    "odds": 1.84,
+    "B365": 1.75,
+    "win": true,
+    "clv": 0.0405
+   },
+   {
+    "id": "E0|1725148800000|Man United|Liverpool",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.544,
+    "odds": 1.9,
+    "B365": 1.85,
+    "win": true,
+    "clv": -0.0678
+   },
+   {
+    "id": "E0|1726963200000|Brighton|Nott'm Forest",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5534,
+    "odds": 2.44,
+    "B365": 1.75,
+    "win": false,
+    "clv": 0.3021
+   },
+   {
+    "id": "E0|1729987200000|Chelsea|Newcastle",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.567,
+    "odds": 1.82,
+    "B365": 1.73,
+    "win": true,
+    "clv": -0.0183
+   },
+   {
+    "id": "E0|1731110400000|Crystal Palace|Fulham",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2781,
+    "odds": 3.73,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0966
+   },
+   {
+    "id": "E0|1731196800000|Nott'm Forest|Newcastle",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.292,
+    "odds": 3.57,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0506
+   },
+   {
+    "id": "E0|1732320000000|Arsenal|Nott'm Forest",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7228,
+    "odds": 1.43,
+    "B365": 1.38,
+    "win": true,
+    "clv": 0.0009
+   },
+   {
+    "id": "E0|1732320000000|Fulham|Wolves",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6056,
+    "odds": 1.71,
+    "B365": 1.62,
+    "win": false,
+    "clv": 0.072
+   },
+   {
+    "id": "E0|1732924800000|Crystal Palace|Newcastle",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2713,
+    "odds": 4.1,
+    "B365": 3.6,
+    "win": true,
+    "clv": 0.1251
+   },
+   {
+    "id": "E0|1733270400000|Man City|Nott'm Forest",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7329,
+    "odds": 1.41,
+    "B365": 1.36,
+    "win": true,
+    "clv": 0.0629
+   },
+   {
+    "id": "E0|1734739200000|Crystal Palace|Arsenal",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6461,
+    "odds": 1.61,
+    "B365": 1.55,
+    "win": true,
+    "clv": 0.0807
+   },
+   {
+    "id": "E0|1735689600000|Brentford|Arsenal",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6914,
+    "odds": 1.49,
+    "B365": 1.44,
+    "win": true,
+    "clv": -0.0589
+   },
+   {
+    "id": "E0|1736812800000|Chelsea|Bournemouth",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6663,
+    "odds": 1.61,
+    "B365": 1.48,
+    "win": false,
+    "clv": 0.029
+   },
+   {
+    "id": "E0|1737158400000|Brentford|Liverpool",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6964,
+    "odds": 1.49,
+    "B365": 1.42,
+    "win": true,
+    "clv": -0.0134
+   },
+   {
+    "id": "E0|1737158400000|Leicester|Fulham",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5469,
+    "odds": 1.9,
+    "B365": 1.8,
+    "win": true,
+    "clv": 0.0302
+   },
+   {
+    "id": "E0|1737244800000|Everton|Tottenham",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2774,
+    "odds": 3.77,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0415
+   },
+   {
+    "id": "E0|1737763200000|Southampton|Newcastle",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.7018,
+    "odds": 1.47,
+    "B365": 1.42,
+    "win": true,
+    "clv": -0.0134
+   },
+   {
+    "id": "E0|1739577600000|Crystal Palace|Everton",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5526,
+    "odds": 1.87,
+    "B365": 1.8,
+    "win": false,
+    "clv": -0.0828
+   },
+   {
+    "id": "E0|1744416000000|Southampton|Aston Villa",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2051,
+    "odds": 5.6,
+    "B365": 4.2,
+    "win": false,
+    "clv": 0.1463
+   },
+   {
+    "id": "E1|1723248000000|Middlesbrough|Swansea",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.548,
+    "odds": 1.91,
+    "B365": 1.8,
+    "win": true,
+    "clv": 0.1289
+   },
+   {
+    "id": "E1|1728086400000|Burnley|Preston",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5999,
+    "odds": 1.73,
+    "B365": 1.67,
+    "win": false,
+    "clv": -0.0591
+   },
+   {
+    "id": "E1|1728086400000|Coventry|Sheffield Weds",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5412,
+    "odds": 1.95,
+    "B365": 1.85,
+    "win": false,
+    "clv": 0.0734
+   },
+   {
+    "id": "E1|1729900800000|West Brom|Cardiff",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5925,
+    "odds": 1.74,
+    "B365": 1.65,
+    "win": false,
+    "clv": -0.0897
+   },
+   {
+    "id": "E1|1730505600000|Hull|Portsmouth",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5996,
+    "odds": 1.72,
+    "B365": 1.67,
+    "win": false,
+    "clv": 0.0469
+   },
+   {
+    "id": "E1|1730505600000|Preston|Bristol City",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3098,
+    "odds": 3.4,
+    "B365": 3.4,
+    "win": false,
+    "clv": 0.0494
+   },
+   {
+    "id": "E1|1730764800000|Bristol City|Sheffield United",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.4112,
+    "odds": 2.52,
+    "B365": 2.3,
+    "win": true,
+    "clv": 0.0493
+   },
+   {
+    "id": "E1|1732579200000|Sheffield United|Oxford",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7063,
+    "odds": 1.46,
+    "B365": 1.4,
+    "win": true,
+    "clv": 0.0049
+   },
+   {
+    "id": "E1|1732579200000|Watford|Bristol City",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.4403,
+    "odds": 2.41,
+    "B365": 2.2,
+    "win": true,
+    "clv": -0.0108
+   },
+   {
+    "id": "E1|1732665600000|Cardiff|QPR",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5061,
+    "odds": 2.05,
+    "B365": 1.95,
+    "win": false,
+    "clv": -0.0318
+   },
+   {
+    "id": "E1|1732924800000|Preston|West Brom",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3011,
+    "odds": 3.5,
+    "B365": 3.5,
+    "win": true,
+    "clv": 0.0227
+   },
+   {
+    "id": "E1|1733011200000|Derby|Sheffield Weds",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.306,
+    "odds": 3.4,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0633
+   },
+   {
+    "id": "E1|1735689600000|Burnley|Stoke",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6396,
+    "odds": 1.62,
+    "B365": 1.53,
+    "win": false,
+    "clv": 0.047
+   },
+   {
+    "id": "E1|1735948800000|Blackburn|Burnley",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.309,
+    "odds": 3.4,
+    "B365": 3.4,
+    "win": false,
+    "clv": 0.0701
+   },
+   {
+    "id": "E1|1737158400000|Sheffield United|Norwich",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.4705,
+    "odds": 2.2,
+    "B365": 2.1,
+    "win": true,
+    "clv": 0.0637
+   },
+   {
+    "id": "E1|1737417600000|Hull|QPR",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.46,
+    "odds": 2.25,
+    "B365": 2.1,
+    "win": false,
+    "clv": -0.0292
+   },
+   {
+    "id": "E1|1737763200000|Luton|Millwall",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3142,
+    "odds": 3.3,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0646
+   },
+   {
+    "id": "E1|1738713600000|Coventry|Leeds",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5285,
+    "odds": 1.95,
+    "B365": 1.85,
+    "win": true,
+    "clv": 0.0488
+   },
+   {
+    "id": "E1|1740268800000|Watford|Luton",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.298,
+    "odds": 3.5,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0298
+   },
+   {
+    "id": "E1|1741910400000|Bristol City|Norwich",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.474,
+    "odds": 2.2,
+    "B365": 2.1,
+    "win": true,
+    "clv": 0.0087
+   },
+   {
+    "id": "E1|1743811200000|Plymouth|Norwich",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5508,
+    "odds": 1.9,
+    "B365": 1.8,
+    "win": false,
+    "clv": 0.0332
+   },
+   {
+    "id": "E1|1744070400000|Sheffield United|Millwall",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6051,
+    "odds": 1.73,
+    "B365": 1.62,
+    "win": false,
+    "clv": 0.0677
+   },
+   {
+    "id": "E1|1744416000000|Portsmouth|Derby",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3221,
+    "odds": 3.25,
+    "B365": 3.25,
+    "win": true,
+    "clv": 0.0769
+   },
+   {
+    "id": "E1|1745193600000|Portsmouth|Watford",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.4902,
+    "odds": 2.12,
+    "B365": 2,
+    "win": true,
+    "clv": 0.1455
+   },
+   {
+    "id": "E1|1745193600000|QPR|Swansea",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3061,
+    "odds": 3.5,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0805
+   },
+   {
+    "id": "E1|1745539200000|Stoke|Sheffield United",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.3989,
+    "odds": 2.63,
+    "B365": 2.35,
+    "win": false,
+    "clv": 0.0399
+   },
+   {
+    "id": "SP1|1723680000000|Ath Bilbao|Getafe",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6719,
+    "odds": 1.58,
+    "B365": 1.48,
+    "win": false,
+    "clv": -0.034
+   },
+   {
+    "id": "SP1|1724716800000|Vallecano|Barcelona",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6076,
+    "odds": 1.73,
+    "B365": 1.62,
+    "win": true,
+    "clv": 0.0061
+   },
+   {
+    "id": "SP1|1726358400000|Ath Madrid|Valencia",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7431,
+    "odds": 1.39,
+    "B365": 1.33,
+    "win": true,
+    "clv": -0.0142
+   },
+   {
+    "id": "SP1|1726531200000|Mallorca|Sociedad",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3472,
+    "odds": 2.99,
+    "B365": 2.75,
+    "win": false,
+    "clv": 0.0938
+   },
+   {
+    "id": "SP1|1726617600000|Betis|Getafe",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5037,
+    "odds": 2.06,
+    "B365": 1.91,
+    "win": true,
+    "clv": 0.0474
+   },
+   {
+    "id": "SP1|1726876800000|Valladolid|Sociedad",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3175,
+    "odds": 3.33,
+    "B365": 3,
+    "win": true,
+    "clv": 0.0554
+   },
+   {
+    "id": "SP1|1726963200000|Getafe|Leganes",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3425,
+    "odds": 3.1,
+    "B365": 2.8,
+    "win": true,
+    "clv": 0.0664
+   },
+   {
+    "id": "SP1|1727308800000|Espanol|Villarreal",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2805,
+    "odds": 3.73,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0128
+   },
+   {
+    "id": "SP1|1727568000000|Betis|Espanol",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6054,
+    "odds": 1.73,
+    "B365": 1.65,
+    "win": true,
+    "clv": 0.1309
+   },
+   {
+    "id": "SP1|1727654400000|Villarreal|Las Palmas",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6782,
+    "odds": 1.52,
+    "B365": 1.45,
+    "win": true,
+    "clv": -0.0101
+   },
+   {
+    "id": "SP1|1728172800000|Sevilla|Betis",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3038,
+    "odds": 3.42,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0275
+   },
+   {
+    "id": "SP1|1729296000000|Ath Bilbao|Espanol",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6915,
+    "odds": 1.5,
+    "B365": 1.45,
+    "win": true,
+    "clv": 0.0489
+   },
+   {
+    "id": "SP1|1729296000000|Celta|Real Madrid",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6288,
+    "odds": 1.64,
+    "B365": 1.6,
+    "win": true,
+    "clv": 0.0356
+   },
+   {
+    "id": "SP1|1729382400000|Villarreal|Getafe",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5794,
+    "odds": 1.8,
+    "B365": 1.67,
+    "win": false,
+    "clv": -0.0503
+   },
+   {
+    "id": "SP1|1729468800000|Valencia|Las Palmas",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6089,
+    "odds": 1.75,
+    "B365": 1.62,
+    "win": false,
+    "clv": -0.1097
+   },
+   {
+    "id": "SP1|1729987200000|Getafe|Valencia",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.4485,
+    "odds": 2.33,
+    "B365": 2.1,
+    "win": false,
+    "clv": 0.0667
+   },
+   {
+    "id": "SP1|1730505600000|Girona|Leganes",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5795,
+    "odds": 1.78,
+    "B365": 1.7,
+    "win": true,
+    "clv": 0.0166
+   },
+   {
+    "id": "SP1|1731024000000|Vallecano|Las Palmas",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5278,
+    "odds": 1.96,
+    "B365": 1.83,
+    "win": false,
+    "clv": 0.0171
+   },
+   {
+    "id": "SP1|1731196800000|Mallorca|Ath Madrid",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3272,
+    "odds": 3.25,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.0787
+   },
+   {
+    "id": "SP1|1731196800000|Valladolid|Ath Bilbao",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5288,
+    "odds": 1.97,
+    "B365": 1.85,
+    "win": false,
+    "clv": 0.0009
+   },
+   {
+    "id": "SP1|1732320000000|Girona|Espanol",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.598,
+    "odds": 1.74,
+    "B365": 1.67,
+    "win": true,
+    "clv": -0.0459
+   },
+   {
+    "id": "SP1|1732406400000|Leganes|Real Madrid",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.7217,
+    "odds": 1.45,
+    "B365": 1.42,
+    "win": true,
+    "clv": 0.0601
+   },
+   {
+    "id": "SP1|1734739200000|Getafe|Mallorca",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.354,
+    "odds": 2.95,
+    "B365": 2.75,
+    "win": false,
+    "clv": 0.0976
+   },
+   {
+    "id": "SP1|1736553600000|Sevilla|Valencia",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.2528,
+    "odds": 4.22,
+    "B365": 4,
+    "win": false,
+    "clv": 0.0077
+   },
+   {
+    "id": "SP1|1736640000000|Ath Madrid|Osasuna",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7739,
+    "odds": 1.34,
+    "B365": 1.33,
+    "win": true,
+    "clv": -0.0054
+   },
+   {
+    "id": "SP1|1737072000000|Espanol|Valladolid",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5519,
+    "odds": 1.87,
+    "B365": 1.75,
+    "win": true,
+    "clv": 0.0085
+   },
+   {
+    "id": "SP1|1739577600000|Leganes|Alaves",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3304,
+    "odds": 3.15,
+    "B365": 2.9,
+    "win": true,
+    "clv": 0.0495
+   },
+   {
+    "id": "SP1|1740182400000|Vallecano|Villarreal",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2842,
+    "odds": 3.71,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0838
+   },
+   {
+    "id": "SP1|1741910400000|Las Palmas|Alaves",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.3316,
+    "odds": 3.17,
+    "B365": 2.88,
+    "win": false,
+    "clv": 0.0644
+   },
+   {
+    "id": "SP1|1743206400000|Alaves|Vallecano",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.4506,
+    "odds": 2.3,
+    "B365": 2.15,
+    "win": false,
+    "clv": 0.0582
+   },
+   {
+    "id": "SP1|1743292800000|Ath Bilbao|Osasuna",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6819,
+    "odds": 1.55,
+    "B365": 1.45,
+    "win": false,
+    "clv": 0.0162
+   },
+   {
+    "id": "SP1|1743292800000|Betis|Sevilla",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5253,
+    "odds": 2,
+    "B365": 1.83,
+    "win": true,
+    "clv": 0.1033
+   },
+   {
+    "id": "SP1|1743724800000|Vallecano|Espanol",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5893,
+    "odds": 1.8,
+    "B365": 1.65,
+    "win": false,
+    "clv": 0.0543
+   },
+   {
+    "id": "SP1|1744934400000|Espanol|Getafe",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3534,
+    "odds": 2.96,
+    "B365": 2.63,
+    "win": false,
+    "clv": 0.0822
+   },
+   {
+    "id": "SP1|1745020800000|Barcelona|Celta",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7728,
+    "odds": 1.34,
+    "B365": 1.3,
+    "win": true,
+    "clv": 0.0577
+   },
+   {
+    "id": "SP1|1745020800000|Mallorca|Leganes",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5283,
+    "odds": 1.96,
+    "B365": 1.85,
+    "win": false,
+    "clv": 0.0448
+   },
+   {
+    "id": "SP1|1745107200000|Valladolid|Osasuna",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2784,
+    "odds": 3.75,
+    "B365": 3.4,
+    "win": false,
+    "clv": -0.0389
+   },
+   {
+    "id": "SP1|1745107200000|Villarreal|Sociedad",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5867,
+    "odds": 1.76,
+    "B365": 1.7,
+    "win": false,
+    "clv": 0.0437
+   },
+   {
+    "id": "SP1|1745107200000|Sevilla|Alaves",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3185,
+    "odds": 3.29,
+    "B365": 3.1,
+    "win": true,
+    "clv": 0.0802
+   },
+   {
+    "id": "SP1|1745452800000|Ath Madrid|Vallecano",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6412,
+    "odds": 1.61,
+    "B365": 1.53,
+    "win": true,
+    "clv": 0.0479
+   },
+   {
+    "id": "SP1|1746230400000|Las Palmas|Valencia",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.352,
+    "odds": 3,
+    "B365": 2.7,
+    "win": true,
+    "clv": -0.0134
+   },
+   {
+    "id": "SP1|1746316800000|Real Madrid|Celta",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7288,
+    "odds": 1.42,
+    "B365": 1.33,
+    "win": true,
+    "clv": 0.0367
+   },
+   {
+    "id": "SP1|1746316800000|Sociedad|Ath Bilbao",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.3174,
+    "odds": 3.33,
+    "B365": 3,
+    "win": false,
+    "clv": -0.0441
+   },
+   {
+    "id": "SP1|1746403200000|Girona|Mallorca",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2998,
+    "odds": 3.45,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.0132
+   },
+   {
+    "id": "SP1|1746921600000|Barcelona|Real Madrid",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5039,
+    "odds": 2.05,
+    "B365": 1.9,
+    "win": true,
+    "clv": 0.0758
+   },
+   {
+    "id": "SP1|1747180800000|Real Madrid|Mallorca",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7222,
+    "odds": 1.43,
+    "B365": 1.38,
+    "win": true,
+    "clv": -0.0178
+   },
+   {
+    "id": "SP1|1747267200000|Getafe|Ath Bilbao",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3776,
+    "odds": 2.75,
+    "B365": 2.75,
+    "win": false,
+    "clv": 0.0611
+   },
+   {
+    "id": "SP1|1747526400000|Ath Madrid|Betis",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5094,
+    "odds": 2.09,
+    "B365": 1.91,
+    "win": true,
+    "clv": 0.3206
+   },
+   {
+    "id": "SP1|1747526400000|Sevilla|Real Madrid",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5501,
+    "odds": 1.92,
+    "B365": 1.75,
+    "win": true,
+    "clv": -0.1647
+   },
+   {
+    "id": "SP1|1747526400000|Valencia|Ath Bilbao",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3317,
+    "odds": 3.22,
+    "B365": 3,
+    "win": false,
+    "clv": 0.0362
+   },
+   {
+    "id": "I1|1723852800000|Milan|Torino",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6133,
+    "odds": 1.68,
+    "B365": 1.62,
+    "win": false,
+    "clv": 0.0823
+   },
+   {
+    "id": "I1|1726272000000|Empoli|Juventus",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5822,
+    "odds": 1.77,
+    "B365": 1.7,
+    "win": false,
+    "clv": 0.0613
+   },
+   {
+    "id": "I1|1726358400000|Monza|Inter",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.7059,
+    "odds": 1.46,
+    "B365": 1.4,
+    "win": false,
+    "clv": 0.0431
+   },
+   {
+    "id": "I1|1726963200000|Roma|Udinese",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6091,
+    "odds": 1.7,
+    "B365": 1.62,
+    "win": true,
+    "clv": -0.0286
+   },
+   {
+    "id": "I1|1727481600000|Bologna|Atalanta",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2932,
+    "odds": 3.56,
+    "B365": 3.3,
+    "win": true,
+    "clv": 0.1206
+   },
+   {
+    "id": "I1|1728086400000|Udinese|Lecce",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2982,
+    "odds": 3.48,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.128
+   },
+   {
+    "id": "I1|1729296000000|Milan|Udinese",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7232,
+    "odds": 1.43,
+    "B365": 1.38,
+    "win": true,
+    "clv": 0.023
+   },
+   {
+    "id": "I1|1729900800000|Atalanta|Verona",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7123,
+    "odds": 1.45,
+    "B365": 1.38,
+    "win": true,
+    "clv": 0.1178
+   },
+   {
+    "id": "I1|1729987200000|Lazio|Genoa",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6542,
+    "odds": 1.58,
+    "B365": 1.53,
+    "win": true,
+    "clv": 0.0827
+   },
+   {
+    "id": "I1|1730160000000|Cagliari|Bologna",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3034,
+    "odds": 3.44,
+    "B365": 3.25,
+    "win": false,
+    "clv": -0.002
+   },
+   {
+    "id": "I1|1730505600000|Bologna|Lecce",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5957,
+    "odds": 1.76,
+    "B365": 1.62,
+    "win": true,
+    "clv": -0.0438
+   },
+   {
+    "id": "I1|1730592000000|Napoli|Atalanta",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2834,
+    "odds": 3.71,
+    "B365": 3.4,
+    "win": false,
+    "clv": 0.1237
+   },
+   {
+    "id": "I1|1730678400000|Empoli|Como",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3118,
+    "odds": 3.35,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.0821
+   },
+   {
+    "id": "I1|1730937600000|Genoa|Como",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3166,
+    "odds": 3.3,
+    "B365": 3.3,
+    "win": true,
+    "clv": 0.0438
+   },
+   {
+    "id": "I1|1731196800000|Atalanta|Udinese",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7275,
+    "odds": 1.44,
+    "B365": 1.38,
+    "win": true,
+    "clv": -0.0275
+   },
+   {
+    "id": "I1|1731196800000|Fiorentina|Verona",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6822,
+    "odds": 1.51,
+    "B365": 1.44,
+    "win": true,
+    "clv": -0.0139
+   },
+   {
+    "id": "I1|1732406400000|Lazio|Bologna",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.284,
+    "odds": 3.66,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0176
+   },
+   {
+    "id": "I1|1733011200000|Lecce|Juventus",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5825,
+    "odds": 1.77,
+    "B365": 1.7,
+    "win": false,
+    "clv": 0.0535
+   },
+   {
+    "id": "I1|1734134400000|Cagliari|Atalanta",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.642,
+    "odds": 1.62,
+    "B365": 1.55,
+    "win": true,
+    "clv": -0.0073
+   },
+   {
+    "id": "I1|1734220800000|Bologna|Fiorentina",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3098,
+    "odds": 3.37,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.0527
+   },
+   {
+    "id": "I1|1734739200000|Genoa|Napoli",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5831,
+    "odds": 1.77,
+    "B365": 1.7,
+    "win": true,
+    "clv": -0.0063
+   },
+   {
+    "id": "I1|1734825600000|Roma|Parma",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2257,
+    "odds": 4.66,
+    "B365": 4.2,
+    "win": false,
+    "clv": -0.151
+   },
+   {
+    "id": "I1|1734825600000|Venezia|Cagliari",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2966,
+    "odds": 3.5,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0583
+   },
+   {
+    "id": "I1|1735344000000|Cagliari|Inter",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6966,
+    "odds": 1.49,
+    "B365": 1.44,
+    "win": true,
+    "clv": 0.0421
+   },
+   {
+    "id": "I1|1735430400000|Juventus|Fiorentina",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2869,
+    "odds": 3.66,
+    "B365": 3.3,
+    "win": true,
+    "clv": 0.0516
+   },
+   {
+    "id": "I1|1736553600000|Milan|Cagliari",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7563,
+    "odds": 1.37,
+    "B365": 1.33,
+    "win": false,
+    "clv": 0.0167
+   },
+   {
+    "id": "I1|1736812800000|Como|Milan",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5168,
+    "odds": 2.01,
+    "B365": 1.9,
+    "win": true,
+    "clv": 0.0605
+   },
+   {
+    "id": "I1|1739664000000|Juventus|Inter",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2942,
+    "odds": 3.52,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0254
+   },
+   {
+    "id": "I1|1740873600000|Bologna|Cagliari",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6368,
+    "odds": 1.63,
+    "B365": 1.57,
+    "win": true,
+    "clv": -0.0771
+   },
+   {
+    "id": "I1|1741996800000|Monza|Parma",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3118,
+    "odds": 3.35,
+    "B365": 3,
+    "win": true,
+    "clv": -0.0623
+   },
+   {
+    "id": "I1|1743292800000|Cagliari|Monza",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5912,
+    "odds": 1.75,
+    "B365": 1.67,
+    "win": true,
+    "clv": -0.0512
+   },
+   {
+    "id": "I1|1743379200000|Verona|Parma",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3185,
+    "odds": 3.4,
+    "B365": 3.1,
+    "win": true,
+    "clv": 0.1018
+   },
+   {
+    "id": "I1|1743811200000|Monza|Como",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5911,
+    "odds": 1.75,
+    "B365": 1.7,
+    "win": true,
+    "clv": 0.0153
+   },
+   {
+    "id": "I1|1744502400000|Verona|Genoa",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3313,
+    "odds": 3.15,
+    "B365": 2.9,
+    "win": true,
+    "clv": 0.1132
+   },
+   {
+    "id": "I1|1745798400000|Verona|Cagliari",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3518,
+    "odds": 2.96,
+    "B365": 2.75,
+    "win": false,
+    "clv": 0.0588
+   },
+   {
+    "id": "I1|1746921600000|Verona|Lecce",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.4382,
+    "odds": 2.45,
+    "B365": 2.15,
+    "win": false,
+    "clv": -0.0658
+   },
+   {
+    "id": "I1|1747526400000|Cagliari|Venezia",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3241,
+    "odds": 3.22,
+    "B365": 3,
+    "win": false,
+    "clv": 0.0621
+   },
+   {
+    "id": "I1|1747526400000|Roma|Milan",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.3196,
+    "odds": 3.25,
+    "B365": 2.9,
+    "win": false,
+    "clv": -0.0595
+   },
+   {
+    "id": "I1|1748131200000|Lazio|Lecce",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6411,
+    "odds": 1.64,
+    "B365": 1.53,
+    "win": false,
+    "clv": 0.1151
+   },
+   {
+    "id": "D1|1726272000000|Hoffenheim|Leverkusen",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6676,
+    "odds": 1.55,
+    "B365": 1.48,
+    "win": true,
+    "clv": 0.0691
+   },
+   {
+    "id": "D1|1727481600000|RB Leipzig|Augsburg",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7121,
+    "odds": 1.48,
+    "B365": 1.4,
+    "win": true,
+    "clv": -0.0343
+   },
+   {
+    "id": "D1|1728172800000|Stuttgart|Hoffenheim",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.766,
+    "odds": 1.35,
+    "B365": 1.3,
+    "win": false,
+    "clv": 0.0098
+   },
+   {
+    "id": "D1|1729209600000|Dortmund|St Pauli",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7646,
+    "odds": 1.36,
+    "B365": 1.3,
+    "win": true,
+    "clv": 0.0329
+   },
+   {
+    "id": "D1|1729296000000|Mainz|RB Leipzig",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2548,
+    "odds": 4.1,
+    "B365": 3.8,
+    "win": false,
+    "clv": -0.0046
+   },
+   {
+    "id": "D1|1729987200000|Union Berlin|Ein Frankfurt",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2889,
+    "odds": 3.6,
+    "B365": 3.3,
+    "win": true,
+    "clv": 0.0854
+   },
+   {
+    "id": "D1|1731110400000|Bochum|Leverkusen",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.804,
+    "odds": 1.3,
+    "B365": 1.27,
+    "win": false,
+    "clv": 0.0273
+   },
+   {
+    "id": "D1|1731196800000|Heidenheim|Wolfsburg",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2939,
+    "odds": 3.6,
+    "B365": 3.4,
+    "win": false,
+    "clv": 0.0615
+   },
+   {
+    "id": "D1|1732838400000|St Pauli|Holstein Kiel",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5798,
+    "odds": 1.86,
+    "B365": 1.67,
+    "win": true,
+    "clv": 0.0913
+   },
+   {
+    "id": "D1|1734739200000|Leverkusen|Freiburg",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.728,
+    "odds": 1.43,
+    "B365": 1.38,
+    "win": true,
+    "clv": 0.016
+   },
+   {
+    "id": "D1|1736553600000|M'gladbach|Bayern Munich",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.7131,
+    "odds": 1.45,
+    "B365": 1.4,
+    "win": true,
+    "clv": 0.0685
+   },
+   {
+    "id": "D1|1736812800000|Ein Frankfurt|Freiburg",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.579,
+    "odds": 1.8,
+    "B365": 1.7,
+    "win": true,
+    "clv": 0.0419
+   },
+   {
+    "id": "D1|1740096000000|Freiburg|Werder Bremen",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2784,
+    "odds": 3.76,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0394
+   },
+   {
+    "id": "D1|1740182400000|Holstein Kiel|Leverkusen",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.7983,
+    "odds": 1.3,
+    "B365": 1.25,
+    "win": true,
+    "clv": 0.0711
+   },
+   {
+    "id": "D1|1740873600000|Augsburg|Freiburg",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3081,
+    "odds": 3.39,
+    "B365": 3.25,
+    "win": true,
+    "clv": 0.0598
+   },
+   {
+    "id": "D1|1741996800000|Union Berlin|Bayern Munich",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.7391,
+    "odds": 1.4,
+    "B365": 1.36,
+    "win": false,
+    "clv": 0.0292
+   },
+   {
+    "id": "D1|1745625600000|Wolfsburg|Freiburg",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.4078,
+    "odds": 2.53,
+    "B365": 2.35,
+    "win": false,
+    "clv": 0.0432
+   },
+   {
+    "id": "F1|1723852800000|Brest|Marseille",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2845,
+    "odds": 3.65,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.0589
+   },
+   {
+    "id": "F1|1723939200000|Montpellier|Strasbourg",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2856,
+    "odds": 3.69,
+    "B365": 3.3,
+    "win": true,
+    "clv": -0.0196
+   },
+   {
+    "id": "F1|1723939200000|Rennes|Lyon",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2836,
+    "odds": 3.76,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0565
+   },
+   {
+    "id": "F1|1724976000000|Lyon|Strasbourg",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5252,
+    "odds": 1.97,
+    "B365": 1.85,
+    "win": true,
+    "clv": -0.0887
+   },
+   {
+    "id": "F1|1725148800000|Reims|Rennes",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2807,
+    "odds": 3.69,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0159
+   },
+   {
+    "id": "F1|1726358400000|Strasbourg|Angers",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5855,
+    "odds": 1.76,
+    "B365": 1.7,
+    "win": false,
+    "clv": 0.0564
+   },
+   {
+    "id": "F1|1726876800000|Reims|Paris SG",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.692,
+    "odds": 1.49,
+    "B365": 1.44,
+    "win": false,
+    "clv": 0.0416
+   },
+   {
+    "id": "F1|1726963200000|Montpellier|Auxerre",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2842,
+    "odds": 3.75,
+    "B365": 3.3,
+    "win": false,
+    "clv": -0.0235
+   },
+   {
+    "id": "F1|1729209600000|Monaco|Lille",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.511,
+    "odds": 2.03,
+    "B365": 1.91,
+    "win": false,
+    "clv": -0.0667
+   },
+   {
+    "id": "F1|1729900800000|Angers|St Etienne",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3015,
+    "odds": 3.47,
+    "B365": 3.3,
+    "win": false,
+    "clv": -0.0111
+   },
+   {
+    "id": "F1|1729987200000|Lyon|Auxerre",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6683,
+    "odds": 1.55,
+    "B365": 1.48,
+    "win": false,
+    "clv": 0.047
+   },
+   {
+    "id": "F1|1729987200000|Marseille|Paris SG",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.518,
+    "odds": 1.99,
+    "B365": 1.9,
+    "win": true,
+    "clv": 0.0563
+   },
+   {
+    "id": "F1|1731110400000|Strasbourg|Monaco",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.26,
+    "odds": 4.08,
+    "B365": 3.7,
+    "win": false,
+    "clv": 0.07
+   },
+   {
+    "id": "F1|1731196800000|Le Havre|Reims",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2977,
+    "odds": 3.52,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0699
+   },
+   {
+    "id": "F1|1732233600000|Paris SG|Toulouse",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7302,
+    "odds": 1.43,
+    "B365": 1.36,
+    "win": true,
+    "clv": 0.0151
+   },
+   {
+    "id": "F1|1732406400000|Auxerre|Angers",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5501,
+    "odds": 1.89,
+    "B365": 1.8,
+    "win": true,
+    "clv": 0.0446
+   },
+   {
+    "id": "F1|1732406400000|Nantes|Le Havre",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5172,
+    "odds": 2,
+    "B365": 1.85,
+    "win": false,
+    "clv": 0.0101
+   },
+   {
+    "id": "F1|1733011200000|Le Havre|Angers",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3161,
+    "odds": 3.44,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0821
+   },
+   {
+    "id": "F1|1733443200000|Lille|Brest",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5932,
+    "odds": 1.77,
+    "B365": 1.65,
+    "win": true,
+    "clv": 0.0551
+   },
+   {
+    "id": "F1|1733616000000|Lens|Montpellier",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7451,
+    "odds": 1.39,
+    "B365": 1.36,
+    "win": true,
+    "clv": -0.0287
+   },
+   {
+    "id": "F1|1734220800000|Le Havre|Strasbourg",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3046,
+    "odds": 3.44,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0451
+   },
+   {
+    "id": "F1|1735948800000|Lille|Nantes",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6594,
+    "odds": 1.59,
+    "B365": 1.5,
+    "win": false,
+    "clv": 0.031
+   },
+   {
+    "id": "F1|1736640000000|Le Havre|Lens",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6054,
+    "odds": 1.71,
+    "B365": 1.62,
+    "win": true,
+    "clv": 0.072
+   },
+   {
+    "id": "F1|1737244800000|Angers|Auxerre",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2964,
+    "odds": 3.52,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0521
+   },
+   {
+    "id": "F1|1737244800000|Marseille|Strasbourg",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6289,
+    "odds": 1.64,
+    "B365": 1.57,
+    "win": false,
+    "clv": 0.0032
+   },
+   {
+    "id": "F1|1737676800000|Auxerre|St Etienne",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5034,
+    "odds": 2.09,
+    "B365": 1.91,
+    "win": false,
+    "clv": 0.0416
+   },
+   {
+    "id": "F1|1737849600000|Lens|Angers",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6914,
+    "odds": 1.51,
+    "B365": 1.42,
+    "win": true,
+    "clv": -0.0083
+   },
+   {
+    "id": "F1|1739664000000|Montpellier|Lyon",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6091,
+    "odds": 1.7,
+    "B365": 1.58,
+    "win": true,
+    "clv": 0.0718
+   },
+   {
+    "id": "F1|1740182400000|St Etienne|Angers",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2955,
+    "odds": 3.52,
+    "B365": 3.3,
+    "win": true,
+    "clv": 0.0025
+   },
+   {
+    "id": "F1|1740787200000|Lens|Le Havre",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7223,
+    "odds": 1.43,
+    "B365": 1.38,
+    "win": false,
+    "clv": -0.0004
+   },
+   {
+    "id": "F1|1740787200000|Paris SG|Lille",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.7179,
+    "odds": 1.44,
+    "B365": 1.4,
+    "win": true,
+    "clv": 0.0521
+   },
+   {
+    "id": "F1|1741478400000|Reims|Auxerre",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2948,
+    "odds": 3.52,
+    "B365": 3.3,
+    "win": false,
+    "clv": 0.044
+   },
+   {
+    "id": "F1|1742083200000|Paris SG|Marseille",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6975,
+    "odds": 1.5,
+    "B365": 1.45,
+    "win": true,
+    "clv": 0.1106
+   },
+   {
+    "id": "F1|1743897600000|Lens|St Etienne",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6415,
+    "odds": 1.66,
+    "B365": 1.55,
+    "win": true,
+    "clv": 0.0214
+   },
+   {
+    "id": "F1|1745107200000|Reims|Toulouse",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2884,
+    "odds": 3.59,
+    "B365": 3.25,
+    "win": false,
+    "clv": -0.0373
+   },
+   {
+    "id": "F1|1746230400000|St Etienne|Monaco",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.7116,
+    "odds": 1.45,
+    "B365": 1.37,
+    "win": true,
+    "clv": -0.0216
+   },
+   {
+    "id": "F1|1746316800000|Nantes|Angers",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2803,
+    "odds": 3.71,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0873
+   },
+   {
+    "id": "F1|1746835200000|Le Havre|Marseille",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6578,
+    "odds": 1.57,
+    "B365": 1.5,
+    "win": true,
+    "clv": 0.0236
+   },
+   {
+    "id": "F1|1746835200000|Montpellier|Paris SG",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.8059,
+    "odds": 1.3,
+    "B365": 1.25,
+    "win": true,
+    "clv": -0.0978
+   },
+   {
+    "id": "F1|1747440000000|Marseille|Rennes",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5572,
+    "odds": 1.86,
+    "B365": 1.75,
+    "win": true,
+    "clv": 0.1448
+   },
+   {
+    "id": "F1|1747440000000|St Etienne|Toulouse",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.49,
+    "odds": 2.7,
+    "B365": 1.95,
+    "win": false,
+    "clv": 0.0713
+   },
+   {
+    "id": "N1|1724544000000|Go Ahead Eagles|Waalwijk",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5773,
+    "odds": 1.79,
+    "B365": 1.73,
+    "win": true,
+    "clv": 0.0367
+   },
+   {
+    "id": "N1|1727568000000|Waalwijk|Ajax",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.7338,
+    "odds": 1.42,
+    "B365": 1.38,
+    "win": true,
+    "clv": 0.0004
+   },
+   {
+    "id": "N1|1734739200000|Almere City|Heerenveen",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2821,
+    "odds": 3.7,
+    "B365": 3.7,
+    "win": false,
+    "clv": 0.0719
+   },
+   {
+    "id": "N1|1737244800000|NAC Breda|Twente",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5956,
+    "odds": 1.73,
+    "B365": 1.65,
+    "win": false,
+    "clv": -0.0423
+   },
+   {
+    "id": "N1|1739059200000|For Sittard|Ajax",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.6768,
+    "odds": 1.55,
+    "B365": 1.5,
+    "win": true,
+    "clv": 0.0024
+   },
+   {
+    "id": "N1|1740873600000|Heracles|Zwolle",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2969,
+    "odds": 3.58,
+    "B365": 3.4,
+    "win": false,
+    "clv": 0.0373
+   },
+   {
+    "id": "N1|1741392000000|For Sittard|Heracles",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.2938,
+    "odds": 3.6,
+    "B365": 3.6,
+    "win": false,
+    "clv": -0.0073
+   },
+   {
+    "id": "N1|1742083200000|Ajax|AZ Alkmaar",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5798,
+    "odds": 1.79,
+    "B365": 1.75,
+    "win": false,
+    "clv": -0.1115
+   },
+   {
+    "id": "N1|1745539200000|Waalwijk|Utrecht",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.5258,
+    "odds": 1.98,
+    "B365": 1.85,
+    "win": true,
+    "clv": 0.0186
+   },
+   {
+    "id": "N1|1746230400000|Groningen|Waalwijk",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5817,
+    "odds": 1.78,
+    "B365": 1.7,
+    "win": true,
+    "clv": 0.252
+   },
+   {
+    "id": "N1|1746835200000|Waalwijk|Heerenveen",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.4926,
+    "odds": 2.11,
+    "B365": 2,
+    "win": false,
+    "clv": -0.0378
+   },
+   {
+    "id": "P1|1726272000000|Famalicao|Gil Vicente",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.531,
+    "odds": 1.95,
+    "B365": 1.85,
+    "win": false,
+    "clv": -0.0328
+   },
+   {
+    "id": "P1|1726876800000|Santa Clara|Estrela",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5641,
+    "odds": 1.85,
+    "B365": 1.75,
+    "win": true,
+    "clv": 0.0594
+   },
+   {
+    "id": "P1|1727568000000|Santa Clara|Boavista",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6188,
+    "odds": 1.68,
+    "B365": 1.57,
+    "win": true,
+    "clv": 0.0844
+   },
+   {
+    "id": "P1|1727654400000|AVS|Farense",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5198,
+    "odds": 2,
+    "B365": 1.91,
+    "win": false,
+    "clv": -0.0916
+   },
+   {
+    "id": "P1|1731110400000|Famalicao|Arouca",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5114,
+    "odds": 2.03,
+    "B365": 1.91,
+    "win": false,
+    "clv": -0.1593
+   },
+   {
+    "id": "P1|1736121600000|Gil Vicente|Rio Ave",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3088,
+    "odds": 3.38,
+    "B365": 3.2,
+    "win": true,
+    "clv": 0.0215
+   },
+   {
+    "id": "P1|1737158400000|Guimaraes|Arouca",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6359,
+    "odds": 1.64,
+    "B365": 1.55,
+    "win": false,
+    "clv": -0.0671
+   },
+   {
+    "id": "P1|1741564800000|Famalicao|Rio Ave",
+    "season": "2425",
+    "sel": "D",
+    "p": 0.3192,
+    "odds": 3.3,
+    "B365": 3.3,
+    "win": false,
+    "clv": -0.0541
+   },
+   {
+    "id": "P1|1743292800000|Famalicao|AVS",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5574,
+    "odds": 1.85,
+    "B365": 1.75,
+    "win": true,
+    "clv": 0.0417
+   },
+   {
+    "id": "P1|1743465600000|Boavista|Gil Vicente",
+    "season": "2425",
+    "sel": "A",
+    "p": 0.4688,
+    "odds": 2.23,
+    "B365": 2.1,
+    "win": true,
+    "clv": -0.0764
+   },
+   {
+    "id": "P1|1745712000000|Guimaraes|Rio Ave",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.6485,
+    "odds": 1.59,
+    "B365": 1.53,
+    "win": true,
+    "clv": 0.0628
+   },
+   {
+    "id": "P1|1747353600000|Famalicao|Casa Pia",
+    "season": "2425",
+    "sel": "H",
+    "p": 0.5097,
+    "odds": 2.05,
+    "B365": 1.9,
+    "win": true,
+    "clv": 0.0635
+   },
+   {
+    "id": "E0|1755216000000|Liverpool|Bournemouth",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.7756,
+    "odds": 1.34,
+    "B365": 1.3,
+    "win": true,
+    "clv": 0.0272
+   },
+   {
+    "id": "E0|1755302400000|Aston Villa|Newcastle",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.4369,
+    "odds": 2.38,
+    "B365": 2.25,
+    "win": false,
+    "clv": 0.0001
+   },
+   {
+    "id": "E0|1761436800000|Aston Villa|Man City",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.5454,
+    "odds": 1.89,
+    "B365": 1.8,
+    "win": false,
+    "clv": -0.0142
+   },
+   {
+    "id": "E0|1776556800000|Man City|Arsenal",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.5286,
+    "odds": 2,
+    "B365": 1.83,
+    "win": true,
+    "clv": 0.0451
+   },
+   {
+    "id": "E1|1755388800000|Hull|Oxford",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.5178,
+    "odds": 2,
+    "B365": 1.91,
+    "win": true,
+    "clv": 0.0195
+   },
+   {
+    "id": "E1|1755820800000|Derby|Bristol City",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.3968,
+    "odds": 2.6,
+    "B365": 2.38,
+    "win": false,
+    "clv": 0.0235
+   },
+   {
+    "id": "E1|1755907200000|West Brom|Portsmouth",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.5615,
+    "odds": 1.85,
+    "B365": 1.75,
+    "win": false,
+    "clv": 0.0855
+   },
+   {
+    "id": "E1|1759190400000|Middlesbrough|Stoke",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.236,
+    "odds": 4.5,
+    "B365": 4.5,
+    "win": false,
+    "clv": -0.0647
+   },
+   {
+    "id": "E1|1759536000000|Portsmouth|Middlesbrough",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.328,
+    "odds": 3.2,
+    "B365": 3,
+    "win": true,
+    "clv": 0.0302
+   },
+   {
+    "id": "E1|1761004800000|Blackburn|Sheffield United",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.4013,
+    "odds": 2.6,
+    "B365": 2.3,
+    "win": false,
+    "clv": 0.011
+   },
+   {
+    "id": "E1|1761264000000|Preston|Sheffield United",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.3599,
+    "odds": 2.88,
+    "B365": 2.85,
+    "win": false,
+    "clv": 0.0349
+   },
+   {
+    "id": "E1|1761350400000|Coventry|Watford",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.6778,
+    "odds": 1.53,
+    "B365": 1.45,
+    "win": true,
+    "clv": 0.0276
+   },
+   {
+    "id": "E1|1761350400000|Ipswich|West Brom",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.5683,
+    "odds": 1.82,
+    "B365": 1.71,
+    "win": true,
+    "clv": 0.0258
+   },
+   {
+    "id": "E1|1761350400000|Derby|QPR",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.3949,
+    "odds": 2.66,
+    "B365": 2.55,
+    "win": true,
+    "clv": 0.0471
+   },
+   {
+    "id": "E1|1761350400000|Swansea|Norwich",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.3018,
+    "odds": 3.45,
+    "B365": 3.2,
+    "win": false,
+    "clv": 0.0437
+   },
+   {
+    "id": "E1|1764028800000|Watford|Preston",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.5239,
+    "odds": 1.98,
+    "B365": 1.81,
+    "win": false,
+    "clv": 0.0641
+   },
+   {
+    "id": "E1|1764115200000|Wrexham|Bristol City",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.3421,
+    "odds": 3.05,
+    "B365": 2.75,
+    "win": false,
+    "clv": -0.0039
+   },
+   {
+    "id": "E1|1764374400000|Leicester|Sheffield United",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.3045,
+    "odds": 3.4,
+    "B365": 3.05,
+    "win": true,
+    "clv": 0.0731
+   },
+   {
+    "id": "E1|1764374400000|Portsmouth|Bristol City",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.4015,
+    "odds": 2.6,
+    "B365": 2.35,
+    "win": true,
+    "clv": -0.0488
+   },
+   {
+    "id": "E1|1764374400000|Sheffield Weds|Preston",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.4485,
+    "odds": 2.33,
+    "B365": 2.15,
+    "win": true,
+    "clv": 0.0479
+   },
+   {
+    "id": "E1|1765324800000|Bristol City|Leicester",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.4274,
+    "odds": 2.45,
+    "B365": 2.25,
+    "win": false,
+    "clv": 0.0287
+   },
+   {
+    "id": "E1|1765584000000|Wrexham|Watford",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.3421,
+    "odds": 3.05,
+    "B365": 2.7,
+    "win": false,
+    "clv": 0.1565
+   },
+   {
+    "id": "E1|1766707200000|Birmingham|Derby",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.221,
+    "odds": 4.8,
+    "B365": 4.2,
+    "win": false,
+    "clv": 0.0919
+   },
+   {
+    "id": "E1|1767484800000|Millwall|Swansea",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.4484,
+    "odds": 2.3,
+    "B365": 2.05,
+    "win": true,
+    "clv": 0.0291
+   },
+   {
+    "id": "E1|1769817600000|Stoke|Southampton",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.3981,
+    "odds": 2.6,
+    "B365": 2.3,
+    "win": true,
+    "clv": -0.0489
+   },
+   {
+    "id": "E1|1775433600000|Bristol City|Sheffield United",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.3371,
+    "odds": 3.25,
+    "B365": 2.85,
+    "win": true,
+    "clv": 0.2104
+   },
+   {
+    "id": "E1|1775433600000|Hull|Coventry",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.2876,
+    "odds": 3.65,
+    "B365": 3.5,
+    "win": true,
+    "clv": -0.0764
+   },
+   {
+    "id": "E1|1776470400000|Hull|Birmingham",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.3969,
+    "odds": 2.75,
+    "B365": 2.4,
+    "win": false,
+    "clv": 0.0501
+   },
+   {
+    "id": "E1|1776470400000|Swansea|Southampton",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.5372,
+    "odds": 2.1,
+    "B365": 1.76,
+    "win": true,
+    "clv": 0.1596
+   },
+   {
+    "id": "SP1|1757721600000|Ath Madrid|Villarreal",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.2622,
+    "odds": 4.1,
+    "B365": 3.7,
+    "win": false,
+    "clv": 0.0187
+   },
+   {
+    "id": "SP1|1760832000000|Elche|Ath Bilbao",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.463,
+    "odds": 2.23,
+    "B365": 2.1,
+    "win": false,
+    "clv": 0.0563
+   },
+   {
+    "id": "SP1|1767398400000|Osasuna|Ath Bilbao",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3316,
+    "odds": 3.13,
+    "B365": 2.9,
+    "win": true,
+    "clv": 0.0085
+   },
+   {
+    "id": "SP1|1775865600000|Sevilla|Ath Madrid",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.3501,
+    "odds": 3.2,
+    "B365": 2.7,
+    "win": true,
+    "clv": 0.3835
+   },
+   {
+    "id": "SP1|1778976000000|Sevilla|Real Madrid",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.2651,
+    "odds": 4,
+    "B365": 3.5,
+    "win": false,
+    "clv": 0.0341
+   },
+   {
+    "id": "I1|1756512000000|Parma|Atalanta",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.4965,
+    "odds": 2.08,
+    "B365": 1.91,
+    "win": false,
+    "clv": 0.1166
+   },
+   {
+    "id": "I1|1757721600000|Juventus|Inter",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3146,
+    "odds": 3.35,
+    "B365": 3,
+    "win": false,
+    "clv": 0.0743
+   },
+   {
+    "id": "I1|1757721600000|Fiorentina|Napoli",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3037,
+    "odds": 3.45,
+    "B365": 3.1,
+    "win": false,
+    "clv": 0.0385
+   },
+   {
+    "id": "I1|1761955200000|Napoli|Como",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3095,
+    "odds": 3.35,
+    "B365": 3.1,
+    "win": true,
+    "clv": -0.0215
+   },
+   {
+    "id": "I1|1765670400000|Genoa|Inter",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.6524,
+    "odds": 4,
+    "B365": 1.5,
+    "win": true,
+    "clv": 1.6435
+   },
+   {
+    "id": "I1|1767744000000|Torino|Udinese",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3272,
+    "odds": 3.2,
+    "B365": 3,
+    "win": false,
+    "clv": 0.0025
+   },
+   {
+    "id": "I1|1768780800000|Lazio|Como",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3354,
+    "odds": 3.1,
+    "B365": 2.9,
+    "win": false,
+    "clv": 0.0544
+   },
+   {
+    "id": "I1|1769385600000|Verona|Udinese",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3279,
+    "odds": 3.2,
+    "B365": 3,
+    "win": false,
+    "clv": 0.0755
+   },
+   {
+    "id": "I1|1773532800000|Como|Roma",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.469,
+    "odds": 2.3,
+    "B365": 2.1,
+    "win": true,
+    "clv": 0.0379
+   },
+   {
+    "id": "I1|1776384000000|Sassuolo|Como",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.6321,
+    "odds": 1.67,
+    "B365": 1.53,
+    "win": false,
+    "clv": 0.0887
+   },
+   {
+    "id": "I1|1776470400000|Napoli|Lazio",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.6395,
+    "odds": 1.67,
+    "B365": 1.53,
+    "win": false,
+    "clv": 0.0666
+   },
+   {
+    "id": "I1|1776470400000|Roma|Atalanta",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.324,
+    "odds": 3.25,
+    "B365": 2.9,
+    "win": false,
+    "clv": 0.0428
+   },
+   {
+    "id": "D1|1755907200000|Leverkusen|Hoffenheim",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.1958,
+    "odds": 5.4,
+    "B365": 4.75,
+    "win": false,
+    "clv": 0.2151
+   },
+   {
+    "id": "D1|1757721600000|Heidenheim|Dortmund",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.6353,
+    "odds": 1.66,
+    "B365": 1.55,
+    "win": true,
+    "clv": 0.0204
+   },
+   {
+    "id": "D1|1757808000000|M'gladbach|Werder Bremen",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.2778,
+    "odds": 4.25,
+    "B365": 3.4,
+    "win": true,
+    "clv": 0.2157
+   },
+   {
+    "id": "D1|1763769600000|FC Koln|Ein Frankfurt",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.251,
+    "odds": 4.2,
+    "B365": 3.75,
+    "win": false,
+    "clv": 0.107
+   },
+   {
+    "id": "D1|1768262400000|Mainz|Heidenheim",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.5916,
+    "odds": 1.8,
+    "B365": 1.75,
+    "win": true,
+    "clv": 0.0559
+   },
+   {
+    "id": "D1|1776384000000|St Pauli|FC Koln",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.3869,
+    "odds": 3,
+    "B365": 2.45,
+    "win": false,
+    "clv": 0.1481
+   },
+   {
+    "id": "F1|1760832000000|Lorient|Brest",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.3478,
+    "odds": 3,
+    "B365": 3,
+    "win": false,
+    "clv": 0.0627
+   },
+   {
+    "id": "F1|1776384000000|Lens|Toulouse",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.661,
+    "odds": 1.6,
+    "B365": 1.5,
+    "win": true,
+    "clv": 0.0364
+   },
+   {
+    "id": "F1|1776470400000|Lorient|Marseille",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.5622,
+    "odds": 1.91,
+    "B365": 1.73,
+    "win": false,
+    "clv": 0.1246
+   },
+   {
+    "id": "F1|1776470400000|Lille|Nice",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.659,
+    "odds": 1.6,
+    "B365": 1.5,
+    "win": false,
+    "clv": 0.0385
+   },
+   {
+    "id": "F1|1776556800000|Metz|Paris FC",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.4696,
+    "odds": 2.2,
+    "B365": 2.05,
+    "win": true,
+    "clv": -0.0638
+   },
+   {
+    "id": "N1|1759536000000|Heerenveen|Excelsior",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.6243,
+    "odds": 1.67,
+    "B365": 1.6,
+    "win": true,
+    "clv": -0.0142
+   },
+   {
+    "id": "N1|1765670400000|Sparta Rotterdam|Heerenveen",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.3349,
+    "odds": 3.15,
+    "B365": 2.9,
+    "win": false,
+    "clv": 0.0437
+   },
+   {
+    "id": "N1|1773532800000|Feyenoord|Excelsior",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.9145,
+    "odds": 1.32,
+    "B365": 1.3,
+    "win": true,
+    "clv": -0.0247
+   },
+   {
+    "id": "N1|1775952000000|Zwolle|Excelsior",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.4756,
+    "odds": 2.2,
+    "B365": 2.2,
+    "win": false,
+    "clv": -0.0754
+   },
+   {
+    "id": "P1|1759017600000|Sp Braga|Nacional",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.6987,
+    "odds": 1.48,
+    "B365": 1.39,
+    "win": false,
+    "clv": 0.0486
+   },
+   {
+    "id": "P1|1765670400000|Famalicao|Estoril",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.5486,
+    "odds": 1.88,
+    "B365": 1.76,
+    "win": true,
+    "clv": 0.0711
+   },
+   {
+    "id": "P1|1769385600000|Porto|Gil Vicente",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.7311,
+    "odds": 1.41,
+    "B365": 1.35,
+    "win": true,
+    "clv": 0.02
+   },
+   {
+    "id": "P1|1769990400000|Casa Pia|Porto",
+    "season": "2526",
+    "sel": "A",
+    "p": 0.8013,
+    "odds": 1.3,
+    "B365": 1.25,
+    "win": false,
+    "clv": 0.0064
+   },
+   {
+    "id": "P1|1773014400000|Tondela|Rio Ave",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3178,
+    "odds": 3.45,
+    "B365": 3.25,
+    "win": false,
+    "clv": -0.004
+   },
+   {
+    "id": "P1|1773532800000|AVS|Santa Clara",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3213,
+    "odds": 3.4,
+    "B365": 3.3,
+    "win": false,
+    "clv": -0.0412
+   },
+   {
+    "id": "P1|1775779200000|Famalicao|Moreirense",
+    "season": "2526",
+    "sel": "H",
+    "p": 0.6662,
+    "odds": 1.57,
+    "B365": 1.42,
+    "win": false,
+    "clv": 0.034
+   },
+   {
+    "id": "P1|1776038400000|Tondela|Gil Vicente",
+    "season": "2526",
+    "sel": "D",
+    "p": 0.3267,
+    "odds": 3.3,
+    "B365": 3.2,
+    "win": true,
+    "clv": -0.0552
+   },
+   {
+    "id": "E0|1787356800000|Everton|Crystal Palace",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.4387,
+    "odds": 3.2,
+    "B365": 2.15,
+    "win": true,
+    "clv": 0.3107
+   },
+   {
+    "id": "E0|1787356800000|Brentford|Tottenham",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.3964,
+    "odds": 3.4,
+    "B365": 2.4,
+    "win": true,
+    "clv": 0.6101
+   },
+   {
+    "id": "E0|1787443200000|Newcastle|Liverpool",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.5143,
+    "odds": 2.5,
+    "B365": 1.9,
+    "win": false,
+    "clv": 0.2765
+   },
+   {
+    "id": "E0|1787961600000|Liverpool|Nott'm Forest",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.645,
+    "odds": 2.25,
+    "B365": 1.5,
+    "win": false,
+    "clv": 0.4739
+   },
+   {
+    "id": "E0|1787961600000|Bournemouth|Everton",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.4674,
+    "odds": 2.6,
+    "B365": 2.05,
+    "win": false,
+    "clv": 0.1249
+   },
+   {
+    "id": "E0|1788048000000|Leeds|Brentford",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.3691,
+    "odds": 2.88,
+    "B365": 2.6,
+    "win": false,
+    "clv": -0.0105
+   },
+   {
+    "id": "E0|1788566400000|Brighton|Leeds",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.4854,
+    "odds": 2.38,
+    "B365": 1.95,
+    "win": false,
+    "clv": 0.1612
+   },
+   {
+    "id": "E0|1788566400000|Fulham|Crystal Palace",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.4229,
+    "odds": 3,
+    "B365": 2.3,
+    "win": false,
+    "clv": 0.3327
+   },
+   {
+    "id": "E0|1789862400000|Bournemouth|Liverpool",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.4517,
+    "odds": 2.38,
+    "B365": 2.1,
+    "win": true,
+    "clv": 0.0363
+   },
+   {
+    "id": "E1|1793318400000|Sheffield United|Wrexham",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.4047,
+    "odds": 2.55,
+    "B365": 2.25,
+    "win": true,
+    "clv": 0.0836
+   },
+   {
+    "id": "E1|1793664000000|Preston|Sheffield United",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.4901,
+    "odds": 2.3,
+    "B365": 1.86,
+    "win": true,
+    "clv": 0.1425
+   },
+   {
+    "id": "E1|1793664000000|QPR|Burnley",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.4869,
+    "odds": 2.25,
+    "B365": 1.91,
+    "win": false,
+    "clv": 0.1079
+   },
+   {
+    "id": "E1|1793750400000|Cardiff|West Ham",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.286,
+    "odds": 3.7,
+    "B365": 3.4,
+    "win": false,
+    "clv": 0.0305
+   },
+   {
+    "id": "E1|1793750400000|Wrexham|Middlesbrough",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.5485,
+    "odds": 2.2,
+    "B365": 1.71,
+    "win": false,
+    "clv": 0.1911
+   },
+   {
+    "id": "I1|1793491200000|Lecce|Genoa",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.407,
+    "odds": 2.55,
+    "B365": 2.35,
+    "win": true,
+    "clv": -0.0126
+   },
+   {
+    "id": "I1|1795996800000|Lecce|Atalanta",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.5332,
+    "odds": 1.98,
+    "B365": 1.85,
+    "win": true,
+    "clv": 0.0923
+   },
+   {
+    "id": "D1|1789171200000|Mainz|Ein Frankfurt",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.4953,
+    "odds": 2.08,
+    "B365": 1.95,
+    "win": false,
+    "clv": 0.1395
+   },
+   {
+    "id": "F1|1789084800000|Rennes|Marseille",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.4662,
+    "odds": 2.28,
+    "B365": 2.1,
+    "win": true,
+    "clv": 0.0925
+   },
+   {
+    "id": "F1|1789171200000|Paris FC|Lyon",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.3657,
+    "odds": 3.25,
+    "B365": 2.55,
+    "win": false,
+    "clv": 0.2298
+   },
+   {
+    "id": "F1|1789776000000|Paris FC|Strasbourg",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.6228,
+    "odds": 2.05,
+    "B365": 1.95,
+    "win": true,
+    "clv": 0.0927
+   },
+   {
+    "id": "F1|1789776000000|Toulouse|Le Havre",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.5737,
+    "odds": 1.8,
+    "B365": 1.7,
+    "win": true,
+    "clv": 0.0417
+   },
+   {
+    "id": "F1|1794096000000|Lens|Marseille",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.3303,
+    "odds": 3.15,
+    "B365": 2.8,
+    "win": true,
+    "clv": -0.0328
+   },
+   {
+    "id": "N1|1793404800000|Ajax|AZ Alkmaar",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.595,
+    "odds": 1.82,
+    "B365": 1.62,
+    "win": true,
+    "clv": -0.0575
+   },
+   {
+    "id": "P1|1788566400000|Estrela|Famalicao",
+    "season": "2627",
+    "sel": "D",
+    "p": 0.3226,
+    "odds": 3.3,
+    "B365": 3.2,
+    "win": true,
+    "clv": 0.0079
+   },
+   {
+    "id": "P1|1788998400000|Estrela|Sp Braga",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.6944,
+    "odds": 1.78,
+    "B365": 1.71,
+    "win": false,
+    "clv": 0.1011
+   },
+   {
+    "id": "P1|1789257600000|Arouca|Santa Clara",
+    "season": "2627",
+    "sel": "D",
+    "p": 0.3272,
+    "odds": 3.2,
+    "B365": 3.2,
+    "win": false,
+    "clv": -0.0114
+   },
+   {
+    "id": "P1|1789257600000|Famalicao|Sp Lisbon",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.1819,
+    "odds": 6,
+    "B365": 6,
+    "win": false,
+    "clv": -0.1508
+   },
+   {
+    "id": "P1|1791676800000|Arouca|Estrela",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.3169,
+    "odds": 3.5,
+    "B365": 3.5,
+    "win": false,
+    "clv": -0.0118
+   },
+   {
+    "id": "P1|1792886400000|Nacional|Sp Braga",
+    "season": "2627",
+    "sel": "A",
+    "p": 0.6864,
+    "odds": 1.58,
+    "B365": 1.51,
+    "win": false,
+    "clv": 0.0001
+   },
+   {
+    "id": "P1|1793491200000|Arouca|Nacional",
+    "season": "2627",
+    "sel": "H",
+    "p": 0.5568,
+    "odds": 1.85,
+    "B365": 1.79,
+    "win": true,
+    "clv": 0.1062
+   }
+  ]
+ },
+ "calibration": {
+  "h2h": {
+   "bins": [
+    {
+     "bin": "0–10 %",
+     "n": 1291,
+     "pred": 0.0697,
+     "obs": 0.055,
+     "obsLo": 0.04383,
+     "obsHi": 0.0688,
+     "z": -2.08205
+    },
+    {
+     "bin": "10–20 %",
+     "n": 4491,
+     "pred": 0.15723,
+     "obs": 0.15654,
+     "obsLo": 0.1462,
+     "obsHi": 0.16746,
+     "z": -0.12765
+    },
+    {
+     "bin": "20–30 %",
+     "n": 10783,
+     "pred": 0.2555,
+     "obs": 0.26301,
+     "obsLo": 0.25478,
+     "obsHi": 0.2714,
+     "z": 1.7915
+    },
+    {
+     "bin": "30–40 %",
+     "n": 4861,
+     "pred": 0.34307,
+     "obs": 0.33656,
+     "obsLo": 0.32341,
+     "obsHi": 0.34996,
+     "z": -0.95879
+    },
+    {
+     "bin": "40–50 %",
+     "n": 3142,
+     "pred": 0.44646,
+     "obs": 0.4529,
+     "obsLo": 0.43556,
+     "obsHi": 0.47035,
+     "z": 0.72677
+    },
+    {
+     "bin": "50–60 %",
+     "n": 2229,
+     "pred": 0.5488,
+     "obs": 0.53432,
+     "obsLo": 0.51357,
+     "obsHi": 0.55495,
+     "z": -1.37639
+    },
+    {
+     "bin": "60–70 %",
+     "n": 1408,
+     "pred": 0.64583,
+     "obs": 0.61932,
+     "obsLo": 0.59366,
+     "obsHi": 0.64432,
+     "z": -2.08428
+    },
+    {
+     "bin": "70–80 %",
+     "n": 922,
+     "pred": 0.74429,
+     "obs": 0.76573,
+     "obsLo": 0.73732,
+     "obsHi": 0.79193,
+     "z": 1.4953
+    },
+    {
+     "bin": "80–90 %",
+     "n": 445,
+     "pred": 0.83962,
+     "obs": 0.84944,
+     "obsLo": 0.81323,
+     "obsHi": 0.87967,
+     "z": 0.56618
+    },
+    {
+     "bin": "90–100 %",
+     "n": 74,
+     "pred": 0.91834,
+     "obs": 0.89189,
+     "obsLo": 0.80091,
+     "obsHi": 0.94419,
+     "z": -0.83173
+    }
+   ],
+   "score": {
+    "n": 9882,
+    "brier": 0.57857,
+    "logloss": 0.97144
+   },
+   "bySeason": {
+    "2324": {
+     "n": 2916,
+     "brier": 0.56717,
+     "logloss": 0.9551
+    },
+    "2425": {
+     "n": 2916,
+     "brier": 0.5784,
+     "logloss": 0.97042
+    },
+    "2526": {
+     "n": 2916,
+     "brier": 0.58679,
+     "logloss": 0.98329
+    },
+    "2627": {
+     "n": 1134,
+     "brier": 0.5872,
+     "logloss": 0.98559
+    }
+   },
+   "byLeague": {
+    "Premier League": {
+     "n": 1280,
+     "brier": 0.5802,
+     "logloss": 0.9736
+    },
+    "Championship": {
+     "n": 1884,
+     "brier": 0.61932,
+     "logloss": 1.02985
+    },
+    "La Liga": {
+     "n": 1291,
+     "brier": 0.56294,
+     "logloss": 0.95014
+    },
+    "Serie A": {
+     "n": 1280,
+     "brier": 0.56902,
+     "logloss": 0.95772
+    },
+    "Bundesliga": {
+     "n": 1026,
+     "brier": 0.57277,
+     "logloss": 0.96527
+    },
+    "Ligue 1": {
+     "n": 1035,
+     "brier": 0.58473,
+     "logloss": 0.98053
+    },
+    "Eredivisie": {
+     "n": 1052,
+     "brier": 0.56882,
+     "logloss": 0.95636
+    },
+    "Primeira Liga": {
+     "n": 1034,
+     "brier": 0.54317,
+     "logloss": 0.91826
+    }
+   }
+  },
+  "totals": {
+   "bins": [
+    {
+     "bin": "0–10 %",
+     "n": 3,
+     "pred": 0.06551,
+     "obs": 0.33333,
+     "obsLo": 0.06149,
+     "obsHi": 0.79235,
+     "z": 1.88266
+    },
+    {
+     "bin": "10–20 %",
+     "n": 80,
+     "pred": 0.17106,
+     "obs": 0.1375,
+     "obsLo": 0.07855,
+     "obsHi": 0.22967,
+     "z": -0.79872
+    },
+    {
+     "bin": "20–30 %",
+     "n": 649,
+     "pred": 0.26531,
+     "obs": 0.28968,
+     "obsLo": 0.2561,
+     "obsHi": 0.32573,
+     "z": 1.40831
+    },
+    {
+     "bin": "30–40 %",
+     "n": 2741,
+     "pred": 0.35985,
+     "obs": 0.36556,
+     "obsLo": 0.34773,
+     "obsHi": 0.38377,
+     "z": 0.62431
+    },
+    {
+     "bin": "40–50 %",
+     "n": 6326,
+     "pred": 0.45223,
+     "obs": 0.44815,
+     "obsLo": 0.43593,
+     "obsHi": 0.46043,
+     "z": -0.65287
+    },
+    {
+     "bin": "50–60 %",
+     "n": 6492,
+     "pred": 0.54655,
+     "obs": 0.55052,
+     "obsLo": 0.5384,
+     "obsHi": 0.56259,
+     "z": 0.64437
+    },
+    {
+     "bin": "60–70 %",
+     "n": 2741,
+     "pred": 0.64015,
+     "obs": 0.63444,
+     "obsLo": 0.61623,
+     "obsHi": 0.65227,
+     "z": -0.62431
+    },
+    {
+     "bin": "70–80 %",
+     "n": 649,
+     "pred": 0.73469,
+     "obs": 0.71032,
+     "obsLo": 0.67427,
+     "obsHi": 0.7439,
+     "z": -1.40831
+    },
+    {
+     "bin": "80–90 %",
+     "n": 80,
+     "pred": 0.82894,
+     "obs": 0.8625,
+     "obsLo": 0.77033,
+     "obsHi": 0.92145,
+     "z": 0.79872
+    },
+    {
+     "bin": "90–100 %",
+     "n": 3,
+     "pred": 0.93449,
+     "obs": 0.66667,
+     "obsLo": 0.20765,
+     "obsHi": 0.93851,
+     "z": -1.88266
+    }
+   ],
+   "score": {
+    "n": 9882,
+    "brier": 0.47671,
+    "logloss": 0.66932
+   }
+  },
+  "aBets": {
+   "bins": [
+    {
+     "bin": "10–20 %",
+     "n": 5,
+     "pred": 0.18678,
+     "obs": 0,
+     "obsLo": 0,
+     "obsHi": 0.43449,
+     "z": -1.07173
+    },
+    {
+     "bin": "20–30 %",
+     "n": 86,
+     "pred": 0.27669,
+     "obs": 0.23256,
+     "obsLo": 0.15589,
+     "obsHi": 0.3321,
+     "z": -0.91604
+    },
+    {
+     "bin": "30–40 %",
+     "n": 105,
+     "pred": 0.32866,
+     "obs": 0.35238,
+     "obsLo": 0.26769,
+     "obsHi": 0.44749,
+     "z": 0.51829
+    },
+    {
+     "bin": "40–50 %",
+     "n": 48,
+     "pred": 0.454,
+     "obs": 0.52083,
+     "obsLo": 0.38329,
+     "obsHi": 0.65529,
+     "z": 0.93165
+    },
+    {
+     "bin": "50–60 %",
+     "n": 90,
+     "pred": 0.55001,
+     "obs": 0.57778,
+     "obsLo": 0.47461,
+     "obsHi": 0.67458,
+     "z": 0.53042
+    },
+    {
+     "bin": "60–70 %",
+     "n": 62,
+     "pred": 0.65312,
+     "obs": 0.58065,
+     "obsLo": 0.45665,
+     "obsHi": 0.69523,
+     "z": -1.20123
+    },
+    {
+     "bin": "70–80 %",
+     "n": 39,
+     "pred": 0.73833,
+     "obs": 0.74359,
+     "obsLo": 0.58918,
+     "obsHi": 0.85431,
+     "z": 0.07479
+    },
+    {
+     "bin": "80–90 %",
+     "n": 3,
+     "pred": 0.80373,
+     "obs": 0.33333,
+     "obsLo": 0.06149,
+     "obsHi": 0.79235,
+     "z": -2.05136
+    },
+    {
+     "bin": "90–100 %",
+     "n": 1,
+     "pred": 0.91451,
+     "obs": 1,
+     "obsLo": 0.20654,
+     "obsHi": 1,
+     "z": 0.30575
+    }
+   ],
+   "expectedWins": 203.14537,
+   "expectedWinsAtLow": 196.84596,
+   "expectedWinsAtClose": 199.91306,
+   "actualWins": 201
+  },
+  "intervals": {
+   "note": "Moottorin väli on p ± s (yksi keskihajonta). Todellista todennäköisyyttä ei havaita, joten kattavuutta mitataan kahdella tavalla.",
+   "closingInside": {
+    "all": 0.46843,
+    "n": 29646,
+    "aBets": 0.48975
+   },
+   "closingResidualSdRatio": {
+    "all": 1.9629,
+    "aBets": 1.99301,
+    "aMeanShift": -0.00736
+   },
+   "nominal1sd": 0.683,
+   "groupCoverage": {
+    "groups": 148,
+    "inside": 53
+   }
+  }
+ },
+ "clv": {
+  "h2h_A": {
+   "n": 439,
+   "dist": {
+    "n": 439,
+    "mean": 0.04389,
+    "p10": -0.05049,
+    "p25": -0.00398,
+    "median": 0.04155,
+    "p75": 0.07144,
+    "p90": 0.11543
+   },
+   "histogram": {
+    "<-10 %": 10,
+    "-10…-5 %": 35,
+    "-5…0 %": 70,
+    "0…+5 %": 144,
+    "+5…+10 %": 118,
+    "+10…+20 %": 45,
+    ">+20 %": 17
+   },
+   "beatClose": 0.73804,
+   "meanClv": 0.04389,
+   "roi": 0.04563
+  },
+  "h2h_B": {
+   "n": 2823,
+   "dist": {
+    "n": 2823,
+    "mean": 0.01289,
+    "p10": -0.05942,
+    "p25": -0.01887,
+    "median": 0.01511,
+    "p75": 0.04608,
+    "p90": 0.08127
+   },
+   "histogram": {
+    "<-10 %": 111,
+    "-10…-5 %": 235,
+    "-5…0 %": 718,
+    "0…+5 %": 1110,
+    "+5…+10 %": 490,
+    "+10…+20 %": 143,
+    ">+20 %": 16
+   },
+   "beatClose": 0.6231,
+   "meanClv": 0.01289,
+   "roi": 0.0496
+  },
+  "totals_A": {
+   "n": 146,
+   "dist": {
+    "n": 146,
+    "mean": 0.06128,
+    "p10": -0.0515,
+    "p25": -0.01454,
+    "median": 0.03176,
+    "p75": 0.08017,
+    "p90": 0.23886
+   },
+   "histogram": {
+    "<-10 %": 4,
+    "-10…-5 %": 12,
+    "-5…0 %": 27,
+    "0…+5 %": 49,
+    "+5…+10 %": 21,
+    "+10…+20 %": 14,
+    ">+20 %": 19
+   },
+   "beatClose": 0.70548,
+   "meanClv": 0.06128,
+   "roi": -0.08075
+  },
+  "totals_B": {
+   "n": 1019,
+   "dist": {
+    "n": 1019,
+    "mean": 0.00958,
+    "p10": -0.05962,
+    "p25": -0.02277,
+    "median": 0.00875,
+    "p75": 0.04389,
+    "p90": 0.07903
+   },
+   "histogram": {
+    "<-10 %": 23,
+    "-10…-5 %": 120,
+    "-5…0 %": 278,
+    "0…+5 %": 389,
+    "+5…+10 %": 163,
+    "+10…+20 %": 44,
+    ">+20 %": 2
+   },
+   "beatClose": 0.58685,
+   "meanClv": 0.00958,
+   "roi": -0.00972
+  },
+  "h2h_A_B365": {
+   "n": 31,
+   "dist": {
+    "n": 31,
+    "mean": 0.01567,
+    "p10": -0.06942,
+    "p25": -0.02564,
+    "median": 0.03308,
+    "p75": 0.06362,
+    "p90": 0.0769
+   },
+   "histogram": {
+    "<-10 %": 1,
+    "-10…-5 %": 5,
+    "-5…0 %": 6,
+    "0…+5 %": 7,
+    "+5…+10 %": 11,
+    "+10…+20 %": 1,
+    ">+20 %": 0
+   },
+   "beatClose": 0.6129,
+   "meanClv": 0.01567,
+   "roi": -0.16677
+  },
+  "quintiles": {
+   "h2h_AB": [
+    {
+     "clvFrom": -0.32047,
+     "clvTo": -0.02715,
+     "bets": 653,
+     "wins": 326,
+     "losses": 327,
+     "hit": 0.49923,
+     "avgOdds": 2.26649,
+     "profit": -35.92,
+     "roi": -0.05501,
+     "roiLo": -0.13789,
+     "roiHi": 0.02788,
+     "pOneSided": 0.90333,
+     "expHit": 0.53027,
+     "clv": -0.07097,
+     "clvLo": -0.07437,
+     "clvHi": -0.06757,
+     "beatClose": 0
+    },
+    {
+     "clvFrom": -0.02707,
+     "clvTo": 0.0046,
+     "bets": 653,
+     "wins": 354,
+     "losses": 299,
+     "hit": 0.54211,
+     "avgOdds": 2.15689,
+     "profit": 2.09,
+     "roi": 0.0032,
+     "roiLo": -0.07959,
+     "roiHi": 0.08599,
+     "pOneSided": 0.4698,
+     "expHit": 0.55813,
+     "clv": -0.00939,
+     "clvLo": -0.01008,
+     "clvHi": -0.0087,
+     "beatClose": 0.19449
+    },
+    {
+     "clvFrom": 0.00472,
+     "clvTo": 0.03025,
+     "bets": 653,
+     "wins": 383,
+     "losses": 270,
+     "hit": 0.58652,
+     "avgOdds": 2.20066,
+     "profit": 56.36,
+     "roi": 0.08631,
+     "roiLo": 0.00125,
+     "roiHi": 0.17137,
+     "pOneSided": 0.02336,
+     "expHit": 0.55698,
+     "clv": 0.01771,
+     "clvLo": 0.01717,
+     "clvHi": 0.01826,
+     "beatClose": 1
+    },
+    {
+     "clvFrom": 0.03031,
+     "clvTo": 0.05947,
+     "bets": 653,
+     "wins": 344,
+     "losses": 309,
+     "hit": 0.5268,
+     "avgOdds": 2.40413,
+     "profit": 41.05,
+     "roi": 0.06286,
+     "roiLo": -0.02887,
+     "roiHi": 0.15459,
+     "pOneSided": 0.0896,
+     "expHit": 0.51304,
+     "clv": 0.0437,
+     "clvLo": 0.04306,
+     "clvHi": 0.04433,
+     "beatClose": 1
+    },
+    {
+     "clvFrom": 0.05948,
+     "clvTo": 1.64346,
+     "bets": 650,
+     "wins": 322,
+     "losses": 328,
+     "hit": 0.49538,
+     "avgOdds": 2.70248,
+     "profit": 96.47,
+     "roi": 0.14842,
+     "roiLo": 0.04492,
+     "roiHi": 0.25191,
+     "pOneSided": 0.00247,
+     "expHit": 0.45849,
+     "clv": 0.10466,
+     "clvLo": 0.09841,
+     "clvHi": 0.11091,
+     "beatClose": 1
+    }
+   ],
+   "totals_AB": [
+    {
+     "clvFrom": -0.16887,
+     "clvTo": -0.03249,
+     "bets": 233,
+     "wins": 124,
+     "losses": 109,
+     "hit": 0.53219,
+     "avgOdds": 1.70403,
+     "profit": -25.63,
+     "roi": -0.11,
+     "roiLo": -0.22028,
+     "roiHi": 0.00028,
+     "pOneSided": 0.97471,
+     "expHit": 0.61043,
+     "clv": -0.06589,
+     "clvLo": -0.06939,
+     "clvHi": -0.06238,
+     "beatClose": 0
+    },
+    {
+     "clvFrom": -0.03241,
+     "clvTo": 0.00008,
+     "bets": 233,
+     "wins": 139,
+     "losses": 94,
+     "hit": 0.59657,
+     "avgOdds": 1.66373,
+     "profit": -6.58,
+     "roi": -0.02824,
+     "roiLo": -0.13292,
+     "roiHi": 0.07644,
+     "pOneSided": 0.70152,
+     "expHit": 0.62295,
+     "clv": -0.01481,
+     "clvLo": -0.01601,
+     "clvHi": -0.01362,
+     "beatClose": 0.00858
+    },
+    {
+     "clvFrom": 0.00019,
+     "clvTo": 0.02271,
+     "bets": 233,
+     "wins": 145,
+     "losses": 88,
+     "hit": 0.62232,
+     "avgOdds": 1.66764,
+     "profit": 6.36,
+     "roi": 0.0273,
+     "roiLo": -0.07759,
+     "roiHi": 0.13218,
+     "pOneSided": 0.30499,
+     "expHit": 0.62044,
+     "clv": 0.01126,
+     "clvLo": 0.01042,
+     "clvHi": 0.0121,
+     "beatClose": 1
+    },
+    {
+     "clvFrom": 0.02295,
+     "clvTo": 0.05485,
+     "bets": 233,
+     "wins": 134,
+     "losses": 99,
+     "hit": 0.57511,
+     "avgOdds": 1.713,
+     "profit": -7.68,
+     "roi": -0.03296,
+     "roiLo": -0.14133,
+     "roiHi": 0.0754,
+     "pOneSided": 0.72447,
+     "expHit": 0.60428,
+     "clv": 0.03898,
+     "clvLo": 0.03782,
+     "clvHi": 0.04015,
+     "beatClose": 1
+    },
+    {
+     "clvFrom": 0.05533,
+     "clvTo": 0.5175,
+     "bets": 233,
+     "wins": 136,
+     "losses": 97,
+     "hit": 0.58369,
+     "avgOdds": 1.88258,
+     "profit": 11.84,
+     "roi": 0.05082,
+     "roiLo": -0.0671,
+     "roiHi": 0.16873,
+     "pOneSided": 0.19915,
+     "expHit": 0.5755,
+     "clv": 0.11074,
+     "clvLo": 0.10073,
+     "clvHi": 0.12075,
+     "beatClose": 1
+    }
+   ]
+  },
+  "vsReturn": {
+   "h2h_A": {
+    "n": 439,
+    "meanClv": 0.04389,
+    "roi": 0.04563,
+    "diff": 0.00174,
+    "diffLo": -0.11643,
+    "diffHi": 0.11991,
+    "corr": 0.11692,
+    "expWinsClose": 199.91306,
+    "actualWins": 201
+   },
+   "h2h_B": {
+    "n": 2823,
+    "meanClv": 0.01289,
+    "roi": 0.0496,
+    "diff": 0.03671,
+    "diffLo": -0.00561,
+    "diffHi": 0.07903,
+    "corr": 0.08816,
+    "expWinsClose": 1491.33865,
+    "actualWins": 1528
+   },
+   "totals_A": {
+    "n": 146,
+    "meanClv": 0.06128,
+    "roi": -0.08075,
+    "diff": -0.14204,
+    "diffLo": -0.29304,
+    "diffHi": 0.00897,
+    "corr": 0.13801,
+    "expWinsClose": 84.13868,
+    "actualWins": 75
+   },
+   "totals_B": {
+    "n": 1019,
+    "meanClv": 0.00958,
+    "roi": -0.00972,
+    "diff": -0.01929,
+    "diffLo": -0.07065,
+    "diffHi": 0.03206,
+    "corr": 0.07202,
+    "expWinsClose": 615.09748,
+    "actualWins": 603
+   },
+   "all_AB": {
+    "n": 4427,
+    "meanClv": 0.0168,
+    "roi": 0.03125,
+    "diff": 0.01446,
+    "diffLo": -0.01765,
+    "diffHi": 0.04656,
+    "corr": 0.0881,
+    "expWinsClose": 2390.48788,
+    "actualWins": 2407
+   }
+  },
+  "byLeague_h2h_A": {
+   "Premier League": {
+    "n": 57,
+    "dist": {
+     "n": 57,
+     "mean": 0.07482,
+     "p10": -0.02863,
+     "p25": 0.00007,
+     "median": 0.05061,
+     "p75": 0.09159,
+     "p90": 0.21362
+    },
+    "histogram": {
+     "<-10 %": 1,
+     "-10…-5 %": 4,
+     "-5…0 %": 9,
+     "0…+5 %": 13,
+     "+5…+10 %": 18,
+     "+10…+20 %": 6,
+     ">+20 %": 6
+    },
+    "beatClose": 0.75439,
+    "meanClv": 0.07482,
+    "roi": 0.15912
+   },
+   "Championship": {
+    "n": 67,
+    "dist": {
+     "n": 67,
+     "mean": 0.04245,
+     "p10": -0.04883,
+     "p25": 0.00985,
+     "median": 0.03994,
+     "p75": 0.07325,
+     "p90": 0.13433
+    },
+    "histogram": {
+     "<-10 %": 1,
+     "-10…-5 %": 5,
+     "-5…0 %": 8,
+     "0…+5 %": 28,
+     "+5…+10 %": 15,
+     "+10…+20 %": 8,
+     ">+20 %": 2
+    },
+    "beatClose": 0.79104,
+    "meanClv": 0.04245,
+    "roi": 0.09
+   },
+   "La Liga": {
+    "n": 75,
+    "dist": {
+     "n": 75,
+     "mean": 0.03987,
+     "p10": -0.04679,
+     "p25": 0.00012,
+     "median": 0.03669,
+     "p75": 0.06757,
+     "p90": 0.11375
+    },
+    "histogram": {
+     "<-10 %": 2,
+     "-10…-5 %": 5,
+     "-5…0 %": 12,
+     "0…+5 %": 26,
+     "+5…+10 %": 20,
+     "+10…+20 %": 7,
+     ">+20 %": 3
+    },
+    "beatClose": 0.74667,
+    "meanClv": 0.03987,
+    "roi": -0.0976
+   },
+   "Serie A": {
+    "n": 85,
+    "dist": {
+     "n": 85,
+     "mean": 0.05974,
+     "p10": -0.0377,
+     "p25": 0.00248,
+     "median": 0.04742,
+     "p75": 0.08211,
+     "p90": 0.11304
+    },
+    "histogram": {
+     "<-10 %": 1,
+     "-10…-5 %": 6,
+     "-5…0 %": 13,
+     "0…+5 %": 23,
+     "+5…+10 %": 28,
+     "+10…+20 %": 12,
+     ">+20 %": 2
+    },
+    "beatClose": 0.76471,
+    "meanClv": 0.05974,
+    "roi": 0.31741
+   },
+   "Bundesliga": {
+    "n": 39,
+    "dist": {
+     "n": 39,
+     "mean": 0.05172,
+     "p10": -0.03723,
+     "p25": 0.01754,
+     "median": 0.04322,
+     "p75": 0.08832,
+     "p90": 0.1412
+    },
+    "histogram": {
+     "<-10 %": 0,
+     "-10…-5 %": 2,
+     "-5…0 %": 6,
+     "0…+5 %": 13,
+     "+5…+10 %": 10,
+     "+10…+20 %": 6,
+     ">+20 %": 2
+    },
+    "beatClose": 0.79487,
+    "meanClv": 0.05172,
+    "roi": 0.01103
+   },
+   "Ligue 1": {
+    "n": 60,
+    "dist": {
+     "n": 60,
+     "mean": 0.03334,
+     "p10": -0.03322,
+     "p25": 0.00178,
+     "median": 0.04157,
+     "p75": 0.06162,
+     "p90": 0.09255
+    },
+    "histogram": {
+     "<-10 %": 0,
+     "-10…-5 %": 5,
+     "-5…0 %": 10,
+     "0…+5 %": 22,
+     "+5…+10 %": 18,
+     "+10…+20 %": 4,
+     ">+20 %": 1
+    },
+    "beatClose": 0.75,
+    "meanClv": 0.03334,
+    "roi": -0.1575
+   },
+   "Eredivisie": {
+    "n": 19,
+    "dist": {
+     "n": 19,
+     "mean": 0.00584,
+     "p10": -0.06104,
+     "p25": -0.03123,
+     "median": -0.00681,
+     "p75": 0.03491,
+     "p90": 0.04936
+    },
+    "histogram": {
+     "<-10 %": 1,
+     "-10…-5 %": 2,
+     "-5…0 %": 7,
+     "0…+5 %": 7,
+     "+5…+10 %": 1,
+     "+10…+20 %": 0,
+     ">+20 %": 1
+    },
+    "beatClose": 0.47368,
+    "meanClv": 0.00584,
+    "roi": -0.29842
+   },
+   "Primeira Liga": {
+    "n": 37,
+    "dist": {
+     "n": 37,
+     "mean": -0.00103,
+     "p10": -0.11359,
+     "p25": -0.05324,
+     "median": 0.01998,
+     "p75": 0.05521,
+     "p90": 0.08194
+    },
+    "histogram": {
+     "<-10 %": 4,
+     "-10…-5 %": 6,
+     "-5…0 %": 5,
+     "0…+5 %": 12,
+     "+5…+10 %": 8,
+     "+10…+20 %": 2,
+     ">+20 %": 0
+    },
+    "beatClose": 0.59459,
+    "meanClv": -0.00103,
+    "roi": -0.00108
+   }
+  },
+  "byLeague_totals_A": {
+   "Premier League": {
+    "n": 29,
+    "dist": {
+     "n": 29,
+     "mean": 0.18348,
+     "p10": -0.03867,
+     "p25": 0.00691,
+     "median": 0.20563,
+     "p75": 0.32047,
+     "p90": 0.41213
+    },
+    "histogram": {
+     "<-10 %": 0,
+     "-10…-5 %": 1,
+     "-5…0 %": 6,
+     "0…+5 %": 3,
+     "+5…+10 %": 1,
+     "+10…+20 %": 3,
+     ">+20 %": 15
+    },
+    "beatClose": 0.75862,
+    "meanClv": 0.18348,
+    "roi": -0.19414
+   },
+   "Championship": {
+    "n": 19,
+    "dist": {
+     "n": 19,
+     "mean": 0.03916,
+     "p10": -0.04589,
+     "p25": 0.01236,
+     "median": 0.05112,
+     "p75": 0.06976,
+     "p90": 0.101
+    },
+    "histogram": {
+     "<-10 %": 0,
+     "-10…-5 %": 1,
+     "-5…0 %": 3,
+     "0…+5 %": 5,
+     "+5…+10 %": 8,
+     "+10…+20 %": 2,
+     ">+20 %": 0
+    },
+    "beatClose": 0.78947,
+    "meanClv": 0.03916,
+    "roi": -0.23105
+   },
+   "La Liga": {
+    "n": 17,
+    "dist": {
+     "n": 17,
+     "mean": 0.02591,
+     "p10": -0.04736,
+     "p25": 0.00663,
+     "median": 0.02608,
+     "p75": 0.04121,
+     "p90": 0.10304
+    },
+    "histogram": {
+     "<-10 %": 0,
+     "-10…-5 %": 2,
+     "-5…0 %": 2,
+     "0…+5 %": 10,
+     "+5…+10 %": 1,
+     "+10…+20 %": 2,
+     ">+20 %": 0
+    },
+    "beatClose": 0.76471,
+    "meanClv": 0.02591,
+    "roi": 0.11824
+   },
+   "Serie A": {
+    "n": 17,
+    "dist": {
+     "n": 17,
+     "mean": 0.0632,
+     "p10": -0.00401,
+     "p25": 0.02117,
+     "median": 0.0495,
+     "p75": 0.0806,
+     "p90": 0.15227
+    },
+    "histogram": {
+     "<-10 %": 0,
+     "-10…-5 %": 0,
+     "-5…0 %": 2,
+     "0…+5 %": 7,
+     "+5…+10 %": 4,
+     "+10…+20 %": 3,
+     ">+20 %": 1
+    },
+    "beatClose": 0.88235,
+    "meanClv": 0.0632,
+    "roi": 0.09059
+   },
+   "Bundesliga": {
+    "n": 9,
+    "dist": {
+     "n": 9,
+     "mean": 0.0669,
+     "p10": 0.0088,
+     "p25": 0.01569,
+     "median": 0.03593,
+     "p75": 0.04508,
+     "p90": 0.2038
+    },
+    "histogram": {
+     "<-10 %": 0,
+     "-10…-5 %": 0,
+     "-5…0 %": 1,
+     "0…+5 %": 6,
+     "+5…+10 %": 0,
+     "+10…+20 %": 1,
+     ">+20 %": 1
+    },
+    "beatClose": 0.88889,
+    "meanClv": 0.0669,
+    "roi": -0.29556
+   },
+   "Ligue 1": {
+    "n": 9,
+    "dist": {
+     "n": 9,
+     "mean": 0.06953,
+     "p10": -0.01158,
+     "p25": 0.03151,
+     "median": 0.05237,
+     "p75": 0.08607,
+     "p90": 0.18065
+    },
+    "histogram": {
+     "<-10 %": 0,
+     "-10…-5 %": 1,
+     "-5…0 %": 0,
+     "0…+5 %": 2,
+     "+5…+10 %": 4,
+     "+10…+20 %": 1,
+     ">+20 %": 1
+    },
+    "beatClose": 0.88889,
+    "meanClv": 0.06953,
+    "roi": 0.24333
+   },
+   "Eredivisie": {
+    "n": 20,
+    "dist": {
+     "n": 20,
+     "mean": 0.02507,
+     "p10": -0.10527,
+     "p25": -0.0556,
+     "median": 0.01628,
+     "p75": 0.05017,
+     "p90": 0.12094
+    },
+    "histogram": {
+     "<-10 %": 3,
+     "-10…-5 %": 4,
+     "-5…0 %": 1,
+     "0…+5 %": 7,
+     "+5…+10 %": 2,
+     "+10…+20 %": 2,
+     ">+20 %": 1
+    },
+    "beatClose": 0.6,
+    "meanClv": 0.02507,
+    "roi": -0.132
+   },
+   "Primeira Liga": {
+    "n": 26,
+    "dist": {
+     "n": 26,
+     "mean": -0.01393,
+     "p10": -0.05381,
+     "p25": -0.04243,
+     "median": -0.01885,
+     "p75": 0.00967,
+     "p90": 0.04597
+    },
+    "histogram": {
+     "<-10 %": 1,
+     "-10…-5 %": 3,
+     "-5…0 %": 12,
+     "0…+5 %": 9,
+     "+5…+10 %": 1,
+     "+10…+20 %": 0,
+     ">+20 %": 0
+    },
+    "beatClose": 0.38462,
+    "meanClv": -0.01393,
+    "roi": -0.085
+   }
+  },
+  "bySeason_h2h_A": {
+   "2324": {
+    "n": 124,
+    "dist": {
+     "n": 124,
+     "mean": 0.03546,
+     "p10": -0.06092,
+     "p25": -0.00532,
+     "median": 0.04052,
+     "p75": 0.0738,
+     "p90": 0.11252
+    },
+    "histogram": {
+     "<-10 %": 4,
+     "-10…-5 %": 11,
+     "-5…0 %": 20,
+     "0…+5 %": 36,
+     "+5…+10 %": 34,
+     "+10…+20 %": 16,
+     ">+20 %": 3
+    },
+    "beatClose": 0.71774,
+    "meanClv": 0.03546,
+    "roi": 0.11355
+   },
+   "2425": {
+    "n": 216,
+    "dist": {
+     "n": 216,
+     "mean": 0.03058,
+     "p10": -0.05075,
+     "p25": -0.00655,
+     "median": 0.04102,
+     "p75": 0.06387,
+     "p90": 0.08928
+    },
+    "histogram": {
+     "<-10 %": 5,
+     "-10…-5 %": 18,
+     "-5…0 %": 36,
+     "0…+5 %": 73,
+     "+5…+10 %": 66,
+     "+10…+20 %": 15,
+     ">+20 %": 3
+    },
+    "beatClose": 0.72685,
+    "meanClv": 0.03058,
+    "roi": -0.01625
+   },
+   "2526": {
+    "n": 69,
+    "dist": {
+     "n": 69,
+     "mean": 0.06908,
+     "p10": -0.04273,
+     "p25": 0.00845,
+     "median": 0.03793,
+     "p75": 0.07107,
+     "p90": 0.14978
+    },
+    "histogram": {
+     "<-10 %": 0,
+     "-10…-5 %": 5,
+     "-5…0 %": 9,
+     "0…+5 %": 30,
+     "+5…+10 %": 14,
+     "+10…+20 %": 6,
+     ">+20 %": 5
+    },
+    "beatClose": 0.7971,
+    "meanClv": 0.06908,
+    "roi": 0.07029
+   },
+   "2627": {
+    "n": 30,
+    "dist": {
+     "n": 30,
+     "mean": 0.11661,
+     "p10": -0.01465,
+     "p25": 0.00208,
+     "median": 0.0926,
+     "p75": 0.15655,
+     "p90": 0.31292
+    },
+    "histogram": {
+     "<-10 %": 1,
+     "-10…-5 %": 1,
+     "-5…0 %": 5,
+     "0…+5 %": 5,
+     "+5…+10 %": 4,
+     "+10…+20 %": 8,
+     ">+20 %": 6
+    },
+    "beatClose": 0.76667,
+    "meanClv": 0.11661,
+    "roi": 0.15367
+   }
+  }
+ }
+}
