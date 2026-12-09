@@ -140,20 +140,16 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 </style>
 </head>
 <body>
-<div id="intro" aria-hidden="true"><div class="ig"></div><div class="glow g1"></div><div class="glow g2"></div>
-  <div class="tape t1">HIFK 1.92 <i>▲</i> · Over 5.5 2.07 · <i>+4.6 % EV</i> · Chelsea 5.90 · Tappara −1.5 3.24 · <i>ARB +1.8 %</i> · NHL 1.88 · Kärpät 2.45 · <i>+7.0 % EV</i> · BTTS 1.72 ·</div>
-  <div class="tape t2"><u>$PEPE +312 %</u> · <u>$WIF +48 %</u> · SOL 5m <u>▲</u> · LIQ $84k · <u>$BONK +21 %</u> · <u>$MOODENG +97 %</u> · VOL 1h $1.2M · <u>$POPCAT +33 %</u> ·</div>
-  <div class="tape t3">1X2 · 2.30 BUUSTI · Asian −0.25 1.95 · Puck Line +1.5 1.34 · <i>CLV +3.1 %</i> · Kelly ¼ · 1.60–2.50 · Smarkets · Veikkaus · Unibet ·</div>
-  <div class="tape t4"><i>▲ 52 %</i> · ▼ 31 % · <i>▲ 61 %</i> · ODDS 1.94 · FAIR 1.88 · <i>EDGE +3.2 %</i> · <u>RUG ✓</u> · <u>MINT ✓</u> ·</div>
-  <div class="ctr"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 3 8-8M15 6h6v6"/></svg></div>
-  <div class="wd">ARBIT</div><div class="tg"><b>Kertoimet</b> · Arvovedot · <em>Meemit</em></div><div class="bar"><i></i></div></div></div>
+<div id="intro" aria-hidden="true">
+  <div class="ctr"><div class="mk"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wd">Arbit</div><div class="tg">Kertoimet · Arvovedot · AI-analyysi</div></div></div>
 <script>
 (function(){ var el = document.getElementById("intro");
   var seen = false; try { seen = sessionStorage.getItem("intro") === "1"; sessionStorage.setItem("intro", "1"); } catch (e) {}
   if (seen){ el.remove(); return; }
   var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function done(){ if (!el.isConnected) return; el.classList.add("out"); setTimeout(function(){ el.remove(); }, 500); }
-  el.addEventListener("click", done); setTimeout(done, rm ? 500 : 1500);
+  el.addEventListener("click", done); setTimeout(done, rm ? 300 : 1000);
 })();
 </script>
 <div id="gate" hidden><div class="ig"></div><div class="glow g1"></div><div class="glow g2"></div>
@@ -944,6 +940,24 @@ html,body{overscroll-behavior:none!important;position:fixed;inset:0;width:100%;o
 .chips.row,.lvs,#mkTabs,.dayf,#sureF,#tipLg,#homeLg,.oddt,.sqg{touch-action:pan-x pan-y}
 .sheet{overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y}
 section{max-width:100%;overflow-x:clip}
+/* kevyt intro: vain transform/opacity-animaatioita (pyörivät näytönohjaimella, eivät takkua vaikka sovellus latautuu taustalla) */
+#intro{background:radial-gradient(60% 40% at 50% 42%,#1A1238 0%,#080A12 70%)!important;transition:opacity .35s,visibility .35s!important}
+#intro .ig,#intro .glow,#intro .tape{display:none!important}
+#intro .ctr{gap:12px!important}
+#intro .mk{width:auto!important;height:56px!important;background:none!important;box-shadow:none!important;border-radius:0!important;display:flex!important;align-items:center;gap:6px;animation:none!important}
+#intro .mk i{display:block;width:6px;border-radius:3px;background:#963CFF;transform-origin:center;will-change:transform;animation:eq .9s ease-in-out infinite alternate}
+#intro .mk i:nth-child(1){height:18px;animation-delay:-.2s}#intro .mk i:nth-child(2){height:34px;animation-delay:-.5s}#intro .mk i:nth-child(3){height:52px;animation-delay:-.1s}
+#intro .mk i:nth-child(4){height:30px;animation-delay:-.7s}#intro .mk i:nth-child(5){height:44px;animation-delay:-.35s}#intro .mk i:nth-child(6){height:14px;animation-delay:-.6s;background:#B77AFF}
+#intro .wd{font:700 34px/1 var(--f)!important;letter-spacing:-.02em!important;margin:0!important;color:#F5F3FA!important;animation:fu .5s ease-out .1s both!important}
+#intro .tg{font:500 13.5px var(--f)!important;color:#9298AD!important;letter-spacing:0!important;animation:fu .5s ease-out .25s both!important}
+@keyframes eq{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#gate{background:radial-gradient(60% 40% at 50% 30%,#1A1238 0%,#080A12 70%)!important}
+#gate .ig,#gate .glow{display:none!important}
+#gate .mk{background:var(--acc)!important;box-shadow:none!important;animation:none!important}
+#gate .mk path{animation:none!important;stroke-dashoffset:0!important}
+#gate .wd{font:700 32px/1 var(--f)!important;letter-spacing:-.02em!important;margin:0!important;animation:none!important;filter:none!important}
+#gate input{height:48px}
 /* iOS: sivu ei vieritä itseään, vaan .app vierittää -> alapalkki pysyy paikallaan eikä jää jumiin */
 html,body{height:100%;overflow:hidden}
 .app>*{flex-shrink:0}
