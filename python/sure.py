@@ -134,6 +134,84 @@ def pick_top5(events, cfg, now, min_ev=-0.015):
     return out
 
 
+# ---------- Todennäköisimmät (osumatodennäköisyys >= 70 %) ----------
+# Sama valinta kuin sovelluksen etusivun taulukossa: moottorin todennäköisyys (scripts/classify.js) vähintään 70 %,
+# paras kerroin vähintään 1.10. Lukitaan kerran päivässä seuraavan 24 tunnin ottelut, jotta osumaprosenttia voi seurata.
+LIKELY_P, LIKELY_MIN_ODDS, LIKELY_MAX = 0.70, 1.10, 40
+
+
+def _line_key(x):
+    return "None" if x is None else "%g" % float(x)
+
+
+def pick_likely(events, cfg, now, hours=24):
+    cls_map = cfg.get("_cls") or {}
+    mine_keys = set(cfg.get("paper_books") or [])
+    out = []
+    for ev in events:
+        t = valmod._ts(ev.get("commence_time"))
+        if not t or t < now + 600 or t - now > hours * 3600 or not verifiable(ev):
+            continue
+        home, away = ev.get("home_team"), ev.get("away_team")
+        G = {}
+        for bm in ev.get("bookmakers") or []:
+            if bm["key"] in valmod.SHARP or bm["key"] in ("polymarket", "kalshi"):
+                continue
+            for m in bm.get("markets") or []:
+                mk = m["key"]
+                if mk not in ("h2h", "h2h_3_way", "totals", "spreads"):
+                    continue
+                upd = valmod._ts(m.get("last_update") or bm.get("last_update"))
+                if upd and now - upd > cfg["max_odds_age_seconds"]:
+                    continue
+                for oc in m.get("outcomes") or []:
+                    price = float(oc["price"])
+                    if price <= 1:
+                        continue
+                    line = None if mk.startswith("h2h") else (oc.get("point") if mk == "totals" else (oc.get("point") if oc["name"] == home else -oc.get("point")))
+                    o = G.setdefault((mk, _line_key(line), oc["name"]), {"best": None, "mine": None})
+                    if not o["best"] or price > o["best"][0]:
+                        o["best"] = (price, bm.get("title", bm["key"]))
+                    if bm["key"] in mine_keys and (not o["mine"] or price > o["mine"][0]):
+                        o["mine"] = (price, bm.get("title", bm["key"]))
+        best_per = {}
+        for (mk, lk, n), o in G.items():
+            c = cls_map.get(f"{ev.get('id', home)}|{mk}|{lk}|{n}")
+            if not c or c.get("p") is None or c["p"] < LIKELY_P or not o["best"] or o["best"][0] < LIKELY_MIN_ODDS:
+                continue
+            pick = {"event": f"{home} – {away}", "home": home, "away": away, "start": ev["commence_time"],
+                    "league": ev.get("sport_title") or "", "sport": ev.get("sport_key") or "", "market": mk, "pick": n,
+                    "p": round(c["p"], 4), "fair": round(c.get("fair") or 1 / c["p"], 3),
+                    "odds": round(o["best"][0], 2), "book": o["best"][1].split(", ")[0],
+                    "mine": round(o["mine"][0], 2) if o["mine"] else None, "mine_book": o["mine"][1].split(", ")[0] if o["mine"] else None,
+                    "cls": c.get("cls"), "result": None}
+            if mk == "totals":
+                pick.update(key=f"total|ft|{lk}", sel="over" if n.lower() == "over" else "under", pick=f"{'Yli' if n.lower() == 'over' else 'Alle'} {lk}")
+            elif mk == "spreads":
+                hl = float(lk)   # kotijoukkueen linja
+                pick.update(key=f"hcap|ft|{lk}", sel="home" if n == home else "away",
+                            pick=f"{n} {(hl if n == home else -hl):+g}")
+            # yksi kohde per ottelu ja markkina: todennäköisin (esim. ei sekä yli 1.5 että yli 2.5)
+            k = (home, away, mk)
+            if k not in best_per or pick["p"] > best_per[k]["p"]:
+                best_per[k] = pick
+        out += best_per.values()
+    out.sort(key=lambda x: -x["p"])
+    return out[:LIKELY_MAX]
+
+
+def likely_summary(data):
+    """Ennuste vs. toteuma ja tulos yksiköissä (1 u / veto) parhaalla ja omalla kertoimella."""
+    rows = [p for d in data.get("likely", {}).values() for p in d.get("picks") or []]
+    dec = [p for p in rows if p.get("result") in ("won", "lost")]
+    w = sum(p["result"] == "won" for p in dec)
+    own = [p for p in dec if p.get("mine")]
+    return {"n": len(rows), "open": sum(p.get("result") is None for p in rows), "dec": len(dec), "won": w,
+            "pred": round(sum(p["p"] for p in dec) / len(dec), 4) if dec else None,
+            "u_best": round(sum((p["odds"] - 1) if p["result"] == "won" else -1 for p in dec), 2),
+            "n_own": len(own), "u_own": round(sum((p["mine"] - 1) if p["result"] == "won" else -1 for p in own), 2)}
+
+
 # ---------- tulokset ----------
 def _espn_day(day):
     res = []
@@ -417,7 +495,19 @@ def run(events, cfg, now):
             changed = True
             msg.append(f"erikois {len(extra['specials'])}, pelaaja {len(extra['players'])}")
             print("  Varmimmat: erikois- ja pelaajavedot lisätty: " + "; ".join(f"{p['pick']} {p['odds']:.2f}" for p in extra["specials"] + extra["players"]))
+    # Todennäköisimmät: oma lukitus (ei vaikuta varmimpiin eikä kalibrointiin)
+    L = data.setdefault("likely", {})
+    lc = L.get(today)
+    if local.hour >= LOCK_HOUR and cfg.get("_cls") is not None and (lc is None or (not lc["picks"] and local.hour < 20)):
+        lp = pick_likely(events, cfg, now)
+        if lp or lc is None:
+            L[today] = {"locked": int(now), "picks": lp}
+            changed = True
+            msg.append(f"todennäköisimmät {len(lp)}")
+            print(f"  Todennäköisimmät lukittu {today}: {len(lp)} kohdetta")
     n = 0
+    for d in sorted(L)[-5:]:
+        n += settle(L[d].get("picks") or [], now)
     for d in sorted(data["days"])[-5:]:
         for sec in ("picks", "specials", "players"):
             n += settle(data["days"][d].get(sec) or [], now)
@@ -440,7 +530,12 @@ def run(events, cfg, now):
             data["tiprep"] = cfg["_tiprep"]
         changed = True
         msg.append("seuranta")
+    if changed or "likely_sum" not in data:
+        data["likely_sum"] = likely_summary(data)
+        changed = True
     # vanhat pois (säilytetään 180 pv)
+    for d in sorted(L)[:-180]:
+        del L[d]
     for d in sorted(data["days"])[:-180]:
         del data["days"][d]
         changed = True

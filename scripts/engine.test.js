@@ -8,7 +8,8 @@ const now = Date.parse('2026-12-09T12:00:00Z'), start = now + 6 * 3600e3;
 const book = (title, h, d, a, opt = {}) => ({ title, sharp: !!opt.sharp, upd: opt.upd || now - 120e3, outs: { H: { raw: h }, D: { raw: d }, A: { raw: a } } });
 const COV = { shots: true, xg: true, homeaway: true, form: true, rest: true };
 const run = (books, extra = {}) => E.evaluate({ names: ['H', 'D', 'A'], books, now, start, params: P, coverage: COV, model: { probs: { H: 0.5, D: 0.26, A: 0.24 }, src: 'testi' }, sideOf: n => n, ctx: {}, exclude: ['pinnacle'], ...extra });
-const soft = (h, d, a) => ({ unibet: book('Unibet', h, d, a), paf: book('Paf', h - 0.02, d, a), bet365: book('bet365', h - 0.03, d + 0.05, a), veikkaus: book('Veikkaus', h - 0.05, d - 0.05, a - 0.05) });
+// neljä toisistaan riippumatonta hinnoittelijaa (Unibet ja Paf ovat molemmat Kambia, joten niitä ei käytetä tässä yhdessä)
+const soft = (h, d, a) => ({ unibet: book('Unibet', h, d, a), betsson: book('Betsson', h - 0.02, d, a), bet365: book('bet365', h - 0.03, d + 0.05, a), veikkaus: book('Veikkaus', h - 0.05, d - 0.05, a - 0.05) });
 let n = 0; const t = (name, f) => { f(); n++; console.log('✓ ' + name); };
 
 t('devig: power-menetelmä summautuu yhteen ja poistaa marginaalin', () => {
@@ -56,5 +57,33 @@ t('puuttuva data näkyy eikä sitä arvata', () => {
 t('tekstissä ei koskaan sanaa varma/riskitön positiivisessa merkityksessä', () => {
   const h = run({ pinnacle: book('Pinnacle', 2.0, 3.6, 3.9, { sharp: true }), ...soft(2.14, 3.5, 3.6) }).find(x => x.name === 'H');
   const txt = E.brief(h) + h.pros.join(' '); assert(!/\b(varma|riskitön|lukko)\b/i.test(txt));
+});
+t('Kambin operaattorit (Unibet, Paf, LeoVegas) lasketaan yhdeksi vedonvälittäjäksi', () => {
+  const B = { pinnacle: book('Pinnacle', 2.0, 3.6, 3.9, { sharp: true }), kambi_ub: book('Unibet', 2.14, 3.5, 3.6), kambi_paf: book('Paf', 2.14, 3.5, 3.6), kambi_leo: book('LeoVegas', 2.14, 3.5, 3.6),
+    unibet_se: book('Unibet (SE)', 2.12, 3.5, 3.6), veikkaus: book('Veikkaus', 2.05, 3.4, 3.6) };
+  const h = run(B).find(x => x.name === 'H');
+  assert.strictEqual(h.nBooks, 3); assert.strictEqual(h.nListed, 6);
+  assert.notStrictEqual(h.cls, 'A'); assert(h.whyNotA.some(w => /vedonvälittäji/.test(w)));
+  assert.strictEqual(h.best.raw, 2.14);   // paras kerroin valitaan silti jokaisesta operaattorista
+});
+t('konsensus: Kambin kolme kopiota eivät vedä mediaania', () => {
+  const B = { kambi_ub: book('Unibet', 1.8, 3.6, 4.6), kambi_paf: book('Paf', 1.8, 3.6, 4.6), kambi_leo: book('LeoVegas', 1.8, 3.6, 4.6), b1: book('B1', 2.0, 3.5, 3.9), b2: book('B2', 2.02, 3.5, 3.85) };
+  const M = E.market(B, ['H', 'D', 'A']); assert.strictEqual(M.allF.length, 3);
+  const pH = E.devig([2.0, 3.5, 3.9])[0]; assert(Math.abs(M.p.H - pH) < 0.02, 'mediaani riippumattomista: ' + M.p.H);
+});
+t('jalkapallo on oletuslaji: aiempi tulos ennallaan', () => {
+  const B = { pinnacle: book('Pinnacle', 2.0, 3.6, 3.9, { sharp: true }), ...soft(2.14, 3.5, 3.6) };
+  const a = run(B).find(x => x.name === 'H'), b = run(B, { sport: 'football' }).find(x => x.name === 'H');
+  assert.strictEqual(a.cls, 'A'); assert.deepStrictEqual([b.cls, b.coverage, b.ev], [a.cls, a.coverage, a.ev]);
+});
+for (const sp of ['icehockey', 'basketball', 'tennis', 'americanfootball', 'baseball', 'kambi_volleyball']) {
+  t(`${sp}: ei A-luokkaa ilman lajin omia validoituja rajoja, vaikka jalkapallon ehdot täyttyisivät`, () => {
+    const h = run({ pinnacle: book('Pinnacle', 2.0, 3.6, 3.9, { sharp: true }), ...soft(2.14, 3.5, 3.6) }, { sport: sp }).find(x => x.name === 'H');
+    assert.notStrictEqual(h.cls, 'A'); assert(h.whyNotA.some(w => /ei ole validoitu/.test(w))); assert.strictEqual(h.validated, false);
+  });
+}
+t('jääkiekko: lajin omat kattavuuskohteet (maalivahti), ei xG-vaatimusta', () => {
+  const h = run({ pinnacle: book('Pinnacle', 2.0, 3.6, 3.9, { sharp: true }), ...soft(2.14, 3.5, 3.6) }, { sport: 'icehockey', coverage: {} }).find(x => x.name === 'H');
+  assert(h.items.some(i => i.k === 'goalie') && !h.items.some(i => i.k === 'xg'));
 });
 console.log(`\n${n} testiä ok`);
