@@ -235,7 +235,9 @@
      "ref": "Smarkets + Matchbook",
      "score": 0.6504,
      "weak": false,
-     "result": null
+     "result": "won",
+     "final": "2–0",
+     "src": "ESPN"
     },
     {
      "event": "Southampton – Burnley",
@@ -253,7 +255,9 @@
      "ref": "Smarkets + Matchbook",
      "score": 0.6069,
      "weak": false,
-     "result": null
+     "result": "lost",
+     "final": "1–1",
+     "src": "ESPN"
     },
     {
      "event": "Slovan Bratislava – Shakhtar Donetsk",
@@ -291,7 +295,9 @@
      "ref": "Smarkets + Matchbook + Polymarket + Kalshi",
      "score": 0.5201,
      "weak": false,
-     "result": null
+     "result": "lost",
+     "final": "1–1",
+     "src": "ESPN"
     },
     {
      "event": "VfB Stuttgart – LOSC Lille",
@@ -309,7 +315,9 @@
      "ref": "Kalshi",
      "score": 0.4879,
      "weak": false,
-     "result": null
+     "result": "lost",
+     "final": "0–1",
+     "src": "ESPN"
     }
    ],
    "v": 3,
@@ -376,7 +384,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796850931,
+ "updated": 1796853326,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -384,9 +392,9 @@
    "sent": 0,
    "nclv": 8,
    "clv": -0.0352,
-   "settled": 0,
-   "hit": null,
-   "roi": null,
+   "settled": 2,
+   "hit": 0.5,
+   "roi": 0.975,
    "muted": false
   },
   "value:konsensus": {
@@ -402,13 +410,13 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 89,
+   "n": 92,
    "sent": 0,
    "nclv": 29,
    "clv": 0.0075,
-   "settled": 6,
-   "hit": 0.333,
-   "roi": -0.0417,
+   "settled": 11,
+   "hit": 0.364,
+   "roi": 0.3773,
    "muted": false
   },
   "prop:pörssi": {
@@ -417,14 +425,14 @@
    "sent": 0,
    "nclv": 6,
    "clv": 0.0827,
-   "settled": 4,
-   "hit": 0.25,
-   "roi": -0.225,
+   "settled": 6,
+   "hit": 0.333,
+   "roi": -0.2533,
    "muted": false
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 98,
+   "n": 100,
    "sent": 0,
    "nclv": 77,
    "clv": 0.1551,
@@ -435,7 +443,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 24,
+   "n": 25,
    "sent": 0,
    "nclv": 17,
    "clv": 0.0598,
@@ -446,7 +454,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 44,
+   "n": 47,
    "sent": 0,
    "nclv": 30,
    "clv": 0.0716,
@@ -478,37 +486,45 @@
    "muted": false
   }
  },
- "tipstats_t": 1796850931,
+ "tipstats_t": 1796853326,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 76,
-   "p": 0.1953,
-   "hit": 0.1447,
-   "k": 0.8883
+   "n": 82,
+   "p": 0.1984,
+   "hit": 0.1585,
+   "k": 0.9096
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 38,
-   "p": 0.3552,
-   "hit": 0.4211,
-   "k": 1.0
+   "n": 40,
+   "p": 0.3535,
+   "hit": 0.425,
+   "k": 1.0578
   },
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 15,
-   "p": 0.5035,
-   "hit": 0.4,
+   "n": 17,
+   "p": 0.5033,
+   "hit": 0.3529,
    "k": 1.0
   },
   {
    "lo": 0.55,
    "hi": 0.7,
-   "n": 2,
-   "p": 0.5828,
+   "n": 4,
+   "p": 0.6009,
+   "hit": 0.75,
+   "k": 1.0
+  },
+  {
+   "lo": 0.7,
+   "hi": 1.0,
+   "n": 1,
+   "p": 0.8368,
    "hit": 1.0,
    "k": 1.0
   }
@@ -517,10 +533,10 @@
   "daily": {
    "2026-12-09": {
     "n": 196,
-    "w": 28,
-    "l": 92,
-    "hit": 0.233,
-    "u": -2.23,
+    "w": 32,
+    "l": 97,
+    "hit": 0.248,
+    "u": 3.5,
     "clv": 0.0843,
     "sent": 0
    }
@@ -528,10 +544,10 @@
   "sports": {
    "Jalkapallo": {
     "n": 56,
-    "w": 0,
-    "l": 0,
-    "hit": null,
-    "u": 0.0,
+    "w": 4,
+    "l": 5,
+    "hit": 0.444,
+    "u": 5.73,
     "clv": 0.0102
    },
    "Jääkiekko": {
@@ -552,6 +568,114 @@
    }
   },
   "recent": [
+   {
+    "e": "Liverpool – FC Porto",
+    "pick": "Yli 1.5 (Maalit yli/alle 1.5)",
+    "odds": 1.38,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.1625,
+    "k": "prop",
+    "s": "2026-12-09T20:00:00Z",
+    "f": "1–2",
+    "sent": 0
+   },
+   {
+    "e": "Arsenal – Real Madrid",
+    "pick": "Real Madrid",
+    "odds": 3.15,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0343,
+    "k": "value",
+    "s": "2026-12-09T20:00:00Z",
+    "f": "2–4",
+    "sent": 0
+   },
+   {
+    "e": "VfB Stuttgart – LOSC Lille",
+    "pick": "LOSC Lille",
+    "odds": 3.95,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0415,
+    "k": "value",
+    "s": "2026-12-09T20:00:00Z",
+    "f": "0–1",
+    "sent": 0
+   },
+   {
+    "e": "VfB Stuttgart – Lille",
+    "pick": "Yli 4.5 (Maalit yli/alle 4.5)",
+    "odds": 4.1,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.027,
+    "k": "prop",
+    "s": "2026-12-09T20:00:00Z",
+    "f": "0–1",
+    "sent": 0
+   },
+   {
+    "e": "VfB Stuttgart – LOSC Lille",
+    "pick": "Tasapeli",
+    "odds": 4.1,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": -0.0005,
+    "k": "value",
+    "s": "2026-12-09T20:00:00Z",
+    "f": "0–1",
+    "sent": 0
+   },
+   {
+    "e": "Liverpool – Porto",
+    "pick": "Porto",
+    "odds": 6.25,
+    "book": "Unibet (SE)",
+    "r": "won",
+    "clv": 0.1847,
+    "k": "value",
+    "s": "2026-12-09T20:00:00Z",
+    "f": "1–2",
+    "sent": 0
+   },
+   {
+    "e": "Liverpool – Porto",
+    "pick": "Tasapeli",
+    "odds": 4.55,
+    "book": "Coolbet",
+    "r": "lost",
+    "clv": 0.0372,
+    "k": "value",
+    "s": "2026-12-09T20:00:00Z",
+    "f": "1–2",
+    "sent": 0
+   },
+   {
+    "e": "Granada – CD Tenerife",
+    "pick": "Tasapeli",
+    "odds": 3.35,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0311,
+    "k": "value",
+    "s": "2026-12-09T20:00:00Z",
+    "f": "0–2",
+    "sent": 0
+   },
+   {
+    "e": "Yeovil Town – Wealdstone",
+    "pick": "Wealdstone",
+    "odds": 4.2,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0507,
+    "k": "value",
+    "s": "2026-12-09T19:45:00Z",
+    "f": "1–1",
+    "sent": 0
+   },
    {
     "e": "Jukurit – HIFK",
     "pick": "HIFK -1.5 (Tasoitus (varsinainen peliaika))",
@@ -922,114 +1046,6 @@
     "k": "prop",
     "s": "2026-12-09T03:00:00Z",
     "f": "5–4",
-    "sent": 0
-   },
-   {
-    "e": "St Louis Blues – Colorado Avalanche",
-    "pick": "Pius Suter (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 6.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.2794,
-    "k": "player",
-    "s": "2026-12-09T01:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Calgary Flames – Nashville Predators",
-    "pick": "Jack Drury (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 8.5,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.2452,
-    "k": "player",
-    "s": "2026-12-09T01:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "St Louis Blues – Colorado Avalanche",
-    "pick": "Logan O'Connor (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 9,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.2171,
-    "k": "player",
-    "s": "2026-12-09T01:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Calgary Flames – Nashville Predators",
-    "pick": "Ross Colton (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.8,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.2148,
-    "k": "player",
-    "s": "2026-12-09T01:00:00Z",
-    "f": "1 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Calgary Flames – Nashville Predators",
-    "pick": "Maxim Tsyplakov (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 9,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.1972,
-    "k": "player",
-    "s": "2026-12-09T01:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Minnesota Wild – Edmonton Oilers",
-    "pick": "Maxim Shabanov (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 4.3,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1201,
-    "k": "player",
-    "s": "2026-12-09T01:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Minnesota Wild – Edmonton Oilers",
-    "pick": "Blake Coleman (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 3.95,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1051,
-    "k": "player",
-    "s": "2026-12-09T01:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "St Louis Blues – Colorado Avalanche",
-    "pick": "Philip Broberg (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 6.1,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1162,
-    "k": "player",
-    "s": "2026-12-09T01:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Calgary Flames – Nashville Predators",
-    "pick": "Reid Schaefer (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 8.5,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0844,
-    "k": "player",
-    "s": "2026-12-09T01:00:00Z",
-    "f": "1 maalia",
     "sent": 0
    }
   ]
