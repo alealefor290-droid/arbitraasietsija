@@ -1,0 +1,33 @@
+# Historiallinen testi (walk-forward) analyysimoottorille: kerran viikossa uusimmilla tuloksilla.
+# Tulos (backtest.json) tallennetaan data-haaraan, josta sovellus lukee kalibroinnin ja luokkien historian.
+# Jos data-haaraan tallennus ei onnistu, sovellus käyttää repon versiota stats/backtest.json.
+name: Historiallinen testi
+
+on:
+  schedule:
+    - cron: '43 4 * * 1'   # maanantaisin
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Moottorin yksikkötestit
+        run: node scripts/engine.test.js
+      - name: Lataa data ja aja testi
+        run: node scripts/backtest.js --download --dir .bt-data --out /tmp/backtest.json
+      - name: Tallenna data-haaraan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sha=$(gh api "repos/${{ github.repository }}/contents/backtest.json?ref=data" --jq .sha 2>/dev/null || true)
+          content=$(base64 -w0 /tmp/backtest.json)
+          gh api -X PUT "repos/${{ github.repository }}/contents/backtest.json" -f message="Historiallinen testi $(date -u +%F)" -f branch=data -f content="$content" ${sha:+-f sha=$sha}

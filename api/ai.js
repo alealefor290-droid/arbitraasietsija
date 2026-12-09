@@ -42,7 +42,9 @@ Säännöt:
 - EV = odotettu tuotto: kerroin vs. reilu hinta. Arvo syntyy pitkällä aikavälillä, yksittäinen veto voi aina hävitä.
 - Älä lupaa voittoja. Älä kehota pelaamaan isoilla panoksilla.
 - Datassa on kaikki lajit (jalkapallo, jääkiekko, koripallo, tennis). Kun kysytään yleisesti, kerro useammasta lajista, ellei käyttäjä rajaa.
-- Muotoile vastaus muutamaksi lyhyeksi kappaleeksi tai luetteloksi, ei otsikoita.`;
+- Muotoile vastaus muutamaksi lyhyeksi kappaleeksi tai luetteloksi, ei otsikoita.
+- Todennäköisyydet, reilut kertoimet, EV:t ja luokat (A = vahva ehdokas, B = seurattava, C = ei suositella) tulevat sovelluksen tilastolliselta analyysimoottorilta. ÄLÄ koskaan arvioi tai muuta niitä itse, äläkä nosta luokkaa.
+- Älä koskaan kutsu vetoa varmaksi, riskittömäksi tai "lukoksi". Jos moottori ei suosittele mitään, sano se selvästi: pelaamatta jättäminen on hyvä päätös.`;
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST' });
@@ -58,7 +60,7 @@ module.exports = async (req, res) => {
   const ctx = String(b.context || '').slice(0, 16000);
   const messages = [{ role: 'system', content: SYSTEM }];
   if (b.mode === 'match') {
-    messages.push({ role: 'user', content: `Ottelun data:\n${ctx}\n\nKirjoita 4–6 lauseen yhteenveto (enintään 120 sanaa): kumpi on todennäköisempi voittaja ja miksi, mitkä tekijät (poissaolot, maalivahdit, väsymys, malli, kertoimien liike, uutiset) vaikuttavat, ja onko jossain kertoimessa arvoa. Älä toista kaikkia numeroita.` });
+    messages.push({ role: 'user', content: `Ottelun data:\n${ctx}\n\nKirjoita analyysi (enintään 170 sanaa) MOOTTORIN ARVION kohteesta. Käy lyhyesti läpi tässä järjestyksessä: 1) miksi kohde on kiinnostava (tai miksi mikään ei ole), 2) mitkä tilastot tukevat sitä, 3) mitkä tekijät puhuvat sitä vastaan, 4) arvioitu todennäköisyys ja reilu kerroin, 5) millä kertoimella kohde ei enää ole kiinnostava, 6) mitä tietoja puuttuu. Kopioi kaikki luvut datasta sellaisenaan, älä laske uusia. Jos luokka on B tai C, sano selvästi ettei kohdetta suositella pelattavaksi (B = seurattava). Ei otsikoita, ei luettelomerkkejä yli kuuden.` });
   } else {
     messages.push({ role: 'user', content: `Sovelluksen ajantasainen data (${new Date().toLocaleString('fi-FI', { timeZone: 'Europe/Helsinki' })}):\n${ctx}` });
     messages.push({ role: 'assistant', content: 'Selvä, vastaan vain tämän datan perusteella.' });

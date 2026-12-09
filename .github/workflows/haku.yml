@@ -43,6 +43,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      # Analyysimoottori (scripts/classify.js) luokittelee arvovedot: ilmoitus vain A-luokasta
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Asenna salauskirjasto ilmoituksia varten
         run: pip install --quiet cryptography
 

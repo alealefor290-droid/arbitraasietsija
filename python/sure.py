@@ -104,14 +104,21 @@ def pick_top5(events, cfg, now, min_ev=-0.015):
                     continue
                 o, title = max(offers)
                 p = fair[n]
+                # analyysimoottori (scripts/classify.js): vain A- ja B-luokka; korkea todennäköisyys ei yksin riitä
+                cls_map = cfg.get("_cls")
+                c = (cls_map or {}).get(f"{ev.get('id', ev['home_team'])}|{mk}|None|{n}")
+                if cls_map is not None and (not c or c["cls"] == "C"):
+                    continue
+                if c:
+                    p = c["p"]
                 evv = p * o - 1
-                if p <= 0.4 or evv < min_ev:
+                if p <= 0.4 or evv < max(0.0, min_ev):
                     continue
                 sc = p + max(-0.02, evv) * 0.8 + (-0.02 if consensus else 0.01)
                 cands.append({"event": f"{ev['home_team']} – {ev['away_team']}", "home": ev["home_team"], "away": ev["away_team"],
                               "start": ev["commence_time"], "league": ev.get("sport_title") or "", "sport": ev.get("sport_key") or "",
                               "market": mk, "pick": n, "odds": round(o, 2), "book": title, "p": round(p, 4), "ev": round(evv, 4),
-                              "ref": ref, "score": round(sc - (0.05 if evv < -0.015 else 0), 4), "weak": evv < -0.015, "result": None})
+                              "ref": ref, "score": round(sc, 4), "weak": False, "cls": c["cls"] if c else None, "result": None})
         if len(cands) >= 5:
             break
     cands.sort(key=lambda c: -c["score"])
@@ -393,9 +400,7 @@ def run(events, cfg, now):
                                   or (not cur["picks"] and local.hour < 20))   # tyhjä lukitus (esim. vanhentunut data klo 10) korvataan
     if local.hour >= LOCK_HOUR and (cur is None or relock):
         picks = pick_top5(events, cfg, now)
-        if len(picks) < 5:   # täytetään parhailla hieman alakanttiin hinnoitelluilla (merkitään)
-            have = {(p["home"], p["away"]) for p in picks}
-            picks += [p for p in pick_top5(events, cfg, now, -0.06) if (p["home"], p["away"]) not in have][: 5 - len(picks)]
+        # Ei täytetä alihinnoitelluilla kohteilla: vähemmän (tai ei yhtään) on parempi kuin negatiivinen odotusarvo.
         keep = {k: cur[k] for k in ("specials", "players") if cur and cur.get(k) and any(valmod._ts(p["start"]) <= now for p in cur[k])}
         data["days"][today] = {"locked": int(now), "picks": picks, "v": 3, **pick_props(cfg.get("_props") or [], now), **keep}
         if relock:

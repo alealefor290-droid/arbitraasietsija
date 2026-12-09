@@ -116,85 +116,40 @@ async function liiga() {
 
 // ---------- jalkapallo (football-data.co.uk) ----------
 const DIVS = { E0: 'Premier League', E1: 'Championship', E2: 'League One', E3: 'League Two', EC: 'National League', SP1: 'La Liga', SP2: 'Segunda', D1: 'Bundesliga', D2: '2. Bundesliga', I1: 'Serie A', I2: 'Serie B', F1: 'Ligue 1', F2: 'Ligue 2', N1: 'Eredivisie', P1: 'Primeira Liga', B1: 'Pro League', SC0: 'Premiership', T1: 'Süper Lig', G1: 'Super League' };
-function parseCsv(t) {
-  const L = t.split(/\r?\n/).filter(Boolean); if (!L.length) return [];
-  const H = L[0].split(',');
-  return L.slice(1).map(l => { const v = l.split(','), o = {}; H.forEach((h, i) => { o[h] = v[i]; }); return o; });
-}
-const pd = s => { const [d, m, y] = String(s || '').split('/'); return Date.UTC(+(y.length === 2 ? '20' + y : y), +m - 1, +d); };
-// joukkueiden hyökkäys- ja puolustusvoima painotettuna (tuoreet ottelut painavat enemmän, xG tasoittaa sattumaa)
-function ratings(ms, at) {
-  const T = {}; let hs = 0, as = 0, w = 0;
-  for (const m of ms) {
-    if (m.t >= at) continue;
-    const k = Math.exp(-(at - m.t) / (120 * 864e5)) * (m.prev ? 0.6 : 1);
-    const hg = m.hx != null ? (m.hg + m.hx) / 2 : m.hg, ag = m.ax != null ? (m.ag + m.ax) / 2 : m.ag;
-    const H = T[m.h] || (T[m.h] = { f: 0, a: 0, w: 0 }), A = T[m.a] || (T[m.a] = { f: 0, a: 0, w: 0 });
-    H.f += k * hg; H.a += k * ag; H.w += k; A.f += k * ag; A.a += k * hg; A.w += k; hs += k * hg; as += k * ag; w += k;
-  }
-  if (!w) return null;
-  const avg = (hs + as) / (2 * w), out = {};
-  for (const [n, t] of Object.entries(T)) {
-    // kutistus kohti keskiarvoa pienillä otosmäärillä
-    const s = 4; out[n] = { att: ((t.f / t.w) * t.w + avg * s) / (t.w + s) / avg, def: ((t.a / t.w) * t.w + avg * s) / (t.w + s) / avg, n: t.w };
-  }
-  return { teams: out, hAvg: hs / w, aAvg: as / w };
-}
-const ELO_HFA = 60;
-const pois = (l, k) => { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; };
-function probs(lh, la) {
-  let H = 0, D = 0, A = 0, o25 = 0, btts = 0;
-  for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) { const p = pois(lh, i) * pois(la, j); if (i > j) H += p; else if (i === j) D += p; else A += p; if (i + j > 2.5) o25 += p; if (i && j) btts += p; }
-  // Dixon–Coles -tyyppinen korjaus: tasapelejä hieman enemmän kuin puhdas Poisson antaa
-  const d2 = D * 1.06, k = (1 - d2) / (H + A); return { H: H * k, D: d2, A: A * k, o25, btts };
-}
+// Malli on yhteinen historiallisen testin kanssa (lib/fmodel.js); parametrit tulevat testin tuloksesta (stats/backtest.json).
+const FM = require('../lib/fmodel.js');
+let REPORT = null; try { REPORT = require('../stats/backtest.json'); } catch (e) {}
+const PARAMS = { ...FM.DEFAULTS, ...((REPORT && REPORT.football && REPORT.football.params) || {}) };
+const ELO_HFA = PARAMS.eloHfa;
+const probs = (lh, la) => FM.probs(lh, la, PARAMS.drawK);
 async function football() {
   return memo('football', 6 * 3600e3, async () => {
     const now = new Date(), y = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
     const cur = `${String(y).slice(2)}${String(y + 1).slice(2)}`, prev = `${String(y - 1).slice(2)}${String(y).slice(2)}`;
-    const leagues = {}; const bt = { n: 0, llModel: 0, llMarket: 0, llBlend: 0, llPois: 0, llElo: 0, bets: 0, profit: 0 };
+    const leagues = {};
     await pool(Object.keys(DIVS), 5, async div => {
       const [c, p] = await Promise.all([get(`https://www.football-data.co.uk/mmz4281/${cur}/${div}.csv`, 20000, true).catch(() => ''), get(`https://www.football-data.co.uk/mmz4281/${prev}/${div}.csv`, 20000, true).catch(() => '')]);
-      const rows = [...parseCsv(p).map(r => ({ ...r, prev: true })), ...parseCsv(c)].filter(r => r.HomeTeam && r.FTHG !== undefined && r.FTHG !== '');
-      const ms = rows.map(r => ({ t: pd(r.Date), h: r.HomeTeam, a: r.AwayTeam, hg: +r.FTHG, ag: +r.FTAG, hx: r.HxG ? +r.HxG : null, ax: r.AxG ? +r.AxG : null, prev: !!r.prev,
-        oc: [+r.BFECH || +r.PSCH || +r.AvgCH, +r.BFECD || +r.PSCD || +r.AvgCD, +r.BFECA || +r.PSCA || +r.AvgCA] })).filter(m => isFinite(m.t));
-      ms.sort((a, b) => a.t - b.t);
-      const R = ratings(ms, Date.now() + 864e5); if (!R) return;
-      // oma Elo-luku: kaikki ottelut aikajärjestyksessä, ottelua edeltävä luku talteen testiä varten
-      const elo = {};
-      for (const m of ms) {
-        const rh = elo[m.h] ?? 1500, ra = elo[m.a] ?? 1500; m.eh = rh; m.ea = ra;
-        const E = 1 / (1 + 10 ** (-(rh + ELO_HFA - ra) / 400)), S = m.hg > m.ag ? 1 : m.hg === m.ag ? 0.5 : 0;
-        const k = 20 * Math.max(1, Math.log2(Math.abs(m.hg - m.ag) + 1));
-        elo[m.h] = rh + k * (S - E); elo[m.a] = ra - k * (S - E);
-      }
-      // takautuva testi: tämän kauden ottelut, ennuste vain aiemmista otteluista
-      const cs = ms.filter(m => !m.prev);
-      cs.forEach((m, i) => {
-        if (i < 30 || !(m.oc[0] > 1 && m.oc[1] > 1 && m.oc[2] > 1)) return;
-        const r = ratings(ms, m.t); if (!r || !r.teams[m.h] || !r.teams[m.a]) return;
-        const lh = r.hAvg * r.teams[m.h].att * r.teams[m.a].def, la = r.aAvg * r.teams[m.a].att * r.teams[m.h].def, P = probs(lh, la);
-        const inv = m.oc.map(o => 1 / o), s = inv[0] + inv[1] + inv[2], mk = inv.map(x => x / s);
-        const res = m.hg > m.ag ? 0 : m.hg === m.ag ? 1 : 2, pp = [P.H, P.D, P.A];
-        const E = 1 / (1 + 10 ** (-(m.eh + ELO_HFA - m.ea) / 400)), pe = [(1 - P.D) * E, P.D, (1 - P.D) * (1 - E)];
-        const pm = pp.map((x, k) => (x + pe[k]) / 2);
-        bt.llPois -= Math.log(Math.max(1e-6, pp[res])); bt.llElo -= Math.log(Math.max(1e-6, pe[res]));
-        const blend = pm.map((x, k) => 0.35 * x + 0.65 * mk[k]);
-        bt.n++; bt.llModel -= Math.log(Math.max(1e-6, pm[res])); bt.llMarket -= Math.log(mk[res]); bt.llBlend -= Math.log(blend[res]);
-        // simuloitu veto loppukertoimella, kun yhdistelmä näkee yli 4 % edun
-        [0, 1, 2].forEach(k => { const e = blend[k] * m.oc[k] - 1; if (e > 0.04) { bt.bets++; bt.profit += res === k ? m.oc[k] - 1 : -1; } });
-      });
+      const ms = FM.toMatches(c, p);
+      const at = Date.now() + 864e5, R = FM.ratings(ms, at, PARAMS); if (!R) return;
+      const elo = FM.eloRun(ms, PARAMS);
       Object.keys(R.teams).forEach(n => { R.teams[n].elo = Math.round(elo[n] ?? 1500); });
-      for (const m of cs) {   // tämän kauden muoto ja koti/vieras
+      const cs = ms.filter(m => !m.prev);
+      for (const m of cs) {   // tämän kauden muoto, koti/vieras, laukaukset ja lepo (vain sarjaottelut)
         const H = R.teams[m.h], A = R.teams[m.a]; if (!H || !A) continue;
         const r = m.hg > m.ag ? ['W', 'L'] : m.hg < m.ag ? ['L', 'W'] : ['D', 'D'];
         H.form = ((H.form || '') + r[0]).slice(-5); A.form = ((A.form || '') + r[1]).slice(-5);
         H.hgp = (H.hgp || 0) + 1; H.hgf = (H.hgf || 0) + m.hg; H.hga = (H.hga || 0) + m.ag; if (m.hx != null) { H.hxg = (H.hxg || 0) + m.hx; H.hxn = (H.hxn || 0) + 1; }
         A.agp = (A.agp || 0) + 1; A.agf = (A.agf || 0) + m.ag; A.aga = (A.aga || 0) + m.hg; if (m.ax != null) { A.axg = (A.axg || 0) + m.ax; A.axn = (A.axn || 0) + 1; }
+        if (m.hst != null) { H.sotf = (H.sotf || 0) + m.hst; H.sota = (H.sota || 0) + m.ast; H.sotn = (H.sotn || 0) + 1; A.sotf = (A.sotf || 0) + m.ast; A.sota = (A.sota || 0) + m.hst; A.sotn = (A.sotn || 0) + 1; }
+        H.last = m.t; A.last = m.t;
       }
-      leagues[div] = { name: DIVS[div], hAvg: R.hAvg, aAvg: R.aAvg, teams: R.teams, games: cs.length };
+      Object.keys(R.teams).forEach(n => { R.teams[n].n14 = cs.filter(m => (m.h === n || m.a === n) && Date.now() - m.t <= 14 * 864e5).length; });
+      leagues[div] = { name: DIVS[div], hAvg: R.hAvg, aAvg: R.aAvg, conv: R.conv, teams: R.teams, games: cs.length, lastMatch: cs.length ? cs[cs.length - 1].t : null };
     });
-    return { league: 'football', leagues, backtest: { matches: bt.n, logLossModel: bt.n ? bt.llModel / bt.n : null, logLossMarket: bt.n ? bt.llMarket / bt.n : null, logLossBlend: bt.n ? bt.llBlend / bt.n : null, logLossPoisson: bt.n ? bt.llPois / bt.n : null, logLossElo: bt.n ? bt.llElo / bt.n : null, bets: bt.bets, roi: bt.bets ? bt.profit / bt.bets : null } };
+    const F = REPORT && REPORT.football, M = F && F.h2h && F.h2h.metrics;
+    return { league: 'football', params: PARAMS, leagues,
+      // vanha kenttä yhteensopivuuden vuoksi: historiallisen testin yhteenveto (stats/backtest.json)
+      backtest: M ? { matches: M.market.n, logLossModel: M.model.logloss, logLossMarket: M.market.logloss, logLossBlend: M.blend.logloss, generated: REPORT.generated } : null };
   });
 }
 
