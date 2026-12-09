@@ -5,12 +5,13 @@
 --   * Ennusteen tiedot ovat muuttumattomia lisäyksen jälkeen. Rivejä ei voi poistaa.
 --   * Ehdotus hyväksytään vain, jos se on tallennettu ENNEN ottelun alkua (logged_at < commence_time).
 --   * Sama ottelu + markkina + linja + valinta tallentuu vain kerran (uniq_key).
---   * Loppukerroin päivittyy vain ennen ottelun alkua; tulos asetetaan vain kerran ja vasta alun jälkeen.
---   * Puuttuva tulos = 'missing' (ei voitto, ei mitätöity veto), puuttuva loppukerroin = null. Kumpikaan ei ole onnistunut havainto.
+--   * Viimeisin havaittu kerroin (close_*) päivittyy vain ennen ottelun alkua; tulos asetetaan vain kerran ja vasta alun jälkeen.
+--   * Puuttuva tulos = 'missing' (ei voitto, ei mitätöity veto), puuttuva havainto = null. Kumpikaan ei ole onnistunut havainto.
 --   * Vedonvälittäjät: suositushetken kaikkien välittäjien kertoimet (books), The Odds API:n paras kerroin (best_api_*) ja
 --     käyttäjälle saatavilla oleva paras kerroin (best_user_*) erikseen. API:ssa näkyminen ei tee kertoimesta käyttäjälle saatavaa.
 --   * Kerroinhistoria (arbit_paper_odds): A-otteluiden kaikkien vedonvälittäjien kertoimet ajan mukaan, vain muutokset tallennetaan.
---   * Loppukerroin kolmella tavalla, kukin saman vedonvälittäjän omasta hinnasta: moottorin välittäjä (close_*),
+--   * close_* EI ole varmistettu sulkeutumishetken kerroin (closing odds) vaan viimeisin ennen alkua HAVAITTU kerroin;
+--     havaintoaika close_*_seen_at. Kolme vertailuhintaa, kukin saman vedonvälittäjän omasta hinnasta: moottorin välittäjä (close_*),
 --     paras käyttäjälle saatava välittäjä (close_user_*) ja markkinan terävä marginaaliton hinta (close_fair_*).
 --   * The Odds API -kulutus (arbit_oa_usage): jokainen haku, hinta ja jäljellä oleva saldo.
 -- Taustahaku kirjoittaa service-avaimella. Sovellus lukee vain ylläpitäjän funktioilla arbit_paper_list ja arbit_oa_usage_list.
@@ -48,7 +49,7 @@ create table if not exists public.arbit_paper (
   -- saatavuus käyttäjälle
   available boolean,                             -- true/false; null = ei voitu todeta
   availability jsonb,                            -- {in_user_books, fresh, age_s, age_known, source, max_age_s}
-  -- loppukerroin samalta vedonvälittäjältä ja samalta markkinalta (viimeinen havainto ennen alkua)
+  -- viimeisin havaittu kerroin samalta vedonvälittäjältä ja markkinalta ennen alkua (ei varmistettu sulkeutumishetken kerroin)
   close_odds numeric, close_odds_eff numeric,
   close_seen_at timestamptz,
   close_fair_odds numeric,                       -- terävä marginaaliton hinta (jos saatavilla)
@@ -59,7 +60,7 @@ create table if not exists public.arbit_paper (
   constraint arbit_paper_before_start check (logged_at < commence_time),
   constraint arbit_paper_close_before_start check (close_seen_at is null or close_seen_at < commence_time)
 );
--- Vedonvälittäjät ja kolmas/neljäs loppukerroin (lisätty 2026-12). add column if not exists: toimii myös, jos taulu on jo olemassa.
+-- Vedonvälittäjät ja kaksi muuta vertailuhintaa (lisätty 2026-12). add column if not exists: toimii myös, jos taulu on jo olemassa.
 alter table public.arbit_paper add column if not exists oa_event_id text;          -- The Odds API -ottelun tunniste (tiheä seuranta)
 alter table public.arbit_paper add column if not exists oa_sport_key text;
 alter table public.arbit_paper add column if not exists n_api_books int;           -- montako The Odds API -välittäjää tarjosi valintaa
@@ -69,7 +70,7 @@ alter table public.arbit_paper add column if not exists best_user_odds numeric; 
 alter table public.arbit_paper add column if not exists best_user_odds_eff numeric;
 alter table public.arbit_paper add column if not exists best_user_book text;
 alter table public.arbit_paper add column if not exists books jsonb;               -- [{k,t,o,oe,src,upd,age_s,fresh,user}] suositushetkellä
-alter table public.arbit_paper add column if not exists close_user_odds numeric;   -- best_user_book:n oma loppukerroin
+alter table public.arbit_paper add column if not exists close_user_odds numeric;   -- best_user_book:n oma viimeisin havaittu kerroin
 alter table public.arbit_paper add column if not exists close_user_odds_eff numeric;
 alter table public.arbit_paper add column if not exists close_user_seen_at timestamptz;
 alter table public.arbit_paper add column if not exists close_fair_seen_at timestamptz;
@@ -81,17 +82,22 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 create index if not exists arbit_paper_commence on public.arbit_paper (commence_time);
+comment on column public.arbit_paper.close_odds is 'Viimeisin ennen alkua havaittu kerroin, sama vedonvälittäjä (book_key) ja markkina. EI varmistettu sulkeutumishetken kerroin. Havaintoaika close_seen_at.';
+comment on column public.arbit_paper.close_user_odds is 'Viimeisin ennen alkua havaittu kerroin, vedonvälittäjä best_user_book. EI varmistettu sulkeutumishetken kerroin. Havaintoaika close_user_seen_at.';
+comment on column public.arbit_paper.close_fair_odds is 'Terävien (Pinnacle, Betfair, Matchbook, Smarkets) marginaaliton hinta viimeisimmästä havainnosta ennen alkua. Havaintoaika close_fair_seen_at.';
+comment on column public.arbit_paper.best_user_odds is 'Paras tuore kerroin käyttäjän itse valitsemilta vedonvälittäjiltä (asetus paper_books). Null, jos lista puuttuu.';
+comment on column public.arbit_paper.best_api_odds is 'Paras tuore The Odds API -kerroin (eu). EI tarkoita, että kerroin olisi käyttäjälle saatavilla.';
 create index if not exists arbit_paper_open on public.arbit_paper (result) where result is null;
 alter table public.arbit_paper enable row level security;
 
--- Muuttumattomuus: ennustesarakkeet lukittu, loppukerroin vain ennen alkua, tulos vain kerran ja vasta alun jälkeen
+-- Muuttumattomuus: ennustesarakkeet lukittu, havaitut kertoimet vain ennen alkua, tulos vain kerran ja vasta alun jälkeen
 create or replace function public.arbit_paper_guard() returns trigger language plpgsql as $$
 begin
   if tg_op = 'DELETE' then raise exception 'arbit_paper: rivejä ei poisteta'; end if;
   if tg_op = 'INSERT' then
     if new.logged_at > now() + interval '5 minutes' then raise exception 'arbit_paper: havaintoaika tulevaisuudessa'; end if;
     if new.result is not null or new.close_odds is not null or new.close_user_odds is not null or new.close_fair_odds is not null then
-      raise exception 'arbit_paper: tulos ja loppukerroin lisätään vasta myöhemmin'; end if;
+      raise exception 'arbit_paper: tulos ja havaitut kertoimet lisätään vasta myöhemmin'; end if;
     return new;
   end if;
   if (new.uniq_key, new.event_key, new.source_event_id, new.sport_key, new.league, new.home, new.away, new.commence_time, new.market, new.line,
@@ -109,18 +115,18 @@ begin
       old.best_user_book, old.books) then
     raise exception 'arbit_paper: tallennettua ennustetta ei voi muuttaa';
   end if;
-  -- kolme loppukerrointa, kukin omalla havaintoajallaan: vain uudempi havainto ja vain ennen alkua
+  -- kolme viimeisintä havaittua kerrointa, kukin omalla havaintoajallaan: vain uudempi havainto ja vain ennen alkua
   if (new.close_odds, new.close_odds_eff, new.close_seen_at) is distinct from (old.close_odds, old.close_odds_eff, old.close_seen_at)
      and (now() >= old.commence_time or new.close_seen_at is null or new.close_seen_at < coalesce(old.close_seen_at, '-infinity')) then
-    raise exception 'arbit_paper: loppukerrointa voi päivittää vain uudemmalla havainnolla ennen ottelun alkua';
+    raise exception 'arbit_paper: havaittua kerrointa voi päivittää vain uudemmalla havainnolla ennen ottelun alkua';
   end if;
   if (new.close_user_odds, new.close_user_odds_eff, new.close_user_seen_at) is distinct from (old.close_user_odds, old.close_user_odds_eff, old.close_user_seen_at)
      and (now() >= old.commence_time or new.close_user_seen_at is null or new.close_user_seen_at < coalesce(old.close_user_seen_at, '-infinity')) then
-    raise exception 'arbit_paper: käyttäjän välittäjän loppukerrointa voi päivittää vain uudemmalla havainnolla ennen ottelun alkua';
+    raise exception 'arbit_paper: käyttäjän välittäjän havaittua kerrointa voi päivittää vain uudemmalla havainnolla ennen ottelun alkua';
   end if;
   if (new.close_fair_odds, new.close_fair_seen_at) is distinct from (old.close_fair_odds, old.close_fair_seen_at)
      and (now() >= old.commence_time or new.close_fair_seen_at is null or new.close_fair_seen_at < coalesce(old.close_fair_seen_at, '-infinity')) then
-    raise exception 'arbit_paper: markkinan loppukerrointa voi päivittää vain uudemmalla havainnolla ennen ottelun alkua';
+    raise exception 'arbit_paper: markkinan havaittua hintaa voi päivittää vain uudemmalla havainnolla ennen ottelun alkua';
   end if;
   if (new.result, new.result_score, new.result_source, new.result_note, new.settled_at) is distinct from (old.result, old.result_score, old.result_source, old.result_note, old.settled_at)
      and (old.result is not null or now() < old.commence_time) then
@@ -138,7 +144,7 @@ create trigger arbit_paper_no_truncate before truncate on public.arbit_paper for
 
 -- ================================================================ Kerroinhistoria: kaikki vedonvälittäjät, A-ottelut
 -- Yksi rivi = yksi hintajakso: vedonvälittäjän kerroin first_seen_at–last_seen_at. Sama hinta uudelleen -> last_seen_at päivittyy
--- (triggeri, ei uutta riviä). Loppukerroin = viimeinen jakso ennen alkua; last_seen_at kertoo, kuinka lähellä alkua hinta nähtiin.
+-- (triggeri, ei uutta riviä). Viimeisin havaittu kerroin = viimeinen jakso ennen alkua; last_seen_at kertoo, kuinka lähellä alkua hinta nähtiin.
 create table if not exists public.arbit_paper_odds (
   id bigserial primary key,
   event_key text not null,                       -- sama kuin arbit_paper.event_key (päivä|koti|vieras)

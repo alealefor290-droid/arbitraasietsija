@@ -1,20 +1,21 @@
 """
 Paper tracking: jokainen analyysimoottorin A-luokan ehdotus tallennetaan pysyvästi Supabaseen ennen ottelun alkua,
-sille seurataan saman vedonvälittäjän loppukerroin samalta markkinalta (CLV) ja tulos. Ei oikeita panoksia.
+sille seurataan saman vedonvälittäjän viimeisin havaittu kerroin ennen alkua samalta markkinalta (CLV:n vertailuhinta) ja tulos. Ei oikeita panoksia.
 
 Kulku taustahaun jokaisella ajolla (arb_finder.run_once):
   1. Aiemmin epäonnistuneet tallennukset (paikallinen jono arbs.db:ssä) yritetään uudelleen.
   2. Uudet A-ehdotukset: vain jos havaintohetki < ottelun alku. Sama ottelu + markkina + linja + valinta vain kerran
      (tietokannan uniq_key + varmistus sumealla otteluvertailulla eri lähteiden nimille).
-  3. Loppukerroin: avoimille ehdotuksille, joiden ottelu ei ole alkanut, tallennetaan saman vedonvälittäjän tuorein
-     kerroin samalta markkinalta. Viimeinen ennen alkua tallennettu havainto on loppukerroin (tietokanta estää muutokset alun jälkeen).
+  3. Viimeisin havaittu kerroin: avoimille ehdotuksille, joiden ottelu ei ole alkanut, tallennetaan saman vedonvälittäjän tuorein
+     kerroin samalta markkinalta. Viimeinen ennen alkua tallennettu havainto (havaintoaika close_*_seen_at) on CLV:n vertailuhinta. Se EI ole varmistettu
+     sulkeutumishetken kerroin: hinta on voinut muuttua havainnon ja alun välillä (tietokanta estää muutokset alun jälkeen).
   4. Tulos: ottelun jälkeen ESPN/Liiga (sure.settle). Jos tulosta ei löydy 3 vrk:ssa -> 'missing' (ei voitto eikä mitätöity).
 
 Vedonvälittäjät (2026-12): suositushetkellä tallennetaan kaikkien ottelusta saatujen vedonvälittäjien kertoimet (The Odds API eu-alue,
 26 välittäjää, sekä Kambi/Veikkaus/Smarkets/Matchbook), The Odds API:n paras kerroin ja käyttäjälle saatavilla oleva paras kerroin
 erikseen. API:ssa näkyminen ei tee kertoimesta käyttäjälle saatavaa: saatavuus = vedonvälittäjä käyttäjän listalla JA kerroin tuore.
 A-otteluiden kaikkien välittäjien kerroinhistoria tallennetaan tauluun arbit_paper_odds (vain muutokset; sama hinta päivittää
-viimeisen havaintoajan). Loppukerroin kolmella tavalla: moottorin valitsema välittäjä, paras käyttäjälle saatava välittäjä (kumpikin
+viimeisen havaintoajan). Viimeisin havaittu kerroin kolmella tavalla: moottorin valitsema välittäjä, paras käyttäjälle saatava välittäjä (kumpikin
 saman välittäjän omasta hinnasta) ja markkinan terävä marginaaliton hinta. Tiheä seuranta ennen alkua: paper_watch.py (erillinen työnkulku).
 
 Mikään tässä ei muuta moottoria, luokitusta tai ilmoituksia. Virhe ei koskaan estä taustahaun muita osia.
@@ -83,14 +84,10 @@ def uniq_key(home, away, start, market, line, role):
 
 
 def user_books(cfg):
-    """Vedonvälittäjät, joilla käyttäjällä on tili. paper_books asetuksissa; muuten johdetaan haun asetuksista."""
-    if cfg.get("paper_books") is not None:
-        return set(cfg["paper_books"])
-    s = set(cfg.get("allowed_bookmakers") or [])
-    s |= {f"kambi_{op}" for op in cfg.get("kambi_operators") or []}
-    if cfg.get("veikkaus"):
-        s.add("veikkaus")
-    return s
+    """Käyttäjän itse valitsemat vedonvälittäjät (joilla hänellä on tili): VAIN asetus paper_books.
+    Ei johdeta haun asetuksista (allowed_bookmakers, kambi_operators, veikkaus kertovat mitä haetaan, eivät mihin käyttäjällä on pääsy),
+    eikä The Odds API:n eu-alueesta. Tyhjä/puuttuva lista -> saatavuus tuntematon, best_user_* = null (ei arvata)."""
+    return {str(k) for k in (cfg.get("paper_books") or []) if k}
 
 
 def availability(x, cfg):
@@ -304,7 +301,7 @@ def flush_outbox(db):
     return stored
 
 
-# ---------------------------------------------------------------- 3: loppukerroin samalta vedonvälittäjältä
+# ---------------------------------------------------------------- 3: viimeisin havaittu kerroin samalta vedonvälittäjältä
 def _outcome_name(ev, role):
     return {"H": ev.get("home_team"), "A": ev.get("away_team"), "D": "Draw"}.get(role, role)
 
@@ -314,7 +311,7 @@ def _newer(seen, old):
 
 
 def observe_close(row, events, cfg, now):
-    """Loppukerroinhavainnot kolmella tavalla (kukin vain, jos havainto on uudempi kuin tallennettu ja ennen alkua):
+    """Viimeisimmät havaitut kertoimet ennen alkua kolmella tavalla (kukin vain, jos havainto on uudempi kuin tallennettu ja ennen alkua):
       close_*       moottorin valitseman vedonvälittäjän oma kerroin samalta markkinalta
       close_user_*  suositushetken parhaan käyttäjälle saatavan vedonvälittäjän oma kerroin
       close_fair_*  terävien (Pinnacle, Betfair, Matchbook, Smarkets) marginaaliton hinta
@@ -523,7 +520,7 @@ def run(db, events, cls, cfg, now):
                 _sb(f"{TABLE}?id=eq.{r['id']}", "PATCH", c, prefer="return=minimal")
                 closes += 1
             except Exception as e:
-                print(f"  Paper tracking: loppukerroin {r['id']} ({e})")
+                print(f"  Paper tracking: viimeisin havaittu kerroin {r['id']} ({e})")
     settled = 0
     for rid, upd in settle_rows(open_rows, now):
         try:
@@ -536,4 +533,4 @@ def run(db, events, cls, cfg, now):
     except Exception as e:
         w = f"käynnistys epäonnistui ({e})"
     print(f"  Paper tracking: uusia A-ehdotuksia {n} (tallennettu {sent}), avoimia {len(open_rows)}, kerroinhavaintoja {hist}, "
-          f"loppukerroin päivitetty {closes}, tuloksia {settled}, valvonta: {w}")
+          f"viimeisin havaittu kerroin päivitetty {closes}, tuloksia {settled}, valvonta: {w}")

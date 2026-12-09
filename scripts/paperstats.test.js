@@ -3,7 +3,7 @@ const assert = require('assert');
 const PS = require('../lib/paperstats.js');
 const now = Date.parse('2026-12-20T12:00:00Z'), H = 3600e3;
 const row = (o) => ({ league: 'EPL', market: 'h2h', line: null, book_key: 'kambi_ub', book_title: 'Unibet', engine_version: 'v1', available: true,
-  commence_time: new Date(now - 48 * H).toISOString(), inserted_at: new Date(now - 60 * H).toISOString(), close_seen_at: new Date(now - 49 * H).toISOString(),
+  commence_time: new Date(now - 48 * H).toISOString(), inserted_at: new Date(now - 60 * H).toISOString(), close_seen_at: new Date(now - 48 * H - 3 * 60e3).toISOString(), close_user_seen_at: new Date(now - 48 * H - 3 * 60e3).toISOString(), close_fair_seen_at: new Date(now - 48 * H - 3 * 60e3).toISOString(),
   odds: 2.0, odds_eff: 2.0, p: 0.55, p_market: 0.52, close_odds: 1.9, close_odds_eff: 1.9, close_fair_odds: 1.95, result: 'won', ...o });
 let n = 0; const t = (name, f) => { f(); n++; console.log('✓ ' + name); };
 const close = (a, b, e = 1e-9) => assert(Math.abs(a - b) < e, `${a} != ${b}`);
@@ -65,10 +65,26 @@ t('Kulutusennuste ja budjetti', () => {
   const days = []; for (let i = 1; i <= 7; i++) days.push({ day: day(i), caller: 'haku', phase: '6-24h', calls: 400, cost: 500, unknown_cost: 0 });
   days.push({ day: day(0), caller: 'valvonta', phase: 'A<1h', calls: 30, cost: 30, unknown_cost: 2 });
   const u = PS.usage({ days, last: { remaining: 12000 } }, { now: Date.UTC(2026, 11, 20, 12) });
-  assert.strictEqual(u.month, 3530); assert.strictEqual(u.daysLeft, 12); close(u.ratePerDay, 500); assert.strictEqual(u.rateDays, 7);
-  close(u.projected, 3530 + 6000); close(u.projectedApi, 8000 + 6000); assert.strictEqual(u.status, 'budjetissa'); assert.strictEqual(u.unknownCost, 2);
-  assert.strictEqual(PS.usage({ days, last: { remaining: 5000 } }, { now: Date.UTC(2026, 11, 20, 12) }).status, 'ylittyy');
-  assert.strictEqual(PS.usage({ days, last: { remaining: 7800 } }, { now: Date.UTC(2026, 11, 20, 12) }).status, 'varaus käytössä');
+  assert.strictEqual(u.month, 3530); assert.strictEqual(u.daysLeft, 12); close(u.daysLeftFrac, 11.5); close(u.ratePerDay, 500); assert.strictEqual(u.rateDays, 7);
+  close(u.projected, 3530 + 500 * 11.5); close(u.projectedApi, 8000 + 500 * 11.5); assert.strictEqual(u.status, 'budjetissa'); assert.strictEqual(u.unknownCost, 2);
+  close(u.unlogged, 8000 - 3530);   // API-saldossa näkyvä, kulutustauluun kirjaamaton käyttö (esim. sovellus)
+  assert.strictEqual(PS.usage({ days, last: { remaining: 5000 } }, { now: Date.UTC(2026, 11, 20, 12) }).status, 'ylittyisi nykytahdilla');
+  assert.strictEqual(PS.usage({ days, last: { remaining: 7500 } }, { now: Date.UTC(2026, 11, 20, 12) }).status, 'varaus käytössä nykytahdilla');
+  // API-saldon pudotus (sisältää kirjaamattomat haut) nostaa tahtia, jos se on kirjattua suurempi
+  const d2 = days.map((r, i) => ({ ...r, min_remaining: 15000 - 600 * (7 - i) }));
+  d2.push({ day: day(8), caller: 'haku', phase: '6-24h', calls: 1, cost: 0, min_remaining: 15000 });
+  const u2 = PS.usage({ days: d2, last: { remaining: 12000 } }, { now: Date.UTC(2026, 11, 20, 12) });
+  close(u2.ratePerDayApi, 600); close(u2.projectedApi, 8000 + u2.ratePerDayApi * 11.5);
+});
+t('Vertailuhinta: vain enintään 15 min ennen alkua havaittu kerroin; vanhempi = puuttuva, ei nolla', () => {
+  const st = now - 48 * H, at = m => new Date(st - m * 60e3).toISOString();
+  const S = PS.compute([row({ close_seen_at: at(14), close_odds_eff: 1.8 }), row({ close_seen_at: at(16), close_odds_eff: 1.5 }), row({ close_seen_at: null, close_odds: null, close_odds_eff: null }),
+    row({ close_user_seen_at: at(3), best_user_odds_eff: 2.1, close_user_odds_eff: 2.0, close_fair_seen_at: at(40) })], { now });
+  assert.strictEqual(S.summary.nClv, 2); close(S.summary.clv, ((2 / 1.8 - 1) + (2 / 1.9 - 1)) / 2);   // 16 min vanha ei mukana
+  assert.strictEqual(S.missing.staleClose, 1); assert.strictEqual(S.missing.noClose, 1);
+  assert.strictEqual(S.summary.nClvUser, 1); close(S.summary.clvUser, 0.05);
+  assert.strictEqual(S.summary.nClvFair, 3);    // 4. rivin markkinan havainto 40 min ennen alkua ei kelpaa
+  assert.strictEqual(S.rows[1].lastObs, 1.5); close(S.rows[1].closeMinBefore, 16);   // havaittu kerroin ja aika näytetään silti
 });
 t('Tyhjä aineisto ei kaadu', () => { const S = PS.compute([], { now }); assert.strictEqual(S.summary.n, 0); assert.strictEqual(S.summary.roi, null); });
 console.log(`\n${n} testiä ok`);

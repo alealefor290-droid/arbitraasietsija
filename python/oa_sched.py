@@ -9,11 +9,11 @@ Tahti (hyväksytty 2026-12):
   Kaikki sarjat (taustahaku, 1X2/h2h):   lähin ottelu yli 24 h päässä -> 2 h välein;  24 h sisällä -> 30 min välein
   Yli/alle (totals):                     mukana joka toisessa haussa (60 min), kun lähin ottelu alkaa 24 h sisällä
   A-ottelut (paper_watch.py, eventIds):  1–6 h ennen alkua 15 min välein;  viimeinen tunti 5 min välein
-                                         + yksi loppuhaku noin 2 min ennen alkua (loppukerroin)
-Budjetti: 20 000 krediittiä/kk, josta ~2 000 varataan muuhun käyttöön (sovellus, käsiajot). Jäljellä oleva osuus jaetaan tasan
+                                         + yksi loppuhaku noin 2 min ennen alkua (viimeisin havainto ennen alkua; ei varmistettu sulkeutumishetken kerroin)
+Budjetti: 20 000 krediittiä/kk, josta 2 000 varataan muuhun käyttöön (sovelluksen ylläpitäjähaut, käsiajot). Jäljellä oleva osuus jaetaan tasan
 jäljellä oleville päiville (sallitaan 1,5× päiväosuus vilkkaille päiville). Jos päivän osuus uhkaa loppua, harvennetaan ensin
-kaukaisia hakuja (yli 24 h), sitten 6–24 h -hakuja. A-otteluiden viimeisen tunnin seurantaa ei harvenneta päiväbudjetin takia;
-se pysähtyy vasta, kun krediittejä on alle HARD_FLOOR.
+kaukaisia hakuja (yli 24 h), sitten 6–24 h -hakuja. Automaattiset haut eivät käytä 2 000 krediitin varausta lainkaan (päätös 2026-12): kun saldo on varauksen rajalla,
+kaikki haut loppuvat, myös A-otteluiden viimeisen tunnin seuranta ja loppuhaku.
 """
 import calendar
 import time
@@ -21,7 +21,7 @@ import time
 MIN, H = 60, 3600
 QUOTA = 20000
 RESERVE = 2000           # kuukausivaraus (sovelluksen ylläpitäjähaut, käsiajot, virhemarginaali)
-HARD_FLOOR = 300         # tämän alle ei haeta mitään (sovellus kieltäytyy itse alle 150:n)
+HARD_FLOOR = RESERVE     # automaattiset haut loppuvat varauksen rajalla (varaus koskematon)
 HORIZON = 8 * 86400      # kauempana alkavia otteluita ei seurata
 DAY_SLACK = 1.5          # vilkas päivä saa käyttää 1,5× tasaosuuden
 
@@ -101,18 +101,21 @@ def plan_base(starts, last, last_tot, now, lvl):
 
 def a_interval(dt, rem, reserve=RESERVE):
     """A-ottelun tiheän seurannan väli. Viimeistä tuntia ei harvenneta päiväbudjetin takia."""
-    if dt <= 0 or dt > 6 * H or rem is not None and rem <= HARD_FLOOR:
-        return None
+    if dt <= 0 or dt > 6 * H or rem is not None and rem <= reserve:
+        return None                    # varaus koskematon: ei hakuja, ei myöskään viimeisellä tunnilla
     if dt <= H:
-        return A_LAST
-    if rem is not None and rem <= reserve / 2:
-        return None                    # krediitit lähes lopussa: 1–6 h -seuranta pois, viimeinen tunti jatkuu
-    if rem is not None and rem <= reserve:
-        return 30 * MIN
+        return A_LAST                  # viimeistä tuntia ei harvenneta päiväbudjetin takia
     return A_MID
 
 
 def watch_due(events, last_obs, now, rem):
+    """Paluuarvo [] aina, kun saldo on varauksen rajalla (rem <= RESERVE)."""
+    if rem is not None and rem <= RESERVE:
+        return []
+    return _watch_due(events, last_obs, now, rem)
+
+
+def _watch_due(events, last_obs, now, rem):
     """events: {oa_event_id: (sarja, alku, {markkinat})}; last_obs: {oa_event_id: viimeisin The Odds API -havainto}.
     Palauttaa [(sarja, [eventIds], [markkinat])]: sarjan kaikki A-ottelut samaan kutsuun (sama hinta), jos yksikin on erääntynyt."""
     due_sports = set()
@@ -122,7 +125,7 @@ def watch_due(events, last_obs, now, rem):
         age = now - last_obs.get(eid, 0)
         if iv is not None and age >= iv - 20:
             due_sports.add(sp)
-        elif 0 < dt <= A_FINAL_WINDOW and age >= 100 and (rem is None or rem > HARD_FLOOR):
+        elif 0 < dt <= A_FINAL_WINDOW and age >= 100 and (rem is None or rem > RESERVE):
             due_sports.add(sp)         # loppuhaku juuri ennen alkua
     out = []
     for sp in sorted(due_sports):
@@ -131,3 +134,8 @@ def watch_due(events, last_obs, now, rem):
         if ids and mk:
             out.append((sp, ids, mk))
     return out
+
+
+def affordable(rem, cost, reserve=RESERVE):
+    """Saako haun tehdä: saldo haun jälkeen pysyy varauksen yläpuolella (tai saldoa ei vielä tiedetä)."""
+    return rem is None or rem - cost >= reserve

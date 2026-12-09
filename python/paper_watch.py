@@ -5,7 +5,7 @@ Hakee VAIN avoimien A-ehdotusten The Odds API -ottelut (eventIds) ja niiden mark
   1–6 h ennen alkua 15 min välein, viimeinen tunti 5 min välein, ja yksi loppuhaku noin 2 min ennen alkua (oa_sched.py).
 Saman sarjan A-ottelut haetaan samalla kutsulla (hinta = markkinat × alue, ei ottelukohtainen).
 Jos taustahaku on juuri hakenut saman ottelun (kerroinhistoriassa tuore The Odds API -havainto), hakua ei toisteta.
-Tallentaa kaikkien vedonvälittäjien kerroinhistorian (arbit_paper_odds) ja loppukertoimet (arbit_paper), sekä kulutuksen (arbit_oa_usage).
+Tallentaa kaikkien vedonvälittäjien kerroinhistorian (arbit_paper_odds) ja viimeisimmät havaitut kertoimet ennen alkua (arbit_paper), sekä kulutuksen (arbit_oa_usage).
 Ei aja taustahakua, analyysimoottoria eikä lähetä ilmoituksia. Päättyy, kun A-otteluita ei ole 6 h sisällä (tai 5 h 40 min jälkeen).
 
 Aja: python3 paper_watch.py --config config.ci.json   (ODDS_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY)
@@ -88,6 +88,9 @@ def cycle(cfg, rows, last_obs, rem, now):
         mk = [m for m in mk if m in ("h2h", "totals", "spreads", "h2h_3_way")]
         if not mk:
             continue
+        if not oa_sched.affordable(rem, len(mk)):
+            print(f"  {sport}: ohitettu, haku veisi saldon ({rem}) varauksen ({oa_sched.RESERVE}) alle")
+            continue
         try:
             evs, r_, cost = fetch(cfg, sport, ids, mk)
         except Exception as e:
@@ -116,9 +119,9 @@ def cycle(cfg, rows, last_obs, rem, now):
                 r.update(c)
                 closes += 1
             except Exception as e:
-                print(f"  loppukerroin {r['id']}: {e}")
+                print(f"  viimeisin havaittu kerroin {r['id']}: {e}")
         print(f"  {time.strftime('%H:%M:%S', time.gmtime(t))} {sport} [{phase}] {len(ids)} A-ottelua, {'+'.join(mk)}: "
-              f"{len(evs)} vastauksessa, {cost} kr, jäljellä {rem}, historiaan {h}, loppukerroin {closes}")
+              f"{len(evs)} vastauksessa, {cost} kr, jäljellä {rem}, historiaan {h}, viimeisin havaittu kerroin päivitetty {closes}")
     return rem
 
 
@@ -153,8 +156,8 @@ def main():
             idle_since = idle_since or now
         if a.once or (idle_since and now - idle_since >= IDLE_EXIT) or now - t0 >= MAX_RUNTIME:
             break
-        if rem is not None and rem <= oa_sched.HARD_FLOOR:
-            print(f"Krediittejä {rem}: lopetetaan")
+        if rem is not None and rem <= oa_sched.RESERVE:
+            print(f"Krediittejä {rem}: varausraja ({oa_sched.RESERVE}) saavutettu, lopetetaan (varaus koskematon)")
             break
         time.sleep(TICK)
     print("Valvonta päättyi")

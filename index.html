@@ -3187,18 +3187,20 @@ function renderPaper(){
     <div class="ptk">
       ${tile("Ehdotuksia", s.n, `ratkennut ${s.settled} · mitätöity ${s.voids}`)}
       ${tile("Toteutunut ROI", ptPct(s.roi), ptCi(s.roiLo, s.roiHi))}
-      ${tile("CLV: moottorin välittäjä", ptPct(s.clv, 2), `${s.nClv} havaintoa · ${ptCi(s.clvLo, s.clvHi)}`)}
-      ${tile("CLV: käyttäjän paras välittäjä", ptPct(s.clvUser, 2), `${s.nClvUser} havaintoa · ${ptCi(s.clvUserLo, s.clvUserHi)}`)}
-      ${tile("CLV: markkina (terävä)", ptPct(s.clvFair, 2), `${s.nClvFair} havaintoa · ${ptCi(s.clvFairLo, s.clvFairHi)}`)}
-      ${tile("Voittaa loppukertoimen", ptP(s.beatClose), `mediaani-CLV ${ptPct(s.clvMedian, 2)}`)}
+      ${tile("CLV: moottorin välittäjä*", ptPct(s.clv, 2), `${s.nClv} havaintoa · ${ptCi(s.clvLo, s.clvHi)}`)}
+      ${tile("CLV: käyttäjän paras välittäjä*", ptPct(s.clvUser, 2), `${s.nClvUser} havaintoa · ${ptCi(s.clvUserLo, s.clvUserHi)}`)}
+      ${tile("CLV: markkina (terävä)*", ptPct(s.clvFair, 2), `${s.nClvFair} havaintoa · ${ptCi(s.clvFairLo, s.clvFairHi)}`)}
+      ${tile("Parempi kuin viimeisin havaittu", ptP(s.beatClose), `mediaani-CLV ${ptPct(s.clvMedian, 2)}`)}
       ${tile("Brier score", ptN(s.brier, 4), s.brierMarket != null ? `markkina ${ptN(s.brierMarket, 4)} (pienempi parempi)` : "pienempi parempi")}
       ${tile("Log loss", ptN(s.logloss, 4), `osuma ${ptP(s.hit)} · odotettu ${ptP(s.expHit)}`)}
     </div>
+    <p class="ptn">* Vertailuhinta = saman vedonvälittäjän viimeisin havaittu kerroin samalta markkinalta, havaittu enintään ${PAPERSTATS.LAST_OBS_MAX_MIN} min ennen alkua. Se ei ole varmistettu sulkeutumishetken kerroin: hinta on voinut muuttua havainnon ja alun välillä.</p>
     <div class="lab">Puuttuvat havainnot (ei lasketa onnistuneiksi)</div>
     <div class="ptw"><table class="ptt"><tbody>
       <tr><td>Alkaneita otteluita</td><td>${m.started}</td></tr>
-      <tr><td>Loppukerroin puuttuu (sama vedonvälittäjä ja markkina)</td><td>${m.noClose}</td></tr>
-      <tr><td>Loppukerroin yli ${PAPERSTATS.STALE_CLOSE_MIN} min ennen alkua</td><td>${m.staleClose}</td></tr>
+      <tr><td>Ei yhtään havaittua kerrointa ennen alkua (sama vedonvälittäjä ja markkina)</td><td>${m.noClose}</td></tr>
+      <tr><td>Viimeisin havainto yli ${PAPERSTATS.LAST_OBS_MAX_MIN} min ennen alkua (ei kelpaa CLV:hen)</td><td>${m.staleClose}</td></tr>
+      <tr><td>Viimeisimmän havainnon etäisyys alusta (mediaani / suurin)</td><td>${m.obsLeadMedian == null ? "–" : m.obsLeadMedian.toFixed(1).replace(".", ",") + " min"} / ${m.obsLeadMax == null ? "–" : Math.round(m.obsLeadMax) + " min"}</td></tr>
       <tr><td>Tulos ei löytynyt</td><td>${m.noResult}</td></tr>
       <tr><td>Tulos vielä hakematta</td><td>${m.pendingResult}</td></tr>
       <tr><td>Kerroin ei saatavilla käyttäjälle / saatavuus tuntematon</td><td>${m.notAvailable} / ${m.availUnknown}</td></tr>
@@ -3213,7 +3215,7 @@ function renderPaper(){
       <tr><td>The Odds API -välittäjiä keskimäärin</td><td>${a.apiBooksMean == null ? "–" : a.apiBooksMean.toFixed(1).replace(".", ",")}</td></tr>
       ${a.bestApiBooks.slice(0, 6).map(b => `<tr><td>API:n paras: ${esc(b.key)}</td><td>${b.n}</td></tr>`).join("")}
     </tbody></table></div>
-    <p class="ptn">API:ssa näkyvä kerroin ei ole käyttäjälle saatavilla, ellei vedonvälittäjä ole käyttäjän oma ja kerroin tuore. CLV-mittarit lasketaan kukin saman vedonvälittäjän omasta loppukertoimesta.</p>
+    <p class="ptn">API:ssa näkyvä kerroin ei ole käyttäjälle saatavilla, ellei vedonvälittäjä ole käyttäjän oma ja kerroin tuore. CLV-mittarit lasketaan kukin saman vedonvälittäjän omasta viimeisimmästä havaitusta kertoimesta.</p>
     <div class="lab">CLV-jakauma, moottorin välittäjä (${s.nClv} havaintoa)</div>
     ${s.nClv ? hBars(S.clvDist.bins.map(b => ({ label: b.label, value: b.n, tip: `CLV ${b.label}: ${b.n} ehdotusta` })), { color: "var(--c1)" }) +
       `<p class="ptn">10.–90. persentiili ${ptPct(S.clvDist.p10, 1)} … ${ptPct(S.clvDist.p90, 1)} · kvartiilit ${ptPct(S.clvDist.p25, 1)} … ${ptPct(S.clvDist.p75, 1)}</p>` : `<p class="hint">Ei vielä loppukertoimia.</p>`}
@@ -3225,8 +3227,8 @@ function renderPaper(){
     ${ptGroup("Vedonvälittäjittäin", S.byBook)}
     ${ptGroup("Saatavilla käyttäjälle", S.byAvailability)}
     <div class="lab">Viimeisimmät</div>
-    <div class="lst">${S.rows.slice(0, 30).map(d => `<div class="row"><div><b>${esc(d.r.home)} – ${esc(d.r.away)}</b><span>${esc(d.r.selection_role)}${d.r.line != null ? " " + (+d.r.line) : ""} @ ${(+d.r.odds).toFixed(2)} → ${d.r.close_odds != null ? (+d.r.close_odds).toFixed(2) : "ei loppukerrointa"} · p ${ptP(d.p)} · ${esc(d.r.book_title || d.r.book_key)}${d.bestApi != null ? ` · API paras ${d.bestApi.toFixed(2)} (${esc(d.r.best_api_book)})` : ""} · käyttäjälle ${d.bestUser != null ? `${d.bestUser.toFixed(2)} (${esc(d.r.best_user_book)})` : "ei saatavilla"}${d.r.n_hist ? ` · historia ${d.r.n_hist}` : ""} · ${esc(new Date(d.start).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))}</span></div><b class="num">${esc({ won: "voitto", lost: "tappio", void: "mitätöity", missing: "ei tulosta" }[d.result] || "avoin")}</b></div>`).join("")}</div>
-    <p class="ptn">ROI: vain ratkenneet (voitto/tappio), panos 1 yks. CLV: otettu kerroin / saman vedonvälittäjän viimeinen kerroin samalta markkinalta ennen alkua − 1; markkinan CLV: terävien marginaaliton loppuhinta. Brier ja log loss: valitun lopputuloksen todennäköisyys. Paper tracking ei ole sijoitusneuvo eikä näyttö kannattavuudesta.</p>`;
+    <div class="lst">${S.rows.slice(0, 30).map(d => `<div class="row"><div><b>${esc(d.r.home)} – ${esc(d.r.away)}</b><span>${esc(d.r.selection_role)}${d.r.line != null ? " " + (+d.r.line) : ""} @ ${(+d.r.odds).toFixed(2)} → ${d.r.close_odds != null ? `${(+d.r.close_odds).toFixed(2)} (viim. havainto ${d.closeMinBefore == null ? "?" : Math.round(d.closeMinBefore)} min ennen alkua${d.clv == null ? ", ei kelpaa CLV:hen" : ""})` : "ei havaittua kerrointa"} · p ${ptP(d.p)} · ${esc(d.r.book_title || d.r.book_key)}${d.bestApi != null ? ` · API paras ${d.bestApi.toFixed(2)} (${esc(d.r.best_api_book)})` : ""} · käyttäjälle ${d.bestUser != null ? `${d.bestUser.toFixed(2)} (${esc(d.r.best_user_book)})` : "ei saatavilla"}${d.r.n_hist ? ` · historia ${d.r.n_hist}` : ""} · ${esc(new Date(d.start).toLocaleString("fi-FI", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))}</span></div><b class="num">${esc({ won: "voitto", lost: "tappio", void: "mitätöity", missing: "ei tulosta" }[d.result] || "avoin")}</b></div>`).join("")}</div>
+    <p class="ptn">ROI: vain ratkenneet (voitto/tappio), panos 1 yks. CLV: otettu kerroin / saman vedonvälittäjän viimeisin havaittu kerroin samalta markkinalta (enintään ${PAPERSTATS.LAST_OBS_MAX_MIN} min ennen alkua) − 1; markkinan CLV: terävien marginaaliton hinta viimeisimmästä havainnosta. Todellista sulkeutumishetken kerrointa ei ole varmistettu. Brier ja log loss: valitun lopputuloksen todennäköisyys. Paper tracking ei ole sijoitusneuvo eikä näyttö kannattavuudesta.</p>`;
 }
 function renderUsage(u){
   const U = PAPERSTATS.usage(u, {}), f = x => x == null ? "–" : Math.round(x).toLocaleString("fi-FI");
@@ -3234,9 +3236,9 @@ function renderUsage(u){
   $("#ptUse").innerHTML = `<div class="lab">The Odds API -kulutus (budjetti ${f(U.quota)}, varaus ${f(U.reserve)})</div>
     <div class="ptk">
       ${tile("Kirjattu tässä kuussa", f(U.month), `tänään ${f(U.today)}${U.unknownCost ? ` · ${U.unknownCost} hakua hinta tuntematon` : ""}`)}
-      ${tile("Jäljellä (API)", f(U.remaining), U.usedApi != null ? `käytetty ${f(U.usedApi)}` : "ei vielä tietoa")}
-      ${tile("Ennuste kuun loppuun", f(Math.max(U.projected, U.projectedApi || 0)), `${f(U.ratePerDay)}/pv × ${U.daysLeft} pv${U.rateDays < 7 ? ` · alustava (${U.rateDays}/7 pv dataa)` : ""}`)}
-      ${tile("Tila", esc(U.status), U.status === "budjetissa" ? "ennuste alle budjetin miinus varaus" : "taustahaku harventaa ensin kaukaisia hakuja")}
+      ${tile("Jäljellä (API-saldo)", f(U.remaining), U.usedApi != null ? `käytetty ${f(U.usedApi)}, josta kirjaamatonta (sovellus ym.) ${f(U.unlogged)}` : "ei vielä tietoa")}
+      ${tile("Ennuste kuun loppuun (nykytahti)", f(U.worst), `${f(Math.max(U.ratePerDay, U.ratePerDayApi || 0))}/pv × ${U.daysLeftFrac.toFixed(1).replace(".", ",")} pv${U.rateDays < 7 ? ` · alustava (${U.rateDays}/7 pv dataa)` : ""}`)}
+      ${tile("Tila", esc(U.status), U.status === "budjetissa" ? "ennuste alle budjetin miinus varaus" : "taustahaku harventaa itse ensin kaukaisia hakuja, joten toteuma jää yleensä ennustetta pienemmäksi")}
     </div>
     ${U.byCallerPhase.length ? `<div class="ptw"><table class="ptt"><thead><tr><th>Haku · vaihe</th><th>Kutsuja</th><th>Krediittejä</th></tr></thead><tbody>${
       U.byCallerPhase.map(r => `<tr><td>${esc(r.key)}</td><td>${r.calls}</td><td>${r.cost}</td></tr>`).join("")}</tbody></table></div>` : ""}`;

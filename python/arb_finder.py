@@ -382,7 +382,7 @@ def oa_plan(db, cfg, now):
     else:
         allowance, left = oa_sched.day_budget(rem, ds.get("rem") or rem, oa_sched.days_left(now, cfg.get("oa_quota_reset_day", 1)))
         lvl = oa_sched.level(rem, left, allowance)
-    if rem is not None and rem < oa_sched.HARD_FLOOR:
+    if rem is not None and rem <= oa_sched.RESERVE:   # varaus koskematon
         return [], lvl, rem, left
     starts = _meta(db, "oa_starts", {})
     plan = oa_sched.plan_base(starts, _meta(db, "oa_last", {}), _meta(db, "oa_last_tot", {}), now, lvl)
@@ -628,10 +628,16 @@ def run_once(cfg, db, demo_file=None):
         if cfg["api_key"] and not plan:
             print(f"  The Odds API: ei hakua tällä ajolla (päivän osuutta jäljellä {left if left is None else round(left)}, krediittejä {rem0}, harvennustaso {lvl})")
         fetched, with_tot, rem, usage = [], [], None, []
+        import oa_sched
+        bal = rem0   # arvioitu saldo: päivittyy vastauksesta, muuten vähennetään haun hinta
         for sport, mk, phase in plan:
+            if not oa_sched.affordable(bal, len(mk)):   # varaus (2 000) koskematon
+                print(f"  The Odds API {sport}: ohitettu, haku veisi saldon ({bal}) varauksen ({oa_sched.RESERVE}) alle")
+                break
             try:
                 ev, r_, info = fetch_odds_shared(cfg, sport, mk, maxage=5 * 60)
                 rem = r_ if r_ is not None else rem
+                bal = int(float(r_)) if r_ is not None else (bal - len(mk) if bal is not None else None)
                 for e in ev:   # hakuhetki ja lähde talteen: paper trackingin kerroinhistoria käyttää todellista hakuaikaa
                     e["_oa_fetched"] = info["fetched"]
                     for b in e.get("bookmakers") or []:
