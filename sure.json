@@ -215,7 +215,7 @@
    ]
   }
  },
- "updated": 1796788476,
+ "updated": 1796792122,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -230,7 +230,7 @@
   },
   "value:konsensus": {
    "label": "Arvoveto · konsensus",
-   "n": 4,
+   "n": 5,
    "sent": 0,
    "nclv": 2,
    "clv": 0.1598,
@@ -241,7 +241,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 17,
+   "n": 18,
    "sent": 0,
    "nclv": 4,
    "clv": -0.0017,
@@ -274,7 +274,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 14,
+   "n": 15,
    "sent": 0,
    "nclv": 10,
    "clv": 0.0623,
@@ -306,7 +306,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796788476,
+ "tipstats_t": 1796792122,
  "calib": [
   {
    "lo": 0.0,
