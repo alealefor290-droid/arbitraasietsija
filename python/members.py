@@ -86,6 +86,9 @@ def drop(endpoint):
         pass
 
 
+SKIPPED = {}   # asetusten takia ohitetut (lokia varten)
+
+
 def send(payload, kind, league="", ev=None):
     """Lähettää ilmoituksen kaikille, joiden asetukset sen sallivat. Palauttaa onnistuneiden määrän."""
     priv = os.environ.get("VAPID_PRIVATE_KEY")
@@ -95,6 +98,7 @@ def send(payload, kind, league="", ev=None):
     n = 0
     for sub, prefs in recipients():
         if not wants(prefs, kind, league, ev):
+            SKIPPED[kind] = SKIPPED.get(kind, 0) + 1
             continue
         try:
             webpush.send(sub, payload, priv, os.environ.get("VAPID_SUBJECT", "https://arbitraasietsija.vercel.app"))

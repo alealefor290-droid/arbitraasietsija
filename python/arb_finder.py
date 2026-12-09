@@ -842,7 +842,12 @@ def flush_push(db, cfg, now):
                 k = "urgent_" + time.strftime("%Y-%m-%d", time.localtime(now)); _meta_set(db, k, _meta(db, k, 0) + 1)
     db.commit()
     PUSHQ.clear()
-    print(f"  Ilmoitukset: lähetetty {sent}, jätetty pois {skipped} (päiväkiintiö {cfg.get('daily_notify_max', 5)})")
+    try:
+        import members
+        why = ", ".join(f"{k} {v}" for k, v in members.SKIPPED.items())
+    except Exception:
+        why = ""
+    print(f"  Ilmoitukset: lähetetty {sent}, jätetty pois {skipped} (päiväkiintiö {cfg.get('daily_notify_max', 5)})" + (f" · käyttäjän asetukset suodattivat: {why}" if why else ""))
 
 
 def main():

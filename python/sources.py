@@ -204,10 +204,17 @@ def merge(base, extra):
 APP_URL = "https://arbitraasietsija.vercel.app"
 
 
+def _bucket(sec=240):
+    """Välimuistin ohitus: CDN voi tarjota jopa 30 min vanhaa dataa (stale-while-revalidate),
+    jolloin pörssien hinnat hylätään liian vanhoina. Neljän minuutin lohko pitää datan tuoreena."""
+    import time as _t
+    return int(_t.time() // sec)
+
+
 def fetch_markets(app_url=APP_URL):
     """Polymarket + Kalshi sovelluksen palvelinfunktion kautta (sama muunnos kuin sovelluksessa)."""
     try:
-        d = _get(f"{app_url}/api/markets", timeout=40)
+        d = _get(f"{app_url}/api/markets?fresh={_bucket()}", timeout=40)
         return d.get("events") or [], d.get("errors") or []
     except Exception as e:
         return [], [f"markets: {e}"]
@@ -216,7 +223,7 @@ def fetch_markets(app_url=APP_URL):
 def fetch_veikkaus(app_url=APP_URL):
     """Veikkauksen kertoimet sovelluksen palvelinfunktion kautta."""
     try:
-        d = _get(f"{app_url}/api/veikkaus", timeout=60)
+        d = _get(f"{app_url}/api/veikkaus?fresh={_bucket()}", timeout=60)
         return d.get("events") or [], d.get("errors") or []
     except Exception as e:
         return [], [f"veikkaus: {e}"]
@@ -234,7 +241,7 @@ def fetch_boosts(app_url=APP_URL):
 def fetch_smarkets(app_url=APP_URL):
     """Smarkets-pörssin kertoimet sovelluksen palvelinfunktion kautta."""
     try:
-        d = _get(f"{app_url}/api/smarkets", timeout=60)
+        d = _get(f"{app_url}/api/smarkets?fresh={_bucket()}", timeout=60)
         return d.get("events") or [], d.get("errors") or []
     except Exception as e:
         return [], [f"smarkets: {e}"]
@@ -243,7 +250,7 @@ def fetch_smarkets(app_url=APP_URL):
 def fetch_matchbook(app_url=APP_URL):
     """Matchbook-pörssin kertoimet sovelluksen palvelinfunktion kautta."""
     try:
-        d = _get(f"{app_url}/api/matchbook", timeout=60)
+        d = _get(f"{app_url}/api/matchbook?fresh={_bucket()}", timeout=60)
         return d.get("events") or [], d.get("errors") or []
     except Exception as e:
         return [], [f"matchbook: {e}"]

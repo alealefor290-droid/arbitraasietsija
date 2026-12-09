@@ -66,7 +66,7 @@ VERIFIABLE = re.compile(r"\b(nhl|nba|ncaab|college basketball|liiga|premier leag
                         r"la ?liga|segunda|bundesliga|serie [ab]|ligue [12]|eredivisie|primeira|liga portugal|pro league|jupiler|"
                         r"premiership|s[üu]per lig|allsvenskan|eliteserien|superliga|veikkausliiga|mls|liga mx|brasileir|"
                         r"champions league|europa league|conference league|fa cup|efl cup|carabao|icehockey_liiga|basketball_nba|icehockey_nhl|soccer_)", re.I)
-EXCLUDE = re.compile(r"national league (north|south)|women|naiset|\(w\)|u\d\d|reserve|youth", re.I)
+EXCLUDE = re.compile(r"national league (north|south)|women|naiset|\(w\)|u\d\d|reserve|youth|\bafc\b|\bcaf\b|concacaf|conmebol", re.I)
 
 
 # maat, joiden sarjat löytyvät ESPN:stä (Kambin otsikossa maa suluissa, esim. "Premier League (Egypt)")
@@ -389,13 +389,15 @@ def run(events, cfg, now):
     cur = data["days"].get(today)
     # Kertaluonteinen uudelleenlukitus: vanhalla säännöllä (ilman tulosrajausta) lukittu lista vaihdetaan,
     # jos yksikään sen peli ei ole vielä alkanut
-    relock = cur is not None and cur.get("v", 1) < 3 and len(cur["picks"]) < 5 and all(valmod._ts(p["start"]) > now for p in cur["picks"])
+    relock = cur is not None and ((cur.get("v", 1) < 3 and len(cur["picks"]) < 5 and all(valmod._ts(p["start"]) > now for p in cur["picks"]))
+                                  or (not cur["picks"] and local.hour < 20))   # tyhjä lukitus (esim. vanhentunut data klo 10) korvataan
     if local.hour >= LOCK_HOUR and (cur is None or relock):
         picks = pick_top5(events, cfg, now)
         if len(picks) < 5:   # täytetään parhailla hieman alakanttiin hinnoitelluilla (merkitään)
             have = {(p["home"], p["away"]) for p in picks}
             picks += [p for p in pick_top5(events, cfg, now, -0.06) if (p["home"], p["away"]) not in have][: 5 - len(picks)]
-        data["days"][today] = {"locked": int(now), "picks": picks, "v": 3, **pick_props(cfg.get("_props") or [], now)}
+        keep = {k: cur[k] for k in ("specials", "players") if cur and cur.get(k) and any(valmod._ts(p["start"]) <= now for p in cur[k])}
+        data["days"][today] = {"locked": int(now), "picks": picks, "v": 3, **pick_props(cfg.get("_props") or [], now), **keep}
         if relock:
             data["days"][today]["note"] = "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
         changed = True
