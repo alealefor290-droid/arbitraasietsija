@@ -1,6 +1,7 @@
 """Ilmoitusten vastaanottajat: Supabasen käyttäjät omine asetuksineen + vanha PUSH_SUBSCRIPTION-salaisuus.
 
-Käyttäjän asetukset (prefs): {"types": {"arb": true, "value": true, ...}, "minEv": 4, "leagues": ["liiga", ...]}
+Käyttäjän asetukset (prefs): {"types": {"arb": true, "value": true, ...}, "minEv": 4, "leagues": ["liiga", ...], "onlyA": false}
+onlyA = true: vain A-luokan arvovedot (muut tyypit ohitetaan types-asetuksista riippumatta).
 Tyhjä leagues = kaikki sarjat. Vanhentuneet tilaukset (404/410) poistetaan automaattisesti.
 """
 import json
@@ -15,7 +16,7 @@ LG_RX = {
     "ucl": r"champions league|\bucl\b|champs_league|mestarien liiga", "uel": r"europa league|\buel\b|europa_league|eurooppa-liiga",
     "nba": r"\bnba\b", "veikkausliiga": r"veikkausliiga",
 }
-DEFAULT = {"types": {"arb": True, "value": True, "move": True, "boost": True, "props": True, "meme": True, "goal": True}, "minEv": 4, "leagues": []}
+DEFAULT = {"types": {"arb": True, "value": True, "move": True, "boost": True, "props": True, "meme": True, "goal": True}, "minEv": 4, "leagues": [], "onlyA": False}
 _cache = None
 
 
@@ -64,6 +65,9 @@ def recipients():
 def wants(prefs, kind, league="", ev=None):
     if prefs is None:
         return True
+    # "Vain A-luokka": vain analyysimoottorin A-luokan arvovedot (taustahaku lähettää arvovedoista vain A-luokan) ja testi-ilmoitus
+    if prefs.get("onlyA") and kind not in ("value", "test"):
+        return False
     if not prefs["types"].get(kind, True):
         return False
     if ev is not None and kind in ("value", "props", "move") and ev * 100 < float(prefs.get("minEv") or 0):

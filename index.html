@@ -243,6 +243,9 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 .ctbl td.ce b{color:var(--pos,#35D6A0)}
 .ctab.cC .ctbl td.ce b{color:var(--tx2,var(--mut))}
 .ctbl td span .tg{font-style:normal}
+.abell{flex-basis:100%;margin-top:4px;min-height:40px;border:0;border-radius:12px;font:600 14px var(--f);cursor:pointer;background:rgba(255,138,31,.12);color:#FFB15C;box-shadow:inset 0 0 0 1px rgba(255,138,31,.5)}
+.abell.on{background:#FF8A1F;color:#1A0E00;box-shadow:0 0 16px rgba(255,138,31,.45)}
+.chip.onlya:has(input:checked){background:#FF8A1F!important;color:#1A0E00!important}
 #v-data .dsec{font:700 22px/1.2 var(--f);margin:28px 0 6px}
 </style>
 <!-- ========================= VEDOT ========================= -->
@@ -499,6 +502,8 @@ textarea{font:13px/1.45 ui-monospace,monospace;min-height:110px;resize:vertical}
     <button class="btn pri" id="pushOn">Ota ilmoitukset käyttöön</button>
     <div id="memBox" hidden>
       <p class="hint" id="memWho" style="margin:12px 0 6px"></p>
+      <label class="chip onlya"><input type="checkbox" id="prefOnlyA"> 🔔 Ilmoitukset vain A-luokan vedoista</label>
+      <p class="hint" style="margin:4px 0 10px">Päällä: puhelimeen tulee ilmoitus vain analyysimoottorin A-luokan vedoista (vahvat ehdokkaat). Arbitraasit, buustit, kertoimien liikkeet, muut vedot, meemikolikot ja maali-ilmoitukset jäävät pois.</p>
       <div class="lab">Mistä haluat taustailmoitukset</div>
       <div class="chips" id="prefTypes"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
@@ -2033,7 +2038,7 @@ async function run(demo, wide, opts){
   const fresh = demo ? new Set(arbs.map(a => a.key)) : syncHist(arbs, now);
   renderArbs(arbs, fresh, demo);
   if (!demo && fresh.size){
-    localNotify(arbs.filter(a => fresh.has(a.key)).map(a => ({ title: `+${a.pct.toFixed(2)} % · ${a.event}`, body: `${a.market} · ` + Object.keys(a.outs).map(n => `${n} ${a.outs[n].raw.toFixed(2)} @ ${a.outs[n].title}`).join(", "), tag: a.key, url: "/#koti" })));
+    if (!onlyA()) localNotify(arbs.filter(a => fresh.has(a.key)).map(a => ({ title: `+${a.pct.toFixed(2)} % · ${a.event}`, body: `${a.market} · ` + Object.keys(a.outs).map(n => `${n} ${a.outs[n].raw.toFixed(2)} @ ${a.outs[n].title}`).join(", "), tag: a.key, url: "/#koti" })));
     renderAllBets();
   }
   // Arvovedot samasta datasta
@@ -2836,7 +2841,7 @@ async function liveTick(force){
     if (prev && prev !== sc && !/–/.test(sc)) goals.push({ title: `⚡ ${w.home} ${g.score[0]}–${g.score[1]} ${w.away}`, body: `${g.period || g.detail || ""}${g.clock ? " " + g.clock.min + "'" : ""} · Seuranta`, tag: "live-" + k, url: "/#seuranta", k });
     liveScores[k] = sc; });
   LS.set("live_scores", liveScores);
-  if (goals.length){ localNotify(goals); goals.forEach(g => flashKeys.add(g.k)); }
+  if (goals.length){ if (!onlyA()) localNotify(goals); goals.forEach(g => flashKeys.add(g.k)); }
   renderWatch(); renderHomeLive();
 }
 const flashKeys = new Set();
@@ -2945,16 +2950,25 @@ function renderMember(){
   $("#prefTypes").innerHTML = PREF_TYPES.map(([k, t]) => `<label class="chip"><input type="checkbox" data-pt="${k}" ${p.types[k] ? "checked" : ""}>${t}</label>`).join("");
   $("#prefEv").value = String(p.minEv ?? 4);
   $("#prefOwn").checked = (p.leagues || []).length > 0;
+  $("#prefOnlyA").checked = !!p.onlyA;
+  $$("#prefTypes input").forEach(x => { x.disabled = !!p.onlyA; });
   $("#adminBox").hidden = !member.is_admin;
 }
 let prefTimer = null;
 function savePrefs(){
   if (!member) return;
-  const p = { types: Object.fromEntries($$("[data-pt]").map(x => [x.dataset.pt, x.checked])), minEv: +$("#prefEv").value, leagues: $("#prefOwn").checked ? cfg.tipLeagues.filter(l => l !== "muut") : [] };
+  const p = { types: Object.fromEntries($$("[data-pt]").map(x => [x.dataset.pt, x.checked])), minEv: +$("#prefEv").value, leagues: $("#prefOwn").checked ? cfg.tipLeagues.filter(l => l !== "muut") : [], onlyA: $("#prefOnlyA").checked };
   member.prefs = p; LS.set("member", member);
   clearTimeout(prefTimer); prefTimer = setTimeout(() => sbRpc("arbit_save_prefs", { p_token: member.token, p_prefs: p }).then(() => { $("#prefOk").textContent = "Tallennettu ✓"; setTimeout(() => $("#prefOk").textContent = "", 2000); }).catch(x => { $("#prefOk").textContent = "Tallennus epäonnistui: " + x.message; }), 600);
 }
-$("#memBox").addEventListener("change", e => { if (e.target.closest("#prefTypes") || e.target.id === "prefEv" || e.target.id === "prefOwn") savePrefs(); });
+$("#memBox").addEventListener("change", e => { if (e.target.closest("#prefTypes") || e.target.id === "prefEv" || e.target.id === "prefOwn") savePrefs();
+  if (e.target.id === "prefOnlyA"){ savePrefs(); renderMember(); renderClassTables(); } });
+// "vain A-luokka" koskee myös sovelluksen omia ilmoituksia, kun se on auki
+function onlyA(){ return !!(member && member.prefs && member.prefs.onlyA); }
+function toggleOnlyA(){
+  if (!member){ show("asetukset"); const d = $("#pushd"); if (d){ const det = d.closest("details"); if (det) det.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } return; }
+  $("#prefOnlyA").checked = !onlyA(); savePrefs(); renderMember(); renderClassTables();
+}
 $("#invNew").addEventListener("click", async () => {
   try {
     const code = await sbRpc("arbit_create_invite", { p_token: member.token, p_uses: 1 });
@@ -3493,7 +3507,8 @@ function renderClassTables(){
         <td class="cm">${esc(clsMkt(v))}</td>
         <td class="co num"><b>${v.raw.toFixed(2)}</b><span>${esc(String(v.title).split(", ")[0])}</span></td>
         <td class="ce num"><b>+${fi1(v.ev * 100)} %</b><span>${(v.p * 100).toFixed(0)} %</span></td></tr>`; }).join("");
-    return `<div class="ctab c${c}"><div class="cth"><span class="clsp c${c}">${c}</span><b>${c}-luokan vedot</b><em>${sub[c]} · ${L.length} kpl</em></div>
+    const bell = c === "A" ? `<button class="abell${onlyA() ? " on" : ""}" data-onlya aria-pressed="${onlyA()}">🔔 ${onlyA() ? "Vain A-ilmoitukset päällä" : "Ilmoita vain A-vedoista"}</button>` : "";
+    return `<div class="ctab c${c}"><div class="cth"><span class="clsp c${c}">${c}</span><b>${c}-luokan vedot</b><em>${sub[c]} · ${L.length} kpl</em>${bell}</div>
       ${L.length ? `<div class="ctw"><table class="ctbl"><thead><tr><th>Veto</th><th>Markkina</th><th>Kerroin</th><th>EV · tn</th></tr></thead><tbody>${rows}</tbody></table></div>
         ${L.length > shown.length || clsOpen[c] && L.length > CLS_LIMIT[c] ? `<button class="btn ghost sm" data-cmore="${c}" style="width:100%;margin-top:8px">${clsOpen[c] ? "Näytä vähemmän" : `Näytä kaikki (${L.length})`}</button>` : ""}`
         : `<div class="empty" style="padding:14px"><b>Ei ${c}-luokan vetoja juuri nyt${cfg.day && cfg.day !== "all" ? " (" + dayLabel() + ")" : ""}</b>${c === "A" ? "Moottori ei löytänyt kohdetta, joka läpäisisi kaikki kriteerit. Ei pelattavaa on hyvä vastaus." : "Lista päivittyy kertoimien mukana."}</div>`}</div>`;
@@ -3503,6 +3518,7 @@ function renderClassTables(){
 }
 $("#hCls").addEventListener("click", e => {
   const m = e.target.closest("[data-cmore]"); if (m){ const o = renderClassTables.open || (renderClassTables.open = {}); o[m.dataset.cmore] = !o[m.dataset.cmore]; renderClassTables(); return; }
+  if (e.target.closest("[data-onlya]")) return toggleOnlyA();
   if (e.target.closest("[data-eng]")) return openEngineInfo();
   const r = e.target.closest("tr[data-vi]"); if (r && valList[+r.dataset.vi]) openVal(valList[+r.dataset.vi]); });
 $("#hCls").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-vi]")){ e.preventDefault(); openVal(valList[+e.target.dataset.vi]); } });
@@ -4239,7 +4255,7 @@ async function scanMeme(){
     fresh.forEach(t => { memeHist[t.mint] = { at: now, symbol: t.symbol, name: t.name, url: t.url, ch1h: t.ch1h, liq: t.liq, mcap: t.mcap, icon: t.icon, rug: t.rug && t.rug.score }; });
     if (fresh.length){
       LS.set("meme_hist", memeHist);
-      localNotify(fresh.map(t => ({ title: `🐸 $${t.symbol} ${pct(t.ch1h)} 1h · likv. ${usd(t.liq)}`, body: `${t.name} · ikä ${age(t.ageMin)} · RugCheck ${t.rug ? t.rug.score : "?"}/100`, tag: "meme-" + t.mint, url: t.url })));
+      if (!onlyA()) localNotify(fresh.map(t => ({ title: `🐸 $${t.symbol} ${pct(t.ch1h)} 1h · likv. ${usd(t.liq)}`, body: `${t.name} · ikä ${age(t.ageMin)} · RugCheck ${t.rug ? t.rug.score : "?"}/100`, tag: "meme-" + t.mint, url: t.url })));
       if (view !== "meemit"){ $("#dotMeme").hidden = false; $("#dotMeme").textContent = fresh.length; }
     }
     toastErr("#memeErr", d.errors && d.errors.length && !d.count ? "Datalähde ei vastannut: " + d.errors.join(", ") : "");
