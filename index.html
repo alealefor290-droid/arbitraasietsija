@@ -223,14 +223,15 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 .ctab .cth b{font:700 18px/1.2 var(--f);color:var(--tx,#fff)}
 .ctab .cth em{font-style:normal;font-size:13px;color:var(--tx2,var(--mut));margin-left:auto}
 .ctab .cth .clsp{min-width:28px;text-align:center;padding:4px 8px;border-radius:8px;font:700 14px var(--f)}
-.ctab.cA{position:relative;box-shadow:inset 0 0 0 1.5px #FF8A1F,0 0 22px rgba(255,138,31,.35),0 0 2px rgba(255,138,31,.6);animation:aglow 2.6s ease-in-out infinite}
+.ctab.cA,.ctab.cL{position:relative;isolation:isolate;box-shadow:inset 0 0 0 1.5px #FF8A1F,0 0 18px rgba(255,138,31,.3)}
+.ctab.cA::before,.ctab.cL::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;box-shadow:0 0 34px rgba(255,138,31,.5);opacity:0;will-change:opacity;animation:aglow 2.6s ease-in-out infinite}
 .ctab.cA .cth .clsp{background:#FF8A1F!important;color:#1A0E00!important}
 .ctab.cA .cth b{color:#FFB15C}
-@keyframes aglow{0%,100%{box-shadow:inset 0 0 0 1.5px #FF8A1F,0 0 16px rgba(255,138,31,.28)}50%{box-shadow:inset 0 0 0 1.5px #FFA246,0 0 34px rgba(255,138,31,.55)}}
-@media (prefers-reduced-motion:reduce){.ctab.cA{animation:none}}
-.ctab.cL{background:linear-gradient(160deg,rgba(255,138,31,.22),rgba(255,138,31,.08))!important;box-shadow:inset 0 0 0 1.5px #FF8A1F,0 0 22px rgba(255,138,31,.35);animation:aglow 2.6s ease-in-out infinite}
+@keyframes aglow{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ctab.cA::before,.ctab.cL::before{animation:none}}
+.ctab.cL{background:linear-gradient(160deg,rgba(255,138,31,.22),rgba(255,138,31,.08))!important}
 .ctab.cL .cth .clsp{background:#FF8A1F!important;color:#1A0E00!important}.ctab.cL .cth b{color:#FFB15C}
-@media (prefers-reduced-motion:reduce){.ctab.cL{animation:none}}
+
 .ctw{overflow-x:auto;margin:0 -4px}
 .ctbl td .mine{display:block;font-weight:700}.ctbl td .mine.p{color:var(--ok-ink)}.ctbl td .mine.n{color:var(--no-ink)}
 .minebox{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:14px;line-height:1.45}.minebox .p{color:var(--ok-ink)}.minebox .n{color:var(--no-ink)}
@@ -2074,7 +2075,7 @@ async function poolMap(items, n, fn, gap = 0){
 
 /* ================= arvovedot ================= */
 let valMarkets = ["h2h"], valDemo = false, valList = [], likelyList = [];
-const LIKELY_P = 0.70;   // "Todennäköisimmät": moottorin (markkinapohjainen) osumatodennäköisyys vähintään 70 %
+const LIKELY_P = 0.65, LIKELY_MIN_ODDS = 1.40, LIKELY_H = 72;   // "Todennäköisimmät": moottorin (markkinapohjainen) osumatodennäköisyys vähintään 65 %
 // Käyttäjän omat vedonvälittäjät (joilla on tili). Vain näyttöä varten: luokitus ja paras kerroin eivät riipu tästä.
 const MY_BOOKS = ["veikkaus", "kambi_ub", "kambi_paf"];
 function myBest(A, n, p){
@@ -2118,12 +2119,17 @@ function computeValues(notify){
   }
   likelyList = [];
   lastEvents.forEach(ev => {
-    if (!(Date.parse(ev.commence_time) > now)) return;
-    (VALUE.analyze(ev, vo, now, vo.minBooks) || []).forEach(A => (engEval(ev, A, now) || []).forEach(e => {
-      if (!(e.p >= LIKELY_P) || !e.best || e.best.raw < 1.10) return;   // alle 1.10 kertoimet (esim. yli 0.5 maalia) eivät ole pelattavia
+    const t0 = Date.parse(ev.commence_time); if (!(t0 > now) || t0 - now > LIKELY_H * 3600e3) return;
+    (VALUE.analyze(ev, vo, now, vo.minBooks) || []).forEach(A => {
+      // nopea esikarsinta markkinan todennäköisyydellä ja parhaalla kertoimella: raskas moottori ajetaan vain ehdokkaille
+      const top = n => Object.keys(A.g.books).reduce((m, k) => VALUE.SHARP[k] || A.refKeys.has(k) ? m : Math.max(m, (A.g.books[k].outs[n] || {}).raw || 0), 0);
+      if (!A.names.some(n => A.fair[n] >= LIKELY_P - 0.04 && top(n) >= LIKELY_MIN_ODDS)) return;
+      (engEval(ev, A, now) || []).forEach(e => {
+      if (!(e.p >= LIKELY_P) || !e.best || e.best.raw < LIKELY_MIN_ODDS) return;   // alle 1.40 kertoimet eivät ole pelaamisen arvoisia
       likelyList.push({ evo: ev, mk: A.g.market, n: e.name, event: `${ev.home_team} – ${ev.away_team}`, start: ev.commence_time, sport: ev.sport_title || "",
         label: e.label, p: e.p, pLow: e.pLow, pHigh: e.pHigh, fair: e.fair, raw: e.best.raw, title: e.best.title, mine: myBest(A, e.name, e.p) });
-    }));
+      });
+    });
   });
   likelyList.sort((a, b) => b.p - a.p);
   renderValues(); renderClassTables();
@@ -3532,7 +3538,7 @@ function renderClassTables(){
         : `<div class="empty" style="padding:14px"><b>Ei ${c}-luokan vetoja juuri nyt${cfg.day && cfg.day !== "all" ? " (" + dayLabel() + ")" : ""}</b>${c === "A" ? "Moottori ei löytänyt kohdetta, joka läpäisisi kaikki kriteerit. Ei pelattavaa on hyvä vastaus." : "Lista päivittyy kertoimien mukana."}</div>`}</div>`;
   };
   const lk = likelyList.filter(x => Date.parse(x.start) > now && inDay(x.start)), lkShown = lk.slice(0, clsOpen.L ? Infinity : 15);
-  const likely = `<div class="ctab cL"><div class="cth"><span class="clsp cL">%</span><b>Todennäköisimmät</b><em>osumatodennäköisyys ≥ ${LIKELY_P * 100} % · ${lk.length} kpl</em></div>
+  const likely = `<div class="ctab cL"><div class="cth"><span class="clsp cL">%</span><b>Todennäköisimmät</b><em>osuu ≥ ${LIKELY_P * 100} %, kerroin ≥ ${LIKELY_MIN_ODDS.toFixed(2)} · ${lk.length} kpl</em></div>
     ${lk.length ? `<div class="ctw"><table class="ctbl"><thead><tr><th>Veto</th><th>Markkina</th><th>Kerroin</th><th>Osuu</th></tr></thead><tbody>${lkShown.map(x => {
       const lg = TIP_LEAGUES.find(l => l.id === leagueOf(x.evo) && l.id !== "muut"), m = x.mine;
       const mine = m ? `<span class="mine ${m.raw >= x.fair ? "p" : "n"}">Sinun: ${esc(m.title)} ${m.raw.toFixed(2)} · ${m.raw >= x.fair ? "reilu hinta" : "liian halpa"}</span>` : `<span class="mine">Ei omilla vv:llä</span>`;
@@ -3543,7 +3549,7 @@ function renderClassTables(){
         <td class="ce num"><b>${(x.p * 100).toFixed(0)} %</b><span>${(x.pLow * 100).toFixed(0)}–${(x.pHigh * 100).toFixed(0)} %</span></td></tr>`; }).join("")}</tbody></table></div>
       ${lk.length > 15 ? `<button class="btn ghost sm" data-cmore="L" style="width:100%;margin-top:8px">${clsOpen.L ? "Näytä vähemmän" : `Näytä kaikki (${lk.length})`}</button>` : ""}`
       : `<div class="empty" style="padding:14px"><b>Ei yli ${LIKELY_P * 100} %:n kohteita juuri nyt</b>Lista päivittyy kertoimien mukana.</div>`}
-    <p class="hint" style="margin:8px 2px 0">Todennäköisyys tulee kertoimista: terävimpien vedonvälittäjien (Pinnacle, pörssit) hinnoista kate poistettuna. Väli kertoo epävarmuuden. Kymmenestä 80 %:n vedosta noin kaksi menee pieleen. "Liian halpa" = kerroin on alle reilun, eli pitkällä aikavälillä tappiollinen, vaikka veto osuisi usein.</p></div>`;
+    <p class="hint" style="margin:8px 2px 0">Todennäköisyys tulee kertoimista: terävimpien vedonvälittäjien (Pinnacle, pörssit) hinnoista kate poistettuna. Väli kertoo epävarmuuden. Kymmenestä 70 %:n vedosta noin kolme menee pieleen. "Liian halpa" = kerroin on alle reilun, eli pitkällä aikavälillä tappiollinen, vaikka veto osuisi usein.</p></div>`;
   el.innerHTML = tbl("A") + likely + tbl("B") + tbl("C")
     + `<p class="hint" style="margin:2px 4px 14px">Analyysimoottorin luokitus kaikista markkinoista: 1X2/voittaja, yli/alle (maalit/pisteet) ja tasoitukset. Mukana kohteet, joiden kerroin ylittää moottorin reilun hinnan. Päivitetty ${hhmm(valUpdated)} · ${lastEvents.length} ottelua. <button class="txb" data-eng>Miten luokitus toimii</button></p>`;
 }
@@ -3835,14 +3841,14 @@ function vBars(rows, o = {}){
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".vb .bar"); if (!b) return; const v = b.closest(".vb"); v.querySelectorAll(".bar.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); v.querySelector(".rd").textContent = b.dataset.vt; });
 document.addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest(".vb .bar"); if (b) b.closest(".vb").querySelector(".rd").textContent = b.dataset.vt; });
 
-// Todennäköisimmät-seuranta (sure.py lukitsee päivittäin klo 10 seuraavan 24 h yli 70 %:n kohteet ja hakee tulokset)
+// Todennäköisimmät-seuranta (sure.py lukitsee päivittäin klo 10 seuraavan 24 h yli 65 %:n kohteet ja hakee tulokset)
 function likelyHist(ico, dl){
   const S = sureLock.likely_sum, D = sureLock.likely || {};
   const u = x => (x >= 0 ? "+" : "") + x.toFixed(1) + " u", col = x => x >= 0 ? "var(--ok-ink)" : "var(--no-ink)";
   const rows = Object.keys(D).sort().reverse().flatMap(d => (D[d].picks || []).map(p => ({ ...p, d })));
   const done = rows.filter(p => p.result === "won" || p.result === "lost");
-  const head = `<div class="ctab cL"><div class="cth"><span class="clsp cL">%</span><b>Todennäköisimmät – seuranta</b><em>osumatodennäköisyys ≥ 70 %</em></div>`;
-  if (!S || !rows.length) return head + `<div class="empty" style="padding:14px"><b>Seuranta alkoi juuri</b>Taustahaku lukitsee joka päivä klo 10 seuraavan vuorokauden yli 70 %:n kohteet ja hakee tulokset otteluiden jälkeen. Ensimmäiset tulokset näkyvät huomenna.</div></div>`;
+  const head = `<div class="ctab cL"><div class="cth"><span class="clsp cL">%</span><b>Todennäköisimmät – seuranta</b><em>osuu ≥ 65 %, kerroin ≥ 1.40</em></div>`;
+  if (!S || !rows.length) return head + `<div class="empty" style="padding:14px"><b>Seuranta alkoi juuri</b>Taustahaku lukitsee joka päivä klo 10 seuraavan vuorokauden yli 65 %:n kohteet (kerroin ≥ 1.40) ja hakee tulokset otteluiden jälkeen. Ensimmäiset tulokset näkyvät huomenna.</div></div>`;
   const hit = S.dec ? S.won / S.dec : null;
   return head + `<div class="kpi">
       <div><b>${S.n}</b><span>Lukittu (${S.open} auki)</span></div>

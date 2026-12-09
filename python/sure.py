@@ -134,10 +134,10 @@ def pick_top5(events, cfg, now, min_ev=-0.015):
     return out
 
 
-# ---------- Todennäköisimmät (osumatodennäköisyys >= 70 %) ----------
-# Sama valinta kuin sovelluksen etusivun taulukossa: moottorin todennäköisyys (scripts/classify.js) vähintään 70 %,
-# paras kerroin vähintään 1.10. Lukitaan kerran päivässä seuraavan 24 tunnin ottelut, jotta osumaprosenttia voi seurata.
-LIKELY_P, LIKELY_MIN_ODDS, LIKELY_MAX = 0.70, 1.10, 40
+# ---------- Todennäköisimmät (osumatodennäköisyys >= 65 %) ----------
+# Sama valinta kuin sovelluksen etusivun taulukossa: moottorin todennäköisyys (scripts/classify.js) vähintään 65 %,
+# paras kerroin vähintään 1.40 (käyttäjän raja: pienemmillä kertoimilla ei ole pelaamisen arvoa). Lukitaan kerran päivässä seuraavan 24 tunnin ottelut, jotta osumaprosenttia voi seurata.
+LIKELY_P, LIKELY_MIN_ODDS, LIKELY_MAX = 0.65, 1.40, 40
 
 
 def _line_key(x):
