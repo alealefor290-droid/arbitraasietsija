@@ -217,11 +217,11 @@
    ]
   }
  },
- "updated": 1796795428,
+ "updated": 1796799030,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 8,
+   "n": 10,
    "sent": 0,
    "nclv": 0,
    "clv": null,
@@ -265,7 +265,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 77,
+   "n": 82,
    "sent": 0,
    "nclv": 48,
    "clv": 0.1453,
@@ -306,9 +306,20 @@
    "hit": null,
    "roi": null,
    "muted": false
+  },
+  "move:ennustemarkkina": {
+   "label": "Kerroin jäljessä · ennustemarkkina",
+   "n": 3,
+   "sent": 0,
+   "nclv": 0,
+   "clv": null,
+   "settled": 0,
+   "hit": null,
+   "roi": null,
+   "muted": false
   }
  },
- "tipstats_t": 1796795428,
+ "tipstats_t": 1796799030,
  "calib": [
   {
    "lo": 0.0,
