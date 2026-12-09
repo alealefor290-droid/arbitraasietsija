@@ -132,6 +132,7 @@ def update(db, events, props, cfg, now):
                 upd += 1
         elif now > start + 1.6 * 3600:
             todo.append((tid, t))
+    print(f"  Ehdotusten seuranta: avoimia {len(rows)}, ratkaistavia {len(todo)}")
     if todo:
         picks = [t for _, t in todo]
         try:
