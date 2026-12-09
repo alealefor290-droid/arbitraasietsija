@@ -210,12 +210,14 @@
      "ref": "Unibet + LeoVegas",
      "kind": "player",
      "est": false,
-     "result": null
+     "result": "won",
+     "final": "3 pistettä",
+     "src": "ESPN"
     }
    ]
   }
  },
- "updated": 1796792122,
+ "updated": 1796795428,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -267,9 +269,9 @@
    "sent": 0,
    "nclv": 48,
    "clv": 0.1453,
-   "settled": 45,
-   "hit": 0.2,
-   "roi": 0.0522,
+   "settled": 49,
+   "hit": 0.184,
+   "roi": -0.0337,
    "muted": false
   },
   "prop:muut kertoimet": {
@@ -278,9 +280,9 @@
    "sent": 0,
    "nclv": 10,
    "clv": 0.0623,
-   "settled": 10,
-   "hit": 0.3,
-   "roi": -0.085,
+   "settled": 11,
+   "hit": 0.273,
+   "roi": -0.1682,
    "muted": false
   },
   "player:muut kertoimet": {
@@ -289,9 +291,9 @@
    "sent": 0,
    "nclv": 30,
    "clv": 0.0716,
-   "settled": 28,
-   "hit": 0.25,
-   "roi": -0.3582,
+   "settled": 29,
+   "hit": 0.241,
+   "roi": -0.3803,
    "muted": false
   },
   "move:pörssi": {
@@ -306,22 +308,22 @@
    "muted": false
   }
  },
- "tipstats_t": 1796792122,
+ "tipstats_t": 1796795428,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 57,
-   "p": 0.1873,
-   "hit": 0.1228,
-   "k": 0.875
+   "n": 63,
+   "p": 0.1896,
+   "hit": 0.127,
+   "k": 0.8724
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 25,
-   "p": 0.3586,
-   "hit": 0.48,
+   "n": 26,
+   "p": 0.3587,
+   "hit": 0.4615,
    "k": 1.0
   },
   {
@@ -346,9 +348,9 @@
    "2026-12-09": {
     "n": 96,
     "w": 21,
-    "l": 68,
-    "hit": 0.236,
-    "u": -8.78,
+    "l": 74,
+    "hit": 0.221,
+    "u": -14.78,
     "clv": 0.107,
     "sent": 0
    }
@@ -357,9 +359,9 @@
    "Jääkiekko": {
     "n": 94,
     "w": 19,
-    "l": 68,
-    "hit": 0.218,
-    "u": -12.53,
+    "l": 74,
+    "hit": 0.204,
+    "u": -18.53,
     "clv": 0.1086
    },
    "Koripallo": {
@@ -372,6 +374,78 @@
    }
   },
   "recent": [
+   {
+    "e": "San José Sharks – Seattle Kraken",
+    "pick": "Ben Meyers (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 9.5,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.2016,
+    "k": "player",
+    "s": "2026-12-09T03:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Seattle Kraken",
+    "pick": "Frederick Gaudreau (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 4.6,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1551,
+    "k": "player",
+    "s": "2026-12-09T03:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Seattle Kraken",
+    "pick": "Mackie Samoskevich (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 4.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1352,
+    "k": "player",
+    "s": "2026-12-09T03:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Seattle Kraken",
+    "pick": "Tyler Toffoli 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
+    "odds": 2.9,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0466,
+    "k": "player",
+    "s": "2026-12-09T03:00:00Z",
+    "f": "0 syöttöä",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Seattle Kraken",
+    "pick": "Ryker Evans (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 9,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": null,
+    "k": "player",
+    "s": "2026-12-09T03:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Seattle Kraken",
+    "pick": "San José Sharks -2.5 (Tasoitus (sis. jatkoajan))",
+    "odds": 4,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": null,
+    "k": "prop",
+    "s": "2026-12-09T03:00:00Z",
+    "f": "5–4",
+    "sent": 0
+   },
    {
     "e": "St Louis Blues – Colorado Avalanche",
     "pick": "Pius Suter (Pelaaja tekee maalin (sis. jatkoajan))",
@@ -778,78 +852,6 @@
     "k": "player",
     "s": "2026-12-09T00:30:00Z",
     "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Pittsburgh Penguins – Chicago Blackhawks",
-    "pick": "Pittsburgh Penguins -2.5 (Tasoitus (sis. jatkoajan))",
-    "odds": 3.1,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0896,
-    "k": "prop",
-    "s": "2026-12-09T00:30:00Z",
-    "f": "5–3",
-    "sent": 0
-   },
-   {
-    "e": "Pittsburgh Penguins – Chicago Blackhawks",
-    "pick": "Thomas Novak (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 3.6,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0975,
-    "k": "player",
-    "s": "2026-12-09T00:30:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Pittsburgh Penguins – Chicago Blackhawks",
-    "pick": "Thomas Novak 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 6,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0711,
-    "k": "player",
-    "s": "2026-12-09T00:30:00Z",
-    "f": "1 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Pittsburgh Penguins – Chicago Blackhawks",
-    "pick": "Sam Rinzel 1+ tehopistettä (Pelaajan tehopisteet 1+ (sis. jatkoajan))",
-    "odds": 2.1,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0698,
-    "k": "player",
-    "s": "2026-12-09T00:30:00Z",
-    "f": "1 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Pittsburgh Penguins – Chicago Blackhawks",
-    "pick": "Chicago Blackhawks alle 1.5 (Chicago Blackhawks: maalit yli/alle 1.5 (sis. jatkoajan))",
-    "odds": 3.45,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0445,
-    "k": "prop",
-    "s": "2026-12-09T00:30:00Z",
-    "f": "5–3",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "Tasapeli",
-    "odds": 5.8,
-    "book": "Unibet (SE)",
-    "r": "lost",
-    "clv": -0.0164,
-    "k": "value",
-    "s": "2026-12-09T00:07:00Z",
-    "f": "6–0",
     "sent": 0
    }
   ]
