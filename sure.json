@@ -97,7 +97,9 @@
      "ref": "Polymarket + Kalshi",
      "score": 0.454,
      "weak": true,
-     "result": null
+     "result": "lost",
+     "final": "74–57",
+     "src": "ESPN"
     }
    ],
    "v": 3,
@@ -203,7 +205,7 @@
    ]
   }
  },
- "updated": 1796781924,
+ "updated": 1796783447,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -251,7 +253,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 72,
+   "n": 75,
    "sent": 0,
    "nclv": 45,
    "clv": 0.144,
@@ -283,7 +285,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796781924,
+ "tipstats_t": 1796783447,
  "calib": [
   {
    "lo": 0.3,
@@ -296,9 +298,9 @@
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 3,
-   "p": 0.5037,
-   "hit": 0.6667,
+   "n": 4,
+   "p": 0.5052,
+   "hit": 0.5,
    "k": 1.0
   }
  ],
