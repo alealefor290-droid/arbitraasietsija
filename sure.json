@@ -271,7 +271,9 @@
      "ref": "Smarkets + Matchbook + Polymarket + Kalshi",
      "score": 0.5933,
      "weak": false,
-     "result": null
+     "result": "won",
+     "final": "0–3",
+     "src": "ESPN"
     },
     {
      "event": "PSV Eindhoven – Atletico Madrid",
@@ -374,7 +376,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796844336,
+ "updated": 1796844930,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -400,7 +402,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 86,
+   "n": 87,
    "sent": 0,
    "nclv": 22,
    "clv": -0.0107,
@@ -476,7 +478,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796844336,
+ "tipstats_t": 1796844930,
  "calib": [
   {
    "lo": 0.0,
@@ -505,8 +507,8 @@
   {
    "lo": 0.55,
    "hi": 0.7,
-   "n": 1,
-   "p": 0.5753,
+   "n": 2,
+   "p": 0.5828,
    "hit": 1.0,
    "k": 1.0
   }
