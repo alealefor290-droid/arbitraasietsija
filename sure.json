@@ -143,7 +143,9 @@
      "ref": "Veikkaus",
      "kind": "special",
      "est": false,
-     "result": null
+     "result": "lost",
+     "final": "5–3",
+     "src": "ESPN"
     }
    ],
    "players": [
@@ -164,7 +166,9 @@
      "ref": "LeoVegas + Unibet",
      "kind": "player",
      "est": false,
-     "result": null
+     "result": "won",
+     "final": "1 syöttöä",
+     "src": "ESPN"
     },
     {
      "event": "Pittsburgh Penguins – Chicago Blackhawks",
@@ -183,7 +187,9 @@
      "ref": "LeoVegas + Unibet",
      "kind": "player",
      "est": false,
-     "result": null
+     "result": "lost",
+     "final": "1 pistettä",
+     "src": "ESPN"
     },
     {
      "event": "San José Sharks – Seattle Kraken",
@@ -207,7 +213,7 @@
    ]
   }
  },
- "updated": 1796784630,
+ "updated": 1796785526,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -255,85 +261,85 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 75,
+   "n": 76,
    "sent": 0,
-   "nclv": 45,
-   "clv": 0.144,
-   "settled": 22,
-   "hit": 0.273,
-   "roi": 0.1841,
+   "nclv": 48,
+   "clv": 0.1453,
+   "settled": 29,
+   "hit": 0.241,
+   "roi": 0.1397,
    "muted": false
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 13,
+   "n": 14,
    "sent": 0,
    "nclv": 10,
    "clv": 0.0623,
-   "settled": 5,
-   "hit": 0.6,
-   "roi": 0.83,
+   "settled": 7,
+   "hit": 0.429,
+   "roi": 0.3071,
    "muted": false
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
    "n": 30,
    "sent": 0,
-   "nclv": 29,
-   "clv": 0.0725,
-   "settled": 17,
-   "hit": 0.059,
-   "roi": -0.8235,
+   "nclv": 30,
+   "clv": 0.0716,
+   "settled": 22,
+   "hit": 0.182,
+   "roi": -0.475,
    "muted": false
   }
  },
- "tipstats_t": 1796784630,
+ "tipstats_t": 1796785526,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 29,
-   "p": 0.1956,
-   "hit": 0.1379,
+   "n": 37,
+   "p": 0.1854,
+   "hit": 0.1351,
    "k": 1.0
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 16,
-   "p": 0.3736,
-   "hit": 0.5625,
+   "n": 24,
+   "p": 0.36,
+   "hit": 0.5,
    "k": 1.0
   },
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 10,
-   "p": 0.5084,
-   "hit": 0.2,
+   "n": 11,
+   "p": 0.5085,
+   "hit": 0.2727,
    "k": 1.0
   }
  ],
  "tiprep": {
   "daily": {
    "2026-12-09": {
-    "n": 90,
-    "w": 12,
-    "l": 38,
-    "hit": 0.24,
-    "u": -6.05,
-    "clv": 0.1058,
+    "n": 96,
+    "w": 16,
+    "l": 48,
+    "hit": 0.25,
+    "u": -4.5,
+    "clv": 0.107,
     "sent": 0
    }
   },
   "sports": {
    "Jääkiekko": {
-    "n": 88,
-    "w": 10,
-    "l": 38,
-    "hit": 0.208,
-    "u": -9.8,
-    "clv": 0.1074
+    "n": 94,
+    "w": 14,
+    "l": 48,
+    "hit": 0.226,
+    "u": -8.25,
+    "clv": 0.1086
    },
    "Koripallo": {
     "n": 2,
@@ -345,6 +351,174 @@
    }
   },
   "recent": [
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Cole Smith (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 9.5,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.1912,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Andrew Mangiapane (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 7,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.1413,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "1 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Frank Nazar (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 3.3,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1379,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Thomas Novak 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
+    "odds": 3.25,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": 0.1235,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "1 syöttöä",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Sam Rinzel 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 5.85,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0862,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "1 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Kris Letang 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
+    "odds": 3.2,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": 0.0824,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "1 syöttöä",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Jordan Greenway (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 10,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0789,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Declan Carlile (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 10,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0532,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Samuel Girard (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 10,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.2785,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Pittsburgh Penguins -2.5 (Tasoitus (sis. jatkoajan))",
+    "odds": 3.1,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0896,
+    "k": "prop",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "5–3",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Thomas Novak (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 3.6,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0975,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Thomas Novak 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 6,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0711,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "1 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Sam Rinzel 1+ tehopistettä (Pelaajan tehopisteet 1+ (sis. jatkoajan))",
+    "odds": 2.1,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": 0.0698,
+    "k": "player",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "1 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Pittsburgh Penguins – Chicago Blackhawks",
+    "pick": "Chicago Blackhawks alle 1.5 (Chicago Blackhawks: maalit yli/alle 1.5 (sis. jatkoajan))",
+    "odds": 3.45,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0445,
+    "k": "prop",
+    "s": "2026-12-09T00:30:00Z",
+    "f": "5–3",
+    "sent": 0
+   },
    {
     "e": "Carolina Hurricanes – New York Rangers",
     "pick": "Tasapeli",
@@ -655,174 +829,6 @@
     "k": "player",
     "s": "2026-12-09T00:00:00Z",
     "f": "6 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "J.T. Miller 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 5.85,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.1989,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "J.T. Miller 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
-    "odds": 2.7,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.1013,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 syöttöä",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "Will Cuylle (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 4.6,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0923,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "Alexis Lafrenière 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
-    "odds": 3.1,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.09,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 syöttöä",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "Alexis Lafrenière 1+ tehopistettä (Pelaajan tehopisteet 1+ (sis. jatkoajan))",
-    "odds": 2.1,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0642,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "J.T. Miller 1+ tehopistettä (Pelaajan tehopisteet 1+ (sis. jatkoajan))",
-    "odds": 2,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0512,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "Adam Fox 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 5.75,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0429,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "Glenn Gawdin (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 9.5,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.091,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Rangers",
-    "pick": "Nicolas Deslauriers (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 7.5,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0568,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Florida Panthers – Boston Bruins",
-    "pick": "James Hagens (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 4.4,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1128,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Florida Panthers – Boston Bruins",
-    "pick": "Carter Verhaeghe 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 5.5,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.063,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "1 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Columbia Lions – Hofstra Pride",
-    "pick": "Hofstra Pride",
-    "odds": 3.1,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.0336,
-    "k": "value",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "59–69",
-    "sent": 0
-   },
-   {
-    "e": "Montreal Canadiens – Vegas Golden Knights",
-    "pick": "Brett Howden (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 6.1,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.2161,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Montreal Canadiens – Vegas Golden Knights",
-    "pick": "William Karlsson (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 4.4,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.1751,
-    "k": "player",
-    "s": "2026-12-09T00:00:00Z",
-    "f": "1 maalia",
     "sent": 0
    }
   ]
