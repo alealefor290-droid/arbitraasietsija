@@ -2075,7 +2075,7 @@ async function poolMap(items, n, fn, gap = 0){
 
 /* ================= arvovedot ================= */
 let valMarkets = ["h2h"], valDemo = false, valList = [], likelyList = [];
-const LIKELY_P = 0.70, LIKELY_MIN_ODDS = 1.40, LIKELY_H = 72;   // "Todennäköisimmät": moottorin (markkinapohjainen) osumatodennäköisyys vähintään 70 %
+const LIKELY_P = 0.65, LIKELY_MIN_ODDS = 1.40, LIKELY_H = 72;   // "Todennäköisimmät": moottorin (markkinapohjainen) osumatodennäköisyys vähintään 65 %
 // Käyttäjän omat vedonvälittäjät (joilla on tili). Vain näyttöä varten: luokitus ja paras kerroin eivät riipu tästä.
 const MY_BOOKS = ["veikkaus", "kambi_ub", "kambi_paf"];
 function myBest(A, n, p){
@@ -3549,7 +3549,7 @@ function renderClassTables(){
         <td class="ce num"><b>${(x.p * 100).toFixed(0)} %</b><span>${(x.pLow * 100).toFixed(0)}–${(x.pHigh * 100).toFixed(0)} %</span></td></tr>`; }).join("")}</tbody></table></div>
       ${lk.length > 15 ? `<button class="btn ghost sm" data-cmore="L" style="width:100%;margin-top:8px">${clsOpen.L ? "Näytä vähemmän" : `Näytä kaikki (${lk.length})`}</button>` : ""}`
       : `<div class="empty" style="padding:14px"><b>Ei yli ${LIKELY_P * 100} %:n kohteita juuri nyt</b>Lista päivittyy kertoimien mukana.</div>`}
-    <p class="hint" style="margin:8px 2px 0">Todennäköisyys tulee kertoimista: terävimpien vedonvälittäjien (Pinnacle, pörssit) hinnoista kate poistettuna. Väli kertoo epävarmuuden. Kymmenestä 80 %:n vedosta noin kaksi menee pieleen. "Liian halpa" = kerroin on alle reilun, eli pitkällä aikavälillä tappiollinen, vaikka veto osuisi usein.</p></div>`;
+    <p class="hint" style="margin:8px 2px 0">Todennäköisyys tulee kertoimista: terävimpien vedonvälittäjien (Pinnacle, pörssit) hinnoista kate poistettuna. Väli kertoo epävarmuuden. Kymmenestä 70 %:n vedosta noin kolme menee pieleen. "Liian halpa" = kerroin on alle reilun, eli pitkällä aikavälillä tappiollinen, vaikka veto osuisi usein.</p></div>`;
   el.innerHTML = tbl("A") + likely + tbl("B") + tbl("C")
     + `<p class="hint" style="margin:2px 4px 14px">Analyysimoottorin luokitus kaikista markkinoista: 1X2/voittaja, yli/alle (maalit/pisteet) ja tasoitukset. Mukana kohteet, joiden kerroin ylittää moottorin reilun hinnan. Päivitetty ${hhmm(valUpdated)} · ${lastEvents.length} ottelua. <button class="txb" data-eng>Miten luokitus toimii</button></p>`;
 }
@@ -3841,14 +3841,14 @@ function vBars(rows, o = {}){
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".vb .bar"); if (!b) return; const v = b.closest(".vb"); v.querySelectorAll(".bar.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); v.querySelector(".rd").textContent = b.dataset.vt; });
 document.addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest(".vb .bar"); if (b) b.closest(".vb").querySelector(".rd").textContent = b.dataset.vt; });
 
-// Todennäköisimmät-seuranta (sure.py lukitsee päivittäin klo 10 seuraavan 24 h yli 70 %:n kohteet ja hakee tulokset)
+// Todennäköisimmät-seuranta (sure.py lukitsee päivittäin klo 10 seuraavan 24 h yli 65 %:n kohteet ja hakee tulokset)
 function likelyHist(ico, dl){
   const S = sureLock.likely_sum, D = sureLock.likely || {};
   const u = x => (x >= 0 ? "+" : "") + x.toFixed(1) + " u", col = x => x >= 0 ? "var(--ok-ink)" : "var(--no-ink)";
   const rows = Object.keys(D).sort().reverse().flatMap(d => (D[d].picks || []).map(p => ({ ...p, d })));
   const done = rows.filter(p => p.result === "won" || p.result === "lost");
-  const head = `<div class="ctab cL"><div class="cth"><span class="clsp cL">%</span><b>Todennäköisimmät – seuranta</b><em>osuu ≥ 70 %, kerroin ≥ 1.40</em></div>`;
-  if (!S || !rows.length) return head + `<div class="empty" style="padding:14px"><b>Seuranta alkoi juuri</b>Taustahaku lukitsee joka päivä klo 10 seuraavan vuorokauden yli 70 %:n kohteet ja hakee tulokset otteluiden jälkeen. Ensimmäiset tulokset näkyvät huomenna.</div></div>`;
+  const head = `<div class="ctab cL"><div class="cth"><span class="clsp cL">%</span><b>Todennäköisimmät – seuranta</b><em>osuu ≥ 65 %, kerroin ≥ 1.40</em></div>`;
+  if (!S || !rows.length) return head + `<div class="empty" style="padding:14px"><b>Seuranta alkoi juuri</b>Taustahaku lukitsee joka päivä klo 10 seuraavan vuorokauden yli 65 %:n kohteet (kerroin ≥ 1.40) ja hakee tulokset otteluiden jälkeen. Ensimmäiset tulokset näkyvät huomenna.</div></div>`;
   const hit = S.dec ? S.won / S.dec : null;
   return head + `<div class="kpi">
       <div><b>${S.n}</b><span>Lukittu (${S.open} auki)</span></div>
