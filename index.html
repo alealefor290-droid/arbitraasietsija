@@ -228,6 +228,9 @@ input[type=text],input[type=password],input[type=number],input:not([type]),selec
 .ctab.cA .cth b{color:#FFB15C}
 @keyframes aglow{0%,100%{box-shadow:inset 0 0 0 1.5px #FF8A1F,0 0 16px rgba(255,138,31,.28)}50%{box-shadow:inset 0 0 0 1.5px #FFA246,0 0 34px rgba(255,138,31,.55)}}
 @media (prefers-reduced-motion:reduce){.ctab.cA{animation:none}}
+.ctab.cL{background:linear-gradient(160deg,rgba(255,138,31,.22),rgba(255,138,31,.08))!important;box-shadow:inset 0 0 0 1.5px #FF8A1F,0 0 22px rgba(255,138,31,.35);animation:aglow 2.6s ease-in-out infinite}
+.ctab.cL .cth .clsp{background:#FF8A1F!important;color:#1A0E00!important}.ctab.cL .cth b{color:#FFB15C}
+@media (prefers-reduced-motion:reduce){.ctab.cL{animation:none}}
 .ctw{overflow-x:auto;margin:0 -4px}
 .ctbl td .mine{display:block;font-weight:700}.ctbl td .mine.p{color:var(--ok-ink)}.ctbl td .mine.n{color:var(--no-ink)}
 .minebox{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:14px;line-height:1.45}.minebox .p{color:var(--ok-ink)}.minebox .n{color:var(--no-ink)}
@@ -2089,7 +2092,8 @@ async function poolMap(items, n, fn, gap = 0){
 }
 
 /* ================= arvovedot ================= */
-let valMarkets = ["h2h"], valDemo = false, valList = [];
+let valMarkets = ["h2h"], valDemo = false, valList = [], likelyList = [];
+const LIKELY_P = 0.70;   // "Todennäköisimmät": moottorin (markkinapohjainen) osumatodennäköisyys vähintään 70 %
 // Käyttäjän omat vedonvälittäjät (joilla on tili). Vain näyttöä varten: luokitus ja paras kerroin eivät riipu tästä.
 const MY_BOOKS = ["veikkaus", "kambi_ub", "kambi_paf"];
 function myBest(A, n, p){
@@ -2131,6 +2135,16 @@ function computeValues(notify){
       if (view !== "arvo"){ $("#dotVal").hidden = false; $("#dotVal").textContent = fresh.length; }
     }
   }
+  likelyList = [];
+  lastEvents.forEach(ev => {
+    if (!(Date.parse(ev.commence_time) > now)) return;
+    (VALUE.analyze(ev, vo, now, vo.minBooks) || []).forEach(A => (engEval(ev, A, now) || []).forEach(e => {
+      if (!(e.p >= LIKELY_P) || !e.best || e.best.raw < 1.10) return;   // alle 1.10 kertoimet (esim. yli 0.5 maalia) eivät ole pelattavia
+      likelyList.push({ evo: ev, mk: A.g.market, n: e.name, event: `${ev.home_team} – ${ev.away_team}`, start: ev.commence_time, sport: ev.sport_title || "",
+        label: e.label, p: e.p, pLow: e.pLow, pHigh: e.pHigh, fair: e.fair, raw: e.best.raw, title: e.best.title, mine: myBest(A, e.name, e.p) });
+    }));
+  });
+  likelyList.sort((a, b) => b.p - a.p);
   renderValues(); renderClassTables();
   if (view === "avustaja" && !chat.length) renderChat();
 }
@@ -3536,15 +3550,30 @@ function renderClassTables(){
         ${L.length > shown.length || clsOpen[c] && L.length > CLS_LIMIT[c] ? `<button class="btn ghost sm" data-cmore="${c}" style="width:100%;margin-top:8px">${clsOpen[c] ? "Näytä vähemmän" : `Näytä kaikki (${L.length})`}</button>` : ""}`
         : `<div class="empty" style="padding:14px"><b>Ei ${c}-luokan vetoja juuri nyt${cfg.day && cfg.day !== "all" ? " (" + dayLabel() + ")" : ""}</b>${c === "A" ? "Moottori ei löytänyt kohdetta, joka läpäisisi kaikki kriteerit. Ei pelattavaa on hyvä vastaus." : "Lista päivittyy kertoimien mukana."}</div>`}</div>`;
   };
-  el.innerHTML = tbl("A") + tbl("B") + tbl("C")
+  const lk = likelyList.filter(x => Date.parse(x.start) > now && inDay(x.start)), lkShown = lk.slice(0, clsOpen.L ? Infinity : 15);
+  const likely = `<div class="ctab cL"><div class="cth"><span class="clsp cL">%</span><b>Todennäköisimmät</b><em>osumatodennäköisyys ≥ ${LIKELY_P * 100} % · ${lk.length} kpl</em></div>
+    ${lk.length ? `<div class="ctw"><table class="ctbl"><thead><tr><th>Veto</th><th>Markkina</th><th>Kerroin</th><th>Osuu</th></tr></thead><tbody>${lkShown.map(x => {
+      const lg = TIP_LEAGUES.find(l => l.id === leagueOf(x.evo) && l.id !== "muut"), m = x.mine;
+      const mine = m ? `<span class="mine ${m.raw >= x.fair ? "p" : "n"}">Sinun: ${esc(m.title)} ${m.raw.toFixed(2)} · ${m.raw >= x.fair ? "reilu hinta" : "liian halpa"}</span>` : `<span class="mine">Ei omilla vv:llä</span>`;
+      return `<tr data-li="${likelyList.indexOf(x)}" tabindex="0" role="button">
+        <td class="ck"><b>${esc(x.label)}</b><span>${esc(x.event)}</span><span>${esc(lg ? lg.label : x.sport)} · ${esc(fmtTime(x.start))}</span></td>
+        <td class="cm">${esc(clsMkt(x))}</td>
+        <td class="co num"><b>${x.raw.toFixed(2)}</b><span>${esc(String(x.title).split(", ")[0])}</span>${mine}<span>reilu ${x.fair.toFixed(2)}</span></td>
+        <td class="ce num"><b>${(x.p * 100).toFixed(0)} %</b><span>${(x.pLow * 100).toFixed(0)}–${(x.pHigh * 100).toFixed(0)} %</span></td></tr>`; }).join("")}</tbody></table></div>
+      ${lk.length > 15 ? `<button class="btn ghost sm" data-cmore="L" style="width:100%;margin-top:8px">${clsOpen.L ? "Näytä vähemmän" : `Näytä kaikki (${lk.length})`}</button>` : ""}`
+      : `<div class="empty" style="padding:14px"><b>Ei yli ${LIKELY_P * 100} %:n kohteita juuri nyt</b>Lista päivittyy kertoimien mukana.</div>`}
+    <p class="hint" style="margin:8px 2px 0">Todennäköisyys tulee kertoimista: terävimpien vedonvälittäjien (Pinnacle, pörssit) hinnoista kate poistettuna. Väli kertoo epävarmuuden. Kymmenestä 80 %:n vedosta noin kaksi menee pieleen. "Liian halpa" = kerroin on alle reilun, eli pitkällä aikavälillä tappiollinen, vaikka veto osuisi usein.</p></div>`;
+  el.innerHTML = tbl("A") + likely + tbl("B") + tbl("C")
     + `<p class="hint" style="margin:2px 4px 14px">Analyysimoottorin luokitus kaikista markkinoista: 1X2/voittaja, yli/alle (maalit/pisteet) ja tasoitukset. Mukana kohteet, joiden kerroin ylittää moottorin reilun hinnan. Päivitetty ${hhmm(valUpdated)} · ${lastEvents.length} ottelua. <button class="txb" data-eng>Miten luokitus toimii</button></p>`;
 }
 $("#hCls").addEventListener("click", e => {
   const m = e.target.closest("[data-cmore]"); if (m){ const o = renderClassTables.open || (renderClassTables.open = {}); o[m.dataset.cmore] = !o[m.dataset.cmore]; renderClassTables(); return; }
   if (e.target.closest("[data-onlya]")) return toggleOnlyA();
   if (e.target.closest("[data-eng]")) return openEngineInfo();
+  const li = e.target.closest("tr[data-li]"); if (li && likelyList[+li.dataset.li]) return openMatch(likelyList[+li.dataset.li].evo);
   const r = e.target.closest("tr[data-vi]"); if (r && valList[+r.dataset.vi]) openVal(valList[+r.dataset.vi]); });
-$("#hCls").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-vi]")){ e.preventDefault(); openVal(valList[+e.target.dataset.vi]); } });
+$("#hCls").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-li]")){ e.preventDefault(); openMatch(likelyList[+e.target.dataset.li].evo); return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-vi]")){ e.preventDefault(); openVal(valList[+e.target.dataset.vi]); } });
 function openBet(b){
   if (!b) return;
   if (b.t === "val") return openVal(b.x);
