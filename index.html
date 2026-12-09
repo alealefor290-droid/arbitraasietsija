@@ -2085,7 +2085,7 @@ function myBest(A, n, p){
   if (b) b.ev = p * b.raw - 1;
   return b;
 }
-const mineHtml = v => v.mine ? `<span class="mine ${v.mine.ev > 0 ? "p" : "n"}">Sinun: ${esc(v.mine.title)} ${v.mine.raw.toFixed(2)} · ${sgn1(v.mine.ev)}</span>` : `<span class="mine">Ei omilla vv:llä</span>`;
+const mineHtml = v => v.mine ? `<span class="mine ${v.mine.ev > 0 ? "p" : "n"}">Sinun ${v.mine.raw.toFixed(2)}</span>` : "";
 function computeValues(notify){
   const now = Date.now();
   engMemo = new WeakMap();
@@ -2127,7 +2127,7 @@ function computeValues(notify){
       (engEval(ev, A, now) || []).forEach(e => {
       if (!(e.p >= LIKELY_P) || !e.best || e.best.raw < LIKELY_MIN_ODDS) return;   // alle 1.40 kertoimet eivät ole pelaamisen arvoisia
       likelyList.push({ evo: ev, mk: A.g.market, n: e.name, event: `${ev.home_team} – ${ev.away_team}`, start: ev.commence_time, sport: ev.sport_title || "",
-        label: e.label, p: e.p, pLow: e.pLow, pHigh: e.pHigh, fair: e.fair, raw: e.best.raw, title: e.best.title, mine: myBest(A, e.name, e.p) });
+        label: e.label, p: e.p, pLow: e.pLow, pHigh: e.pHigh, fair: e.fair, raw: e.best.raw, title: e.best.title, mine: myBest(A, e.name, e.p), e });
       });
     });
   });
@@ -3529,7 +3529,7 @@ function renderClassTables(){
       return `<tr data-vi="${valList.indexOf(v)}" tabindex="0" role="button">
         <td class="ck"><b>${esc(v.outcome)}</b><span>${esc(v.event)}</span><span>${esc(lg ? lg.label : v.sport || "")} · ${esc(fmtTime(v.start))}${v.susp ? ' · <em class="tg y">Tarkista</em>' : ""}</span></td>
         <td class="cm">${esc(clsMkt(v))}</td>
-        <td class="co num"><b>${v.raw.toFixed(2)}</b><span>${esc(String(v.title).split(", ")[0])}</span>${mineHtml(v)}<span>kannattaa ≥ ${v.eng.cutoff.toFixed(2)}</span></td>
+        <td class="co num"><b>${v.raw.toFixed(2)}</b><span>${esc(String(v.title).split(", ")[0])}</span>${mineHtml(v)}</td>
         <td class="ce num"><b>+${fi1(v.ev * 100)} %</b><span>${(v.p * 100).toFixed(0)} %</span></td></tr>`; }).join("");
     const bell = c === "A" ? `<button class="abell${onlyA() ? " on" : ""}" data-onlya aria-pressed="${onlyA()}">🔔 ${onlyA() ? "Vain A-ilmoitukset päällä" : "Ilmoita vain A-vedoista"}</button>` : "";
     return `<div class="ctab c${c}"><div class="cth"><span class="clsp c${c}">${c}</span><b>${c}-luokan vedot</b><em>${sub[c]} · ${L.length} kpl</em>${bell}</div>
@@ -3541,15 +3541,15 @@ function renderClassTables(){
   const likely = `<div class="ctab cL"><div class="cth"><span class="clsp cL">%</span><b>Todennäköisimmät</b><em>osuu ≥ ${LIKELY_P * 100} %, kerroin ≥ ${LIKELY_MIN_ODDS.toFixed(2)} · ${lk.length} kpl</em></div>
     ${lk.length ? `<div class="ctw"><table class="ctbl"><thead><tr><th>Veto</th><th>Markkina</th><th>Kerroin</th><th>Osuu</th></tr></thead><tbody>${lkShown.map(x => {
       const lg = TIP_LEAGUES.find(l => l.id === leagueOf(x.evo) && l.id !== "muut"), m = x.mine;
-      const mine = m ? `<span class="mine ${m.raw >= x.fair ? "p" : "n"}">Sinun: ${esc(m.title)} ${m.raw.toFixed(2)} · ${m.raw >= x.fair ? "reilu hinta" : "liian halpa"}</span>` : `<span class="mine">Ei omilla vv:llä</span>`;
+      const mine = m ? `<span class="mine ${m.raw >= x.fair ? "p" : "n"}">Sinun ${m.raw.toFixed(2)}</span>` : "";
       return `<tr data-li="${likelyList.indexOf(x)}" tabindex="0" role="button">
         <td class="ck"><b>${esc(x.label)}</b><span>${esc(x.event)}</span><span>${esc(lg ? lg.label : x.sport)} · ${esc(fmtTime(x.start))}</span></td>
         <td class="cm">${esc(clsMkt(x))}</td>
-        <td class="co num"><b>${x.raw.toFixed(2)}</b><span>${esc(String(x.title).split(", ")[0])}</span>${mine}<span>reilu ${x.fair.toFixed(2)}</span></td>
-        <td class="ce num"><b>${(x.p * 100).toFixed(0)} %</b><span>${(x.pLow * 100).toFixed(0)}–${(x.pHigh * 100).toFixed(0)} %</span></td></tr>`; }).join("")}</tbody></table></div>
+        <td class="co num"><b>${x.raw.toFixed(2)}</b><span>${esc(String(x.title).split(", ")[0])}</span>${mine}</td>
+        <td class="ce num"><b>${(x.p * 100).toFixed(0)} %</b></td></tr>`; }).join("")}</tbody></table></div>
       ${lk.length > 15 ? `<button class="btn ghost sm" data-cmore="L" style="width:100%;margin-top:8px">${clsOpen.L ? "Näytä vähemmän" : `Näytä kaikki (${lk.length})`}</button>` : ""}`
       : `<div class="empty" style="padding:14px"><b>Ei yli ${LIKELY_P * 100} %:n kohteita juuri nyt</b>Lista päivittyy kertoimien mukana.</div>`}
-    <p class="hint" style="margin:8px 2px 0">Todennäköisyys tulee kertoimista: terävimpien vedonvälittäjien (Pinnacle, pörssit) hinnoista kate poistettuna. Väli kertoo epävarmuuden. Kymmenestä 70 %:n vedosta noin kolme menee pieleen. "Liian halpa" = kerroin on alle reilun, eli pitkällä aikavälillä tappiollinen, vaikka veto osuisi usein.</p></div>`;
+    <p class="hint" style="margin:8px 2px 0">Vihreä oma kerroin = reilu hinta, punainen = liian halpa. Napauta riviä nähdäksesi analyysin.</p></div>`;
   el.innerHTML = tbl("A") + likely + tbl("B") + tbl("C")
     + `<p class="hint" style="margin:2px 4px 14px">Analyysimoottorin luokitus kaikista markkinoista: 1X2/voittaja, yli/alle (maalit/pisteet) ja tasoitukset. Mukana kohteet, joiden kerroin ylittää moottorin reilun hinnan. Päivitetty ${hhmm(valUpdated)} · ${lastEvents.length} ottelua. <button class="txb" data-eng>Miten luokitus toimii</button></p>`;
 }
@@ -3557,9 +3557,9 @@ $("#hCls").addEventListener("click", e => {
   const m = e.target.closest("[data-cmore]"); if (m){ const o = renderClassTables.open || (renderClassTables.open = {}); o[m.dataset.cmore] = !o[m.dataset.cmore]; renderClassTables(); return; }
   if (e.target.closest("[data-onlya]")) return toggleOnlyA();
   if (e.target.closest("[data-eng]")) return openEngineInfo();
-  const li = e.target.closest("tr[data-li]"); if (li && likelyList[+li.dataset.li]) return openMatch(likelyList[+li.dataset.li].evo);
+  const li = e.target.closest("tr[data-li]"); if (li && likelyList[+li.dataset.li]) return openLikely(likelyList[+li.dataset.li]);
   const r = e.target.closest("tr[data-vi]"); if (r && valList[+r.dataset.vi]) openVal(valList[+r.dataset.vi]); });
-$("#hCls").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-li]")){ e.preventDefault(); openMatch(likelyList[+e.target.dataset.li].evo); return; }
+$("#hCls").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-li]")){ e.preventDefault(); openLikely(likelyList[+e.target.dataset.li]); return; }
   if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-vi]")){ e.preventDefault(); openVal(valList[+e.target.dataset.vi]); } });
 function openBet(b){
   if (!b) return;
@@ -3951,6 +3951,20 @@ function whyList(v){
   return `<ul class="why">${L.map(x => `<li>${x}</li>`).join("")}${w.map(x => `<li class="warn">${x}</li>`).join("")}</ul>`;
 }
 let sheetBet = null, sheetNews = [];
+// Todennäköisimmät: kohteen analyysi (osumatodennäköisyys, oma kerroin, moottorin erittely, uutiset)
+function openLikely(x){
+  sheetBet = x; sheetNews = [];
+  const m = x.mine, ok = m && m.raw >= x.fair, home = x.evo.home_team, away = x.evo.away_team;
+  showSheet(sheetHead(x.sport, x.event, x.start) + `<div class="when">${esc(clsMkt(x))}</div>
+    <div class="pick"><div><b>${esc(x.label)}</b><span>Osuu ${pc1(x.p)} (väli ${pc1(x.pLow)}–${pc1(x.pHigh)})</span></div><div class="od num">${x.raw.toFixed(2)}<span>${esc(String(x.title).split(", ")[0])} · reilu ${x.fair.toFixed(2)}</span></div></div>
+    <div class="minebox">${m ? `<b>Sinun kerroin:</b> ${esc(m.title)} ${m.raw.toFixed(2)} – <b class="${ok ? "p" : "n"}">${ok ? "reilu hinta tai parempi" : "alle reilun hinnan"}</b>.` : "<b>Omilla vedonvälittäjilläsi</b> (Veikkaus, Unibet, Paf) ei ole tähän kerrointa."}
+      ${ok || !m ? "" : ` Veto osuu usein, mutta tällä kertoimella se häviää pitkällä aikavälillä.`} Noin ${Math.round((1 - x.p) * 10)} kymmenestä tällaisesta menee pieleen.</div>
+    <div class="btns" style="margin:10px 0 2px"><button class="btn" id="shBet">Kirjaa veto</button></div>
+    ${engPanel(x.e, "Analyysi")}
+    <h3>Uutiset ja loukkaantumiset</h3><div id="shNews"><div class="skel"></div><div class="skel" style="width:70%"></div></div>`);
+  $("#shBet").onclick = () => openBetForm({ event: x.event, home, away, start: x.start, league: x.sport, outcome: x.label, book: m ? m.title : x.title, odds: m ? m.raw : x.raw, fair: x.fair, n: x.n, mk: x.mk, kind: "varmin" });
+  loadNews(home, away, () => sheetBet === x, leagueOf(x.evo));
+}
 function openVal(v){
   sheetBet = v; sheetNews = [];
   const sh = $("#sheet"), sc = $("#scrim");
