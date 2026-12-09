@@ -201,11 +201,11 @@
    ]
   }
  },
- "updated": 1796770856,
+ "updated": 1796774722,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 2,
+   "n": 6,
    "sent": 0,
    "nclv": 0,
    "clv": null,
@@ -216,7 +216,7 @@
   },
   "value:konsensus": {
    "label": "Arvoveto · konsensus",
-   "n": 3,
+   "n": 4,
    "sent": 0,
    "nclv": 0,
    "clv": null,
@@ -227,10 +227,10 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 10,
+   "n": 13,
    "sent": 0,
-   "nclv": 0,
-   "clv": null,
+   "nclv": 4,
+   "clv": -0.0017,
    "settled": 0,
    "hit": null,
    "roi": null,
@@ -238,7 +238,7 @@
   },
   "prop:pörssi": {
    "label": "Erikoisveto · pörssi",
-   "n": 4,
+   "n": 5,
    "sent": 0,
    "nclv": 0,
    "clv": null,
@@ -249,10 +249,10 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 63,
+   "n": 67,
    "sent": 0,
-   "nclv": 0,
-   "clv": null,
+   "nclv": 22,
+   "clv": 0.1377,
    "settled": 0,
    "hit": null,
    "roi": null,
@@ -260,10 +260,10 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 8,
+   "n": 10,
    "sent": 0,
-   "nclv": 0,
-   "clv": null,
+   "nclv": 5,
+   "clv": 0.0653,
    "settled": 0,
    "hit": null,
    "roi": null,
@@ -271,17 +271,17 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 24,
+   "n": 29,
    "sent": 0,
-   "nclv": 0,
-   "clv": null,
+   "nclv": 17,
+   "clv": 0.0711,
    "settled": 0,
    "hit": null,
    "roi": null,
    "muted": false
   }
  },
- "tipstats_t": 1796770856,
+ "tipstats_t": 1796774722,
  "calib": [
   {
    "lo": 0.45,
@@ -293,8 +293,35 @@
   }
  ],
  "tiprep": {
-  "daily": {},
-  "sports": {},
+  "daily": {
+   "2026-12-09": {
+    "n": 48,
+    "w": 0,
+    "l": 0,
+    "hit": null,
+    "u": 0.0,
+    "clv": 0.095,
+    "sent": 0
+   }
+  },
+  "sports": {
+   "Jääkiekko": {
+    "n": 46,
+    "w": 0,
+    "l": 0,
+    "hit": null,
+    "u": 0.0,
+    "clv": 0.0975
+   },
+   "Koripallo": {
+    "n": 2,
+    "w": 0,
+    "l": 0,
+    "hit": null,
+    "u": 0.0,
+    "clv": 0.0358
+   }
+  },
   "recent": []
  }
 }
