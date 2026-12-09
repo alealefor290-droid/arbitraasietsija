@@ -77,7 +77,9 @@
      "ref": "Polymarket + Kalshi",
      "score": 0.4565,
      "weak": true,
-     "result": null
+     "result": "won",
+     "final": "68–73",
+     "src": "ESPN"
     },
     {
      "event": "Delaware State Hornets – Binghamton Bearcats",
@@ -201,11 +203,11 @@
    ]
   }
  },
- "updated": 1796778324,
+ "updated": 1796781924,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 6,
+   "n": 7,
    "sent": 0,
    "nclv": 0,
    "clv": null,
@@ -227,13 +229,13 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 15,
+   "n": 16,
    "sent": 0,
    "nclv": 4,
    "clv": -0.0017,
-   "settled": 0,
-   "hit": null,
-   "roi": null,
+   "settled": 2,
+   "hit": 1.0,
+   "roi": 1.875,
    "muted": false
   },
   "prop:pörssi": {
@@ -281,14 +283,22 @@
    "muted": false
   }
  },
- "tipstats_t": 1796778324,
+ "tipstats_t": 1796781924,
  "calib": [
+  {
+   "lo": 0.3,
+   "hi": 0.45,
+   "n": 2,
+   "p": 0.369,
+   "hit": 1.0,
+   "k": 1.0
+  },
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 2,
-   "p": 0.4993,
-   "hit": 0.5,
+   "n": 3,
+   "p": 0.5037,
+   "hit": 0.6667,
    "k": 1.0
   }
  ],
@@ -296,10 +306,10 @@
   "daily": {
    "2026-12-09": {
     "n": 90,
-    "w": 0,
+    "w": 2,
     "l": 0,
-    "hit": null,
-    "u": 0.0,
+    "hit": 1.0,
+    "u": 3.75,
     "clv": 0.1058,
     "sent": 0
    }
@@ -315,13 +325,38 @@
    },
    "Koripallo": {
     "n": 2,
-    "w": 0,
+    "w": 2,
     "l": 0,
-    "hit": null,
-    "u": 0.0,
+    "hit": 1.0,
+    "u": 3.75,
     "clv": 0.0358
    }
   },
-  "recent": []
+  "recent": [
+   {
+    "e": "Columbia Lions – Hofstra Pride",
+    "pick": "Hofstra Pride",
+    "odds": 3.1,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0336,
+    "k": "value",
+    "s": "2026-12-09T00:00:00Z",
+    "f": "59–69",
+    "sent": 0
+   },
+   {
+    "e": "Kansas City Roos – Denver Pioneers",
+    "pick": "Denver Pioneers",
+    "odds": 2.65,
+    "book": "Paf",
+    "r": "won",
+    "clv": 0.0379,
+    "k": "value",
+    "s": "2026-12-08T23:30:00Z",
+    "f": "74–77",
+    "sent": 0
+   }
+  ]
  }
 }
