@@ -384,14 +384,14 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796853326,
+ "updated": 1796857256,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 17,
+   "n": 18,
    "sent": 0,
-   "nclv": 8,
-   "clv": -0.0352,
+   "nclv": 9,
+   "clv": -0.044,
    "settled": 2,
    "hit": 0.5,
    "roi": 0.975,
@@ -410,13 +410,13 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 92,
+   "n": 100,
    "sent": 0,
-   "nclv": 29,
-   "clv": 0.0075,
-   "settled": 11,
-   "hit": 0.364,
-   "roi": 0.3773,
+   "nclv": 30,
+   "clv": 0.0147,
+   "settled": 12,
+   "hit": 0.417,
+   "roi": 0.4792,
    "muted": false
   },
   "prop:pörssi": {
@@ -443,7 +443,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 25,
+   "n": 28,
    "sent": 0,
    "nclv": 17,
    "clv": 0.0598,
@@ -454,7 +454,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 47,
+   "n": 48,
    "sent": 0,
    "nclv": 30,
    "clv": 0.0716,
@@ -486,7 +486,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796853326,
+ "tipstats_t": 1796857256,
  "calib": [
   {
    "lo": 0.0,
@@ -499,10 +499,10 @@
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 40,
-   "p": 0.3535,
-   "hit": 0.425,
-   "k": 1.0578
+   "n": 41,
+   "p": 0.3547,
+   "hit": 0.439,
+   "k": 1.0692
   },
   {
    "lo": 0.45,
@@ -533,22 +533,31 @@
   "daily": {
    "2026-12-09": {
     "n": 196,
-    "w": 32,
+    "w": 33,
     "l": 97,
-    "hit": 0.248,
-    "u": 3.5,
+    "hit": 0.254,
+    "u": 5.1,
     "clv": 0.0843,
+    "sent": 0
+   },
+   "2026-12-10": {
+    "n": 2,
+    "w": 0,
+    "l": 0,
+    "hit": null,
+    "u": 0.0,
+    "clv": 0.0559,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 56,
-    "w": 4,
+    "n": 57,
+    "w": 5,
     "l": 5,
-    "hit": 0.444,
-    "u": 5.73,
-    "clv": 0.0102
+    "hit": 0.5,
+    "u": 7.33,
+    "clv": 0.014
    },
    "Jääkiekko": {
     "n": 137,
@@ -559,12 +568,12 @@
     "clv": 0.1163
    },
    "Koripallo": {
-    "n": 3,
+    "n": 4,
     "w": 2,
     "l": 0,
     "hit": 1.0,
     "u": 3.75,
-    "clv": 0.0288
+    "clv": -0.0069
    }
   },
   "recent": [
@@ -650,6 +659,18 @@
     "k": "value",
     "s": "2026-12-09T20:00:00Z",
     "f": "1–2",
+    "sent": 0
+   },
+   {
+    "e": "FC Andorra – Mallorca",
+    "pick": "FC Andorra",
+    "odds": 2.6,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.1088,
+    "k": "value",
+    "s": "2026-12-09T20:00:00Z",
+    "f": "1–0",
     "sent": 0
    },
    {
@@ -1034,18 +1055,6 @@
     "k": "player",
     "s": "2026-12-09T03:00:00Z",
     "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "San José Sharks – Seattle Kraken",
-    "pick": "San José Sharks -2.5 (Tasoitus (sis. jatkoajan))",
-    "odds": 4,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": null,
-    "k": "prop",
-    "s": "2026-12-09T03:00:00Z",
-    "f": "5–4",
     "sent": 0
    }
   ]
