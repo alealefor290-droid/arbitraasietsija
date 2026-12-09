@@ -377,7 +377,14 @@ Moottorin muutokset (lajikohtaiset kattavuuskohteet ja rajasarjat, Kambi-operaat
 
 ---
 
-## 9. Sinulta tarvittavat päätökset
+## 9. Päätökset
+
+Tehty 9.12.2026 (hyväksytty):
+- **Kambin operaattorit yhdeksi hinnoittelijaksi** (`lib/engine.js` `family`, sama sääntö `index.html` VALUE ja `python/value.py`). Kambi-perheeseen kuuluvat kambi_ub, kambi_paf ja kambi_leo sekä The Odds API:n unibet_- ja leovegas_-alkuiset avaimet. Konsensus ja vedonvälittäjien määrä lasketaan perheittäin. Paras kerroin valitaan edelleen jokaisesta erikseen.
+- **Lajikohtaiset kattavuuskohteet ja A-säännöt** (`ENGINE.SPORT`). Jalkapallon kohteet ja rajat ovat ennallaan. Muilla lajeilla on omat kattavuuskohteet (esim. jääkiekossa maalivahti, ei xG:tä), eikä niillä ole A-luokkaa ennen lajin omaa validointia.
+- **Kerroinarkisto** tallennetaan Supabaseen. Ulkoisten lähteiden tarkistus tehdään Actionsissa. Uusiin lajeihin ei käytetä The Odds API -krediittejä.
+
+Alkuperäinen päätöslista:
 
 1. **Oman kerroinarkiston tallennuspaikka:** Supabase (helppo) vai pakatut tiedostot (halpa).
 2. **Saako vaiheen 1 Actions-työnkulku hakea tarkistusta varten ulkoisia lähteitä?** Haut ovat vain luku -tyyppisiä ja ilmaisia.

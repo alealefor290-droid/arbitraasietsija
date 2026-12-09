@@ -7,6 +7,7 @@ p × netto-kerroin − 1 ≥ value_min_ev.
 """
 
 import json
+import re
 from datetime import datetime
 
 SHARP = {"pinnacle": "Pinnacle", "betfair_ex_eu": "Betfair", "betfair_ex_uk": "Betfair", "betfair_ex_au": "Betfair",
@@ -34,6 +35,22 @@ def _outcome_label(market, name, line, ev):
         pt = line if name == ev.get("home_team") else -line
         return f"{name} {pt:+g}"
     return "Tasapeli" if name == "Draw" else name
+
+
+KAMBI_RX = re.compile(r"^kambi_|^(unibet|paf|leovegas|leo)(_|$)")
+
+
+def family(k):
+    """Hinnoittelija: Kambin operaattorit (Unibet, Paf, LeoVegas) ovat yksi lähde (sama sääntö kuin lib/engine.js)."""
+    return "kambi" if KAMBI_RX.match(str(k)) else k
+
+
+def by_family(novig, names):
+    """{avain: {lopputulos: p}} -> {perhe: {lopputulos: p}}, perheen sisällä keskiarvo."""
+    F = {}
+    for k, v in novig.items():
+        F.setdefault(family(k), []).append(v)
+    return {f: {n: sum(x[n] for x in xs) / len(xs) for n in names} for f, xs in F.items()}
 
 
 def find_values(events, cfg, now):
@@ -87,16 +104,17 @@ def find_values(events, cfg, now):
                 fair = {n: sum(novig[k][n] for k in sharp) / len(sharp) for n in names}
                 ref = " + ".join(dict.fromkeys(SHARP[k] for k in sharp))
                 ref_keys = set(sharp)
-            elif len(novig) >= cfg.get("value_min_books", 4):
-                fair = {n: _median([novig[k][n] for k in novig]) for n in names}
+            elif len(by_family(novig, names)) >= cfg.get("value_min_books", 4):
+                fn = by_family(novig, names)
+                fair = {n: _median([fn[f][n] for f in fn]) for n in names}
                 t = sum(fair.values())
                 fair = {n: v / t for n, v in fair.items()}
-                ref, ref_keys = f"Konsensus {len(novig)} vv.", set()
+                ref, ref_keys = f"Konsensus {len(fn)} vv.", set()
             else:
                 continue
             # Suoja: viite poikkeaa vedonvälittäjien yhteisestä arviosta yli 12 %-yksikköä -> todennäköisesti eri ottelu
-            bk = [k for k in novig if k not in ref_keys]
-            if ref_keys and bk and any(abs(fair[n] - _median([novig[k][n] for k in bk])) > 0.12 for n in names):
+            bkf = by_family({k: v for k, v in novig.items() if k not in ref_keys}, names)
+            if ref_keys and bkf and any(abs(fair[n] - _median([bkf[f][n] for f in bkf])) > 0.12 for n in names):
                 continue
             for n in names:
                 p = fair[n]
@@ -198,14 +216,15 @@ def main_fair(ev, cfg, now, min_books=2):
         if sharp:
             fair = {n: sum(novig[k][n] for k in sharp) / len(sharp) for n in names}
             ref = " + ".join(dict.fromkeys(SHARP[k] for k in sharp))
-            bk = [k for k in novig if k not in SHARP]
-            if bk and any(abs(fair[n] - _median([novig[k][n] for k in bk])) > 0.12 for n in names):
+            bkf = by_family({k: v for k, v in novig.items() if k not in SHARP}, names)
+            if bkf and any(abs(fair[n] - _median([bkf[f][n] for f in bkf])) > 0.12 for n in names):
                 continue
-        elif len(novig) >= min_books:
-            fair = {n: _median([novig[k][n] for k in novig]) for n in names}
+        elif len(by_family(novig, names)) >= min_books:
+            fn = by_family(novig, names)
+            fair = {n: _median([fn[f][n] for f in fn]) for n in names}
             t = sum(fair.values())
             fair = {n: v / t for n, v in fair.items()}
-            ref = f"Konsensus {len(novig)} vv."
+            ref = f"Konsensus {len(fn)} vv."
         else:
             continue
         soft = {k: v for k, v in books.items() if k not in SHARP}

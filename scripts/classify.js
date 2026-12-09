@@ -73,7 +73,8 @@ function footModel(F, ft) {
       if (mp && g.mk === 'totals' && +g.line === 2.5) model = { probs: { Over: mp.o25, Under: 1 - mp.o25 }, src: 'Poisson' };
       const sharpKeys = Object.keys(g.books).filter(k => ENGINE.SHARP[k]);
       const side = n => n === ev.home_team ? 'H' : n === ev.away_team ? 'A' : n === 'Draw' ? 'D' : null;
-      const R = ENGINE.evaluate({ names, books: g.books, exclude: [...sharpKeys, 'polymarket', 'kalshi'], model, params, coverage: C, ctx, now, start, sideOf: g.mk === 'totals' ? () => null : side }) || [];
+      const sport = foot ? 'football' : `${ev.sport_key || ''} ${ev.sport_title || ''}`;   // lajikohtaiset kattavuuskohteet ja A-säännöt
+      const R = ENGINE.evaluate({ names, books: g.books, exclude: [...sharpKeys, 'polymarket', 'kalshi'], model, params, coverage: C, ctx, now, start, sport, sideOf: g.mk === 'totals' ? () => null : side }) || [];
       for (const r of R) {
         const o = out[`${ev.id || ev.home_team}|${g.mk}|${lineKey(g.line)}|${r.name}`] = { cls: r.cls, ev: r.ev, evLow: r.evLow, p: r.p, fair: r.fair, cutoff: r.cutoff, coverage: r.coverage, best: r.best.title, why: r.cls === 'A' ? [] : (r.cls === 'C' && r.whyC.length ? r.whyC : r.whyNotA) };
         // Paper tracking: kaikki havaintohetken tiedot A-luokan kohteesta (vain jo laskettuja arvoja, ei tulevaa tietoa)

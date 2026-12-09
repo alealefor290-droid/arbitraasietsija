@@ -1670,6 +1670,14 @@ var VALUE = (function(){
 
   /* Yhden ottelun markkinat: oikea todennäköisyys (fair) jokaiselle lopputulokselle, viite ja kertoimet.
      Käytetään sekä arvovetoihin (find) että Vinkit-osion kerroinhistoriaan ja otteluihin. */
+  // Kambin operaattorit (Unibet, Paf, LeoVegas) ovat yksi hinnoittelija: konsensuksessa ja vedonvälittäjien määrässä yksi (sama sääntö kuin lib/engine.js family)
+  function fam(k){ return /^kambi_|^(unibet|paf|leovegas|leo)(_|$)/.test(String(k)) ? "kambi" : k; }
+  function famNovig(nv, names){
+    var F = {}, out = {};
+    Object.keys(nv).forEach(function(k){ var f = fam(k); (F[f] = F[f] || []).push(nv[k]); });
+    Object.keys(F).forEach(function(f){ out[f] = {}; names.forEach(function(n){ out[f][n] = F[f].reduce(function(a, x){ return a + x[n]; }, 0) / F[f].length; }); });
+    return out;
+  }
   function analyze(ev, o, now, minBooks){
     var out = [], G = groups(ev, o, now);
     Object.keys(G).forEach(function(gk){
@@ -1689,15 +1697,16 @@ var VALUE = (function(){
       if (sharp.length){
         names.forEach(function(n){ fair[n] = sharp.reduce(function(a, k){ return a + novig[k][n]; }, 0) / sharp.length; });
         ref = [...new Set(sharp.map(function(k){ return SHARP[k]; }))].join(" + "); refKeys = new Set(sharp);
-      } else if (Object.keys(novig).length >= (minBooks || o.minBooks)){
-        var t = 0; names.forEach(function(n){ fair[n] = median(Object.keys(novig).map(function(k){ return novig[k][n]; })); t += fair[n]; });
+      } else if (Object.keys(famNovig(novig, names)).length >= (minBooks || o.minBooks)){
+        var fn = famNovig(novig, names), t = 0; names.forEach(function(n){ fair[n] = median(Object.keys(fn).map(function(f){ return fn[f][n]; })); t += fair[n]; });
         names.forEach(function(n){ fair[n] /= t; });
-        ref = "Konsensus " + Object.keys(novig).length + " vv."; refKeys = new Set();
+        ref = "Konsensus " + Object.keys(fn).length + " vv."; refKeys = new Set();
       } else return;
       // Suoja: jos viite poikkeaa vedonvälittäjien yhteisestä arviosta yli 12 %-yksikköä jossain
       // lopputuloksessa, viite on todennäköisesti eri ottelu (esim. U19 vs. edustusjoukkue) -> ohitetaan.
-      var bk = Object.keys(novig).filter(function(k){ return !refKeys.has(k); });
-      if (refKeys.size && bk.length && names.some(function(n){ return Math.abs(fair[n] - median(bk.map(function(k){ return novig[k][n]; }))) > 0.12; })) return;
+      var bkn = {}; Object.keys(novig).forEach(function(k){ if (!refKeys.has(k)) bkn[k] = novig[k]; });
+      var bkf = famNovig(bkn, names), bk = Object.keys(bkf);
+      if (refKeys.size && bk.length && names.some(function(n){ return Math.abs(fair[n] - median(bk.map(function(f){ return bkf[f][n]; }))) > 0.12; })) return;
       out.push({ gk: gk, g: g, names: names, novig: novig, fair: fair, ref: ref, refKeys: refKeys, sharp: sharp.length > 0 });
     });
     return out;
@@ -1731,7 +1740,7 @@ var VALUE = (function(){
             market: { h2h: "Voittaja", h2h_3_way: "1X2 varsinainen peliaika", totals: "Yli/alle", spreads: "Tasoitus" }[g.market] || g.market,
             outcome: outcomeLabel(g.market, n, g.line, ev), book: pick.key, title: pick.title, raw: pick.raw, eff: pick.eff,
             p: p, fair: 1 / p, ev: pick.ev, kelly: kelly, n: n, mk: g.market, stake: o.round > 0 ? Math.max(o.round, Math.round(stake / o.round) * o.round) : stake,
-            ref: ref, nBooks: Object.keys(g.books).length, home: ev.home_team, away: ev.away_team, evo: ev,
+            ref: ref, nBooks: new Set(Object.keys(g.books).map(fam)).size, home: ev.home_team, away: ev.away_team, evo: ev,
             median: cands.length > 1 ? median(cands.filter(function(c){ return c.key !== pick.key; }).map(function(c){ return c.raw; })) : null, second: cands.filter(function(c){ return c.key !== pick.key; })[0] || null,
             refPrices: Array.from(refKeys).map(function(k){ return { title: g.books[k].title, raw: (g.books[k].outs[n] || {}).raw, p: novig[k] ? novig[k][n] : null }; }),
             others: cands.slice(0, 7).map(function(c){ return { title: c.title, raw: c.raw, mine: !allow || allow.has(c.key) }; }),
@@ -2254,7 +2263,8 @@ function engEval(ev, A, now){
   const { C, ctx } = engCoverage(ev), labels = {};
   A.names.forEach(n => { labels[n] = engLabel(A, n, ev); });
   const side = n => n === ev.home_team ? "H" : n === ev.away_team ? "A" : n === "Draw" ? "D" : null;
-  r = ENGINE.evaluate({ names: A.names, labels, books, exclude: excl, model: engModel(ev, A), params: engParams(ev, A), coverage: C, hist,
+  const sport = sportOf(ev) === "muut" ? `${ev.sport_key || ""} ${ev.sport_title || ""}` : sportOf(ev);   // lajikohtaiset kattavuuskohteet ja A-säännöt
+  r = ENGINE.evaluate({ names: A.names, labels, books, exclude: excl, model: engModel(ev, A), params: engParams(ev, A), coverage: C, hist, sport,
     sideOf: A.g.market === "totals" ? () => null : side, ctx, now: now || Date.now(), start: Date.parse(ev.commence_time) }) || [];
   engMemo.set(A, r);
   return r;
