@@ -139,6 +139,9 @@ def update(db, events, props, cfg, now):
             sure.settle(picks, now)
         except Exception as e:
             print(f"  Ehdotusten tulokset: virhe {e}")
+        for t in picks[:6]:
+            if not t.get("result"):
+                print(f"    ratkaisematta: {t['kind']} {t['home']} – {t['away']} {t['start']} {t.get('league')} {t.get('market') or t.get('key')}")
         for (tid, _), t in zip(todo, picks):
             if t.get("result"):
                 db.execute("UPDATE tips SET data=?, done=1 WHERE id=?", (json.dumps(t, ensure_ascii=False), tid))
