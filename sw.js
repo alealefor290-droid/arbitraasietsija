@@ -1,7 +1,7 @@
 // Arbitraasietsijän service worker: sovelluksen runko välimuistiin, jotta se aukeaa nopeasti ja ilman verkkoa.
 // Kertoimet (The Odds API) haetaan aina verkosta eikä niitä koskaan välimuisteta.
-const CACHE = 'arbit-v74';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/lib/oddsmerge.js', '/icons/icon-192-v3.png', '/icons/icon-512-v3.png', '/icons/apple-touch-icon-v3.png', '/vendor/fonts/dmsans.woff', '/vendor/fonts/anton.woff', '/vendor/fonts/anonymouspro-bold.woff', '/vendor/fonts/inter-regular.woff', '/vendor/fonts/inter-semibold.woff', '/vendor/fonts/inter-bold.woff'];
+const CACHE = 'arbit-v76';
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/lib/oddsmerge.js', '/lib/engine.js', '/stats/backtest.json', '/icons/icon-192-v3.png', '/icons/icon-512-v3.png', '/icons/apple-touch-icon-v3.png', '/vendor/fonts/dmsans.woff', '/vendor/fonts/anton.woff', '/vendor/fonts/anonymouspro-bold.woff', '/vendor/fonts/inter-regular.woff', '/vendor/fonts/inter-semibold.woff', '/vendor/fonts/inter-bold.woff'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

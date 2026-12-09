@@ -6,6 +6,7 @@ niitä ei ole, vähintään min_books vedonvälittäjän mediaani (konsensus). A
 p × netto-kerroin − 1 ≥ value_min_ev.
 """
 
+import json
 from datetime import datetime
 
 SHARP = {"pinnacle": "Pinnacle", "betfair_ex_eu": "Betfair", "betfair_ex_uk": "Betfair", "betfair_ex_au": "Betfair",
@@ -125,11 +126,47 @@ def find_values(events, cfg, now):
     return sorted(res, key=lambda v: -v["ev"])
 
 
+def classify(events, cfg, now):
+    """Luokittelee arvovedot samalla analyysimoottorilla kuin sovellus (scripts/classify.js, Node).
+    Palauttaa {avain: {cls, ev, ...}} tai None, jos luokittelu ei onnistu (silloin ilmoituksia ei lähetetä)."""
+    import subprocess, os
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        import sources
+        app = sources.APP_URL
+    except Exception:
+        app = None
+    body = json.dumps({"events": events, "comm": cfg.get("commissions", {}), "maxAge": cfg.get("max_odds_age_seconds", 3600),
+                       "now": int(now * 1000), "appUrl": app})
+    try:
+        r = subprocess.run(["node", os.path.join(here, "..", "scripts", "classify.js")], input=body, capture_output=True, text=True, timeout=90)
+        if r.returncode != 0:
+            print(f"  Luokittelu epäonnistui: {r.stderr[-300:]}")
+            return None
+        return json.loads(r.stdout or "{}")
+    except Exception as e:
+        print(f"  Luokittelu epäonnistui: {e}")
+        return None
+
+
+def class_key(v):
+    """Arvoveton avain luokittelijan muodossa (linja normalisoitu: 2.0 -> 2)."""
+    parts = v["key"].split("|")
+    eid, mk, line, n = "|".join(parts[:-4]), parts[-4], parts[-3], parts[-2]
+    if line != "None":
+        try:
+            line = "%g" % float(line)
+        except ValueError:
+            pass
+    return f"{eid}|{mk}|{line}|{n}"
+
+
 def value_text(v):
     warn = "⚠️ EPÄILYTTÄVÄ – tarkista\n" if v["suspicious"] else ""
     return (f"{warn}💎 +{v['ev'] * 100:.1f} % EV · {v['sport']}\n{v['event']} | {v['market']}\n"
             f"{v['outcome']} @ {v['title']} {v['raw']:.2f} (oikea {v['fair']:.2f}, {v['p'] * 100:.0f} %)\n"
-            f"Viite: {v['ref']} · panos {v['stake']:.0f} € · alkaa {v['start']}")
+            f"Viite: {v['ref']} · panos {v['stake']:.0f} € · alkaa {v['start']}"
+            + (f"\nLuokka {v['cls']} · reilu {v['eng']['fair']:.2f}, ei kiinnostava alle {v['eng']['cutoff']:.2f} · EV alarajalla {v['eng']['evLow'] * 100:+.1f} %" if v.get("eng") else ""))
 
 
 # ================================================================ kertoimien liike

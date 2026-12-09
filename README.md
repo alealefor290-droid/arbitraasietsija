@@ -22,6 +22,16 @@ API-avain ja asetukset tallentuvat vain käyttäjän omaan selaimeen (localStora
 
 **Arvo**-välilehti vertaa jokaisen vedonvälittäjän kerrointa oikeaan hintaan. Oikea hinta lasketaan Pinnaclen ja pörssien (Betfair, Matchbook, Smarkets) katteettomista kertoimista; jos niitä ei ole, vähintään neljän vedonvälittäjän mediaanista. Arvoveto = todennäköisyys × netto-kerroin − 1 ≥ raja. Panos on ¼ Kelly, enintään 5 % kokonaispanoksesta. **Laaja haku** käy läpi kaikki käynnissä olevat sarjat (näyttää krediittihinnan ennen hakua). Taustahaku ilmoittaa uusista vähintään 4 %:n arvovedoista (`value_min_ev` tiedostossa `python/config.ci.json`). Laskenta: `VALUE` index.html:ssä ja `python/value.py`.
 
+### Analyysimoottori (A/B/C)
+
+Jokainen ehdokas kulkee analyysimoottorin läpi (`lib/engine.js`, sama koodi selaimessa, taustahaussa ja historiallisessa testissä):
+
+- **Todennäköisyys**: marginaaliton markkina (power-menetelmä; terävät eli Pinnacle ja pörssit ensin, muuten mediaani) yhdistettynä tilastomalliin (Poisson + Elo, `lib/fmodel.js`). Yhdistelmän paino ja kalibrointi sovitetaan historiallisesti log lossilla, ei tuotolla. Kielimalli ei arvioi todennäköisyyksiä.
+- **Jokaiselle kohteelle**: todennäköisyys ja sen epävarmuusväli, reilu kerroin, paras kerroin, EV ja EV epävarmuuden alarajalla, raja-kerroin (alle sen ei enää kiinnostava), datan kattavuus (mitä dataa on ja mitä puuttuu), riskit (liike vastaan, volatiliteetti, vanhentuminen, kokoonpanot, lepo) ja historiallinen suorituskyky samassa todennäköisyysluokassa.
+- **Luokat**: A = vahva ehdokas, B = seurattava, C = ei suositella. Ilmoitukset vain A-luokasta. Tyhjä lista on hyväksyttävä tulos.
+- **Historiallinen testi**: `node scripts/backtest.js --download --dir .bt-data` (walk-forward, football-data.co.uk, 8 sarjaa). Ennusteet käyttävät vain ottelua edeltävää dataa ja avauskertoimia; loppukerroin vain CLV:hen. Mittarit: ROI (95 %:n väli), Brier, log loss, CLV, kalibrointi, osumatarkkuus todennäköisyysluokittain. Tulos: `stats/backtest.json`, viikoittain data-haaraan (`.github/workflows/backtest.yml`).
+- **Testit**: `node scripts/engine.test.js`.
+
 ### Vinkit-osio
 
 Sarjasuodatin (Liiga, NHL, SHL, suuret jalkapallosarjat, Mestarien liiga, Eurooppa-liiga, NBA) ja neljä näkymää: **Arvo** (arvovedot), **Liike** (oikea hinta liikkunut, mutta vedonvälittäjä ei vielä seurannut), **Uutiset** (loukkaantumis- ja kokoonpanouutiset seuraavista otteluista) ja **Ottelut** (kaikki ottelut, paras kerroin ja oikea hinta). Taustahaku tallentaa kertoimet ja ilmoittaa liikkeistä (`move_min_pp`, `move_min_ev`).
@@ -92,6 +102,10 @@ Ei sijoitusneuvo: valtaosa uusista meemikolikoista menettää arvonsa, eivätkä
 | `meme/` | Meemikolikkovahti ja sen ehdot (`config.json`) |
 | `.github/workflows/meemi.yml` | Meemikolikkovahdin ajastus |
 | `python/value.py` | Arvovetojen laskenta taustahakuun |
+| `lib/engine.js` | Analyysimoottori: todennäköisyys, epävarmuus, kattavuus, riskit, A/B/C-luokitus |
+| `lib/fmodel.js` | Jalkapallon tilastomalli (Poisson + Elo + vedot maalia kohti) palvelimelle ja testille |
+| `scripts/backtest.js` | Historiallinen walk-forward-testi, tulos `stats/backtest.json` |
+| `scripts/classify.js` | Taustahaun luokittelija (sama moottori kuin sovelluksessa) |
 | `python/webpush.py` | Ilmoitusten salaus ja lähetys (RFC 8291, VAPID) |
 
 Kun muutat sovellusta, nosta `sw.js`:n `CACHE`-versiota, jotta puhelimet hakevat uuden version.

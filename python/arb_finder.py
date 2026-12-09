@@ -669,7 +669,15 @@ def run_once(cfg, db, demo_file=None):
     # Arvovedot samasta datasta
     import value as valmod
     vals = [v for v in valmod.find_values(events, cfg, now) if not v["suspicious"]]
-    new_vals = sync_values(db, vals, now)
+    # Analyysimoottori (sama kuin sovelluksessa): ilmoitus vain A-luokasta. Jos luokittelu ei onnistu, ei ilmoiteta.
+    cls = valmod.classify(events, cfg, now) if events else {}
+    cfg["_cls"] = cls   # myös päivän varmimmat (sure.py) käyttävät samaa luokitusta
+    for v in vals:
+        c = (cls or {}).get(valmod.class_key(v))
+        v["cls"] = c["cls"] if c else None
+        v["eng"] = c
+    print(f"  Moottori: A {sum(1 for v in vals if v['cls'] == 'A')} · B {sum(1 for v in vals if v['cls'] == 'B')} · C {sum(1 for v in vals if v['cls'] == 'C')} · luokittelematon {sum(1 for v in vals if not v['cls'])}")
+    new_vals = [v for v in sync_values(db, [v for v in vals if v["cls"] == "A"], now)]
     sharp_n = sum(1 for e in events if any(b["key"] in valmod.SHARP for b in e.get("bookmakers") or []))
     print(f"  Arvovedot: {len(vals)} (≥ {cfg.get('value_min_ev', 4):g} % EV), uusia {len(new_vals)} · Pinnacle/pörssi {sharp_n} ottelussa")
     for v in vals[:10]:
@@ -784,10 +792,11 @@ def run_once(cfg, db, demo_file=None):
 
     for v in new_vals[: cfg.get("value_notify_max", 5)]:
         send_telegram(cfg, valmod.value_text(v))
+        e = v.get("eng") or {}
         send_push({"outcomes": {}, "payload": {
-            "title": f"💎 Arvoveto: {v['outcome']} {v['raw']:.2f}",
+            "title": f"💎 Vahva ehdokas: {v['outcome']} {v['raw']:.2f}",
             "body": _lines(f"{v['event']} · {_when(v.get('start'))}",
-                           f"{_book(v['title'])} · reilu kerroin {v['fair']:.2f} → arvo +{v['ev'] * 100:.0f} %"),
+                           f"{_book(v['title'])} · reilu kerroin {e.get('fair', v['fair']):.2f}, ei kiinnostava alle {e.get('cutoff', v['fair']):.2f} · arvo +{e.get('ev', v['ev']) * 100:.0f} %"),
             "tag": v["key"][:120], "url": "/#koti", "open": {"e": v["event"], "o": v["outcome"]}}, "tip": tips.from_value(v), "score": v["ev"] * (1 if tips.refclass(v.get("ref")) == "pörssi" else 0.6), "kind": "value", "ev": v["ev"], "lg": v.get("sport", "")})
     new_keys = {a["key"] for a in new}
     stamp = datetime.now().strftime("%H:%M:%S")
