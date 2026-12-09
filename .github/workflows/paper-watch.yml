@@ -1,0 +1,36 @@
+# Paper trackingin tiheä kerroinseuranta A-otteluille ennen alkua (python/paper_watch.py).
+#
+# Käynnistyy automaattisesti taustahausta (Arbitraasihaku), kun A-ehdotuksen ottelu alkaa 6 h sisällä eikä valvonta ole jo käynnissä.
+# Hakee vain A-otteluiden event ID:t ja niiden markkinat The Odds API:sta (eu-alue): 1–6 h ennen alkua 15 min välein,
+# viimeinen tunti 5 min välein ja loppuhaku noin 2 min ennen alkua. Ei aja koko taustahakua eikä lähetä ilmoituksia.
+# Krediittiarvio ja budjetti: python/oa_sched.py, testi python/test_oa_budget.py.
+name: Paper tracking -valvonta
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paper-watch
+  cancel-in-progress: false
+
+jobs:
+  valvonta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Seuraa A-otteluiden kertoimia alkuun asti
+        working-directory: python
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 -u paper_watch.py --config config.ci.json

@@ -112,9 +112,13 @@ def load_config(path):
 
 # ================================================================ API
 
+LAST_COST = {"last": None}   # viimeisimmän The Odds API -kutsun hinta (x-requests-last)
+
+
 def api_get(path, params):
     url = f"{API_BASE}{path}?{urllib.parse.urlencode(params)}"
     with urllib.request.urlopen(url, timeout=20) as resp:
+        LAST_COST["last"] = resp.headers.get("x-requests-last")
         return json.loads(resp.read().decode()), resp.headers.get("x-requests-remaining")
 
 
@@ -129,18 +133,26 @@ def resolve_sports(cfg):
     return chosen[: cfg["auto_max_sports"]]
 
 
-def fetch_odds_shared(cfg, sport):
-    """Ensin sovelluksen jaettu välimuisti (sama haku palvelee sovellusta ja taustahakua), muuten suoraan The Odds API:sta."""
+def fetch_odds_shared(cfg, sport, markets=None, maxage=None):
+    """Ensin sovelluksen jaettu välimuisti (sama haku palvelee sovellusta ja taustahakua), muuten suoraan The Odds API:sta.
+    Palauttaa (ottelut, jäljellä, tiedot): tiedot = {fresh: haettiinko nyt, fetched: hakuhetki (s), cost: krediittejä, via}."""
     import sources
+    markets = markets or cfg["markets"]
+    q = f"&maxage={int(maxage)}&markets={','.join(markets)}" if maxage else ""
     try:
-        req = urllib.request.Request(f"{sources.APP_URL}/api/odds?src=oa&sport={sport}", headers={"x-arbit-token": cfg["api_key"], "User-Agent": "arbitraasietsija-ci"})
+        req = urllib.request.Request(f"{sources.APP_URL}/api/odds?src=oa&sport={sport}{q}", headers={"x-arbit-token": cfg["api_key"], "User-Agent": "arbitraasietsija-ci"})
         with urllib.request.urlopen(req, timeout=25) as r:
             d = json.loads(r.read().decode())
         if not d.get("error"):
-            return d.get("events") or [], d.get("remaining")
+            fresh = d.get("fresh")
+            fetched = (d.get("fetched") or d.get("updated") or time.time() * 1000) / 1000
+            cost = int(d.get("last") or 0) if fresh else 0 if fresh is False else None
+            return d.get("events") or [], d.get("remaining"), {"fresh": fresh, "fetched": fetched, "cost": cost, "via": "app"}
     except Exception:
         pass
-    return fetch_odds(cfg, sport)
+    ev, rem = fetch_odds({**cfg, "markets": markets}, sport)
+    last = LAST_COST.get("last")
+    return ev, rem, {"fresh": True, "fetched": time.time(), "cost": int(float(last)) if last not in (None, "") else None, "via": "suora"}
 
 
 def fetch_odds(cfg, sport):
@@ -355,51 +367,36 @@ def _meta_set(db, k, v):
     db.commit()
 
 
-def oa_markets(rem):
-    """Isolla kiintiöllä myös yli/alle (Pinnacle viitteeksi), ilmaisella vain voittaja."""
-    return ["h2h", "totals"] if (rem or 0) > 3000 else ["h2h"]
-
-
 def oa_plan(db, cfg, now):
-    """Valitsee tämän ajon The Odds API -sarjat. Kuukauden jäljellä olevat krediitit jaetaan tasan jäljellä oleville päiville.
-    Tahti: 10 min välein, kun sarjan ottelu alkaa 3 h sisällä; muuten 2 h välein (jos budjetti riittää)."""
-    import calendar
-    lt = time.localtime(now)
-    day = time.strftime("%Y-%m-%d", lt)
-    days_left = calendar.monthrange(lt.tm_year, lt.tm_mon)[1] - lt.tm_mday + 1
-    rem = _meta(db, "oa_rem", 500)
+    """Valitsee tämän ajon The Odds API -haut (python/oa_sched.py): [(sarja, markkinat, vaihe)], harvennustaso, jäljellä.
+    Kuukauden krediitit (varaus erikseen) jaetaan jäljellä oleville päiville; ylitysuhassa harvennetaan ensin kaukaisia hakuja."""
+    import oa_sched
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    rem = _meta(db, "oa_rem", None)
     ds = _meta(db, "oa_daystart", {})
     if ds.get("day") != day:
         ds = {"day": day, "rem": rem}
         _meta_set(db, "oa_daystart", ds)
-    cost = len(oa_markets(rem))
-    budget = max(0, int(ds["rem"] / max(1, days_left)) - (ds["rem"] - rem))   # krediittejä jäljellä tälle päivälle
-    starts, last = _meta(db, "oa_starts", {}), _meta(db, "oa_last", {})
-    near, far = [], []
-    for sp, ts in starts.items():
-        up = [t for t in ts if t > now - 600]
-        if not up:
-            continue
-        nxt, age = min(up), now - last.get(sp, 0)
-        if nxt < now + 3 * 3600:
-            if age > 8 * 60:
-                near.append((nxt, sp))
-        elif nxt < now + 24 * 3600 and age > 118 * 60 and budget > 150:
-            far.append((nxt, sp))
-    near.sort(); far.sort()
-    plan = []
-    for _, sp in near + far:
-        if budget < cost:
-            break
-        plan.append(sp); budget -= cost
-    return plan, budget, rem
+    if rem is None:
+        allowance, left, lvl = None, None, 0
+    else:
+        allowance, left = oa_sched.day_budget(rem, ds.get("rem") or rem, oa_sched.days_left(now, cfg.get("oa_quota_reset_day", 1)))
+        lvl = oa_sched.level(rem, left, allowance)
+    if rem is not None and rem <= oa_sched.RESERVE:   # varaus koskematon
+        return [], lvl, rem, left
+    starts = _meta(db, "oa_starts", {})
+    plan = oa_sched.plan_base(starts, _meta(db, "oa_last", {}), _meta(db, "oa_last_tot", {}), now, lvl)
+    return plan, lvl, rem, left
 
 
-def oa_note(db, now, fetched, rem):
-    last = _meta(db, "oa_last", {})
+def oa_note(db, now, fetched, rem, totals=()):
+    last, lt = _meta(db, "oa_last", {}), _meta(db, "oa_last_tot", {})
     for sp in fetched:
         last[sp] = now
+    for sp in totals:
+        lt[sp] = now
     _meta_set(db, "oa_last", last)
+    _meta_set(db, "oa_last_tot", lt)
     if rem is not None:
         try:
             rem = int(float(rem))
@@ -416,20 +413,38 @@ def valmod_ts(x):
     return value._ts(x)
 
 
-def oa_remember_starts(db, events, now):
-    """Tallentaa seuraavaa ajoa varten, milloin kunkin The Odds API -sarjan ottelut alkavat (Kambin/Veikkauksen tiedoista)."""
-    import members
+def oa_event_starts(db, cfg, now):
+    """Sarjojen tulevat alkuajat The Odds API:n /events-rajapinnasta (ei kuluta krediittejä). Päivitetään tunnin välein."""
+    c = _meta(db, "oa_ev_starts", {})
+    if not cfg.get("api_key") or now - c.get("t", 0) < 3600:
+        return c.get("s", {})
     out = {}
+    for sp in OA_SPORTS.values():
+        try:
+            evs, _ = api_get(f"/sports/{sp}/events", {"apiKey": cfg["api_key"]})
+            out[sp] = sorted(t for t in (valmod_ts(e.get("commence_time")) for e in evs) if t and now - 600 < t < now + 8 * 86400)[:60]
+        except Exception:
+            pass
+    if out:
+        _meta_set(db, "oa_ev_starts", {"t": now, "s": out})
+        return out
+    return c.get("s", {})
+
+
+def oa_remember_starts(db, events, now, extra=None):
+    """Tallentaa seuraavaa ajoa varten, milloin kunkin The Odds API -sarjan ottelut alkavat (Kambin/Veikkauksen ja /events-tiedoista, 8 vrk)."""
+    import members
+    out = {k: list(v) for k, v in (extra or {}).items()}
     for ev in events:
         t = valmod_ts(ev.get("commence_time"))
-        if not t or t < now - 600 or t > now + 26 * 3600:
+        if not t or t < now - 600 or t > now + 8 * 86400:
             continue
         title = str(ev.get("sport_title") or "").lower()
         for lg, sp in OA_SPORTS.items():
             if re.search(members.LG_RX.get(lg, "^$"), title, re.I) or ev.get("sport_key") == sp:
                 out.setdefault(sp, []).append(t)
                 break
-    _meta_set(db, "oa_starts", {k: sorted(set(v))[:40] for k, v in out.items()})
+    _meta_set(db, "oa_starts", {k: sorted(set(v))[:60] for k, v in out.items()})
 
 
 def sync_values(db, vals, now):
@@ -609,22 +624,38 @@ def run_once(cfg, db, demo_file=None):
         with open(demo_file, encoding="utf-8") as f:
             events = json.load(f)
     else:
-        plan, budget, rem0 = oa_plan(db, cfg, now) if cfg["api_key"] else ([], 0, None)
+        plan, lvl, rem0, left = oa_plan(db, cfg, now) if cfg["api_key"] else ([], 0, None, None)
         if cfg["api_key"] and not plan:
-            print(f"  The Odds API: ei hakua tällä ajolla (päivän budjetti jäljellä {budget}, krediittejä {rem0})")
-        fetched, rem = [], None
-        oa_cfg = {**cfg, "markets": oa_markets(rem0)}
-        for sport in plan:
+            print(f"  The Odds API: ei hakua tällä ajolla (päivän osuutta jäljellä {left if left is None else round(left)}, krediittejä {rem0}, harvennustaso {lvl})")
+        fetched, with_tot, rem, usage = [], [], None, []
+        import oa_sched
+        bal = rem0   # arvioitu saldo: päivittyy vastauksesta, muuten vähennetään haun hinta
+        for sport, mk, phase in plan:
+            if not oa_sched.affordable(bal, len(mk)):   # varaus (2 000) koskematon
+                print(f"  The Odds API {sport}: ohitettu, haku veisi saldon ({bal}) varauksen ({oa_sched.RESERVE}) alle")
+                break
             try:
-                ev, rem = fetch_odds_shared(oa_cfg, sport)
+                ev, r_, info = fetch_odds_shared(cfg, sport, mk, maxage=5 * 60)
+                rem = r_ if r_ is not None else rem
+                bal = int(float(r_)) if r_ is not None else (bal - len(mk) if bal is not None else None)
+                for e in ev:   # hakuhetki ja lähde talteen: paper trackingin kerroinhistoria käyttää todellista hakuaikaa
+                    e["_oa_fetched"] = info["fetched"]
+                    for b in e.get("bookmakers") or []:
+                        b["_src"] = "oa"
                 events.extend(ev)
                 fetched.append(sport)
+                if "totals" in mk:
+                    with_tot.append(sport)
+                usage.append({"at": now, "caller": "haku", "sport_key": sport, "markets": ",".join(mk), "phase": phase, "n_events": len(ev),
+                              "cost": info["cost"], "remaining": int(float(r_)) if r_ is not None else None, "fresh": info["fresh"], "via": info["via"], "level": lvl})
                 pin = sum(1 for e in ev if any(b.get("key") == "pinnacle" for b in e.get("bookmakers") or []))
-                print(f"  The Odds API {sport}: {len(ev)} ottelua, Pinnacle {pin} ottelussa (krediittejä jäljellä {rem})")
+                print(f"  The Odds API {sport} [{phase}, {'+'.join(mk)}]: {len(ev)} ottelua, Pinnacle {pin} ottelussa, "
+                      f"{'uusi haku' if info['fresh'] else 'välimuistista'} {info['cost'] if info['cost'] is not None else '?'} kr (jäljellä {rem})")
             except Exception as e:
                 print(f"  {sport}: virhe – {e}")
         if fetched:
-            oa_note(db, now, fetched, rem)
+            oa_note(db, now, fetched, rem, with_tot)
+        cfg["_oa_usage"] = usage
 
     if cfg.get("veikkaus") and not demo_file:
         import sources
@@ -660,7 +691,7 @@ def run_once(cfg, db, demo_file=None):
 
     if not demo_file:
         try:
-            oa_remember_starts(db, events, now)
+            oa_remember_starts(db, events, now, oa_event_starts(db, cfg, now))
         except Exception as e:
             print(f"  The Odds API -suunnitelma: virhe {e}")
     arbs = find_arbs(events, cfg, now)
@@ -781,6 +812,14 @@ def run_once(cfg, db, demo_file=None):
                   + (f", vaimennettu: {', '.join(o['label'] for o in cfg['_tipstats'].values() if o['muted'])}" if any(o["muted"] for o in cfg["_tipstats"].values()) else ""))
         except Exception as e:
             print(f"  Ehdotusten seuranta: virhe {e}")
+
+    # Paper tracking: A-luokan ehdotukset pysyvästi Supabaseen ennen alkua, saman vedonvälittäjän loppukerroin ja tulos (ei panoksia)
+    if not demo_file:
+        try:
+            import paper
+            paper.run(db, events, cls, cfg, now)
+        except Exception as e:
+            print(f"  Paper tracking: virhe {e}")
 
     # Päivän varmimmat: lukitus klo 10 ja tulokset (vain GitHub Actionsissa)
     if cfg.get("sure_lock", True) and not demo_file:

@@ -11,8 +11,8 @@
 # Asetukset (sarjat, markkinat, vedonvälittäjät, panos) ovat tiedostossa python/config.ci.json.
 # Ajot näkyvät GitHubissa: Actions → Arbitraasihaku. Voit ajaa myös käsin: Run workflow.
 #
-# Krediitit: ilmaisella 500 krediitin tasolla 2 tunnin väli riittää yhdelle sarjalle ja markkinalle
-# (12 hakua/vrk ≈ 360/kk). Maksullisella tasolla väliä voi tiukentaa, esim. '*/10 * * * *'.
+# Krediitit: The Odds API -hakujen tahti ja kuukausibudjetti päätetään koodissa (python/oa_sched.py), ei tässä ajastuksessa:
+# lähin ottelu yli 24 h päässä -> 2 h välein, 24 h sisällä -> 30 min välein; A-ottelut seuraa paper-watch.yml.
 # GitHubin ajastus voi myöhästyä muutamia minuutteja ruuhka-aikoina.
 name: Arbitraasihaku
 
@@ -24,6 +24,7 @@ on:
 
 permissions:
   contents: write   # Päivän varmimmat tallennetaan data-haaraan
+  actions: write    # paper trackingin valvontatyönkulun käynnistys (paper-watch.yml)
 
 concurrency:
   group: arbitraasihaku

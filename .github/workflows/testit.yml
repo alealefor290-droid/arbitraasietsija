@@ -1,0 +1,46 @@
+# Paper trackingin, krediittibudjetin ja analyysimoottorin testit (scripts/test-paper.sh) oikeaa PostgreSQL:ää vasten.
+# Ajetaan, kun paper trackingin, The Odds API -haun tai moottorin tiedostot muuttuvat. Ei salaisuuksia, ei verkkohakuja, ei krediittejä.
+name: Testit
+
+on:
+  push:
+    paths:
+      - 'python/**'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'supabase/paper.sql'
+      - '.github/workflows/testit.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PAPER_TEST_PG: host=localhost port=5432 user=postgres password=postgres dbname=postgres
+      PAPER_TEST_REQUIRE_PG: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Asenna PostgreSQL-ajuri
+        run: pip install --quiet 'psycopg[binary]'
+      - name: Aja testit
+        run: bash scripts/test-paper.sh

@@ -1,0 +1,61 @@
+{
+ "params": {
+  "wElo": 0.5
+ },
+ "leagues": {
+  "epl": {
+   "hAvg": 1.5,
+   "aAvg": 1.2,
+   "teams": {
+    "Arsenal": {
+     "att": 1.25,
+     "def": 0.85,
+     "elo": 1700,
+     "sotn": 10,
+     "hxn": 10,
+     "axn": 10,
+     "hgp": 8,
+     "agp": 8,
+     "form": 1.6,
+     "last": 1796558400000
+    },
+    "Chelsea": {
+     "att": 1.05,
+     "def": 0.95,
+     "elo": 1600,
+     "sotn": 10,
+     "hxn": 10,
+     "axn": 10,
+     "hgp": 8,
+     "agp": 8,
+     "form": 1.6,
+     "last": 1796558400000
+    },
+    "Spurs": {
+     "att": 1,
+     "def": 1,
+     "elo": 1550,
+     "sotn": 10,
+     "hxn": 10,
+     "axn": 10,
+     "hgp": 8,
+     "agp": 8,
+     "form": 1.6,
+     "last": 1796558400000
+    },
+    "Everton": {
+     "att": 0.9,
+     "def": 1.05,
+     "elo": 1500,
+     "sotn": 10,
+     "hxn": 10,
+     "axn": 10,
+     "hgp": 8,
+     "agp": 8,
+     "form": 1.6,
+     "last": 1796558400000
+    }
+   }
+  }
+ }
+}
