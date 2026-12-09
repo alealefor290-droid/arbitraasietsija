@@ -374,11 +374,11 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796836833,
+ "updated": 1796840722,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 15,
+   "n": 16,
    "sent": 0,
    "nclv": 4,
    "clv": -0.0652,
@@ -389,7 +389,7 @@
   },
   "value:konsensus": {
    "label": "Arvoveto · konsensus",
-   "n": 13,
+   "n": 14,
    "sent": 0,
    "nclv": 3,
    "clv": 0.1399,
@@ -400,10 +400,10 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 63,
+   "n": 81,
    "sent": 0,
-   "nclv": 19,
-   "clv": -0.0318,
+   "nclv": 20,
+   "clv": -0.0307,
    "settled": 4,
    "hit": 0.5,
    "roi": 0.4375,
@@ -433,7 +433,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 21,
+   "n": 23,
    "sent": 0,
    "nclv": 17,
    "clv": 0.0598,
@@ -444,7 +444,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 39,
+   "n": 44,
    "sent": 0,
    "nclv": 30,
    "clv": 0.0716,
@@ -457,8 +457,8 @@
    "label": "Kerroin jäljessä · pörssi",
    "n": 24,
    "sent": 0,
-   "nclv": 15,
-   "clv": -0.0728,
+   "nclv": 18,
+   "clv": -0.0509,
    "settled": 0,
    "hit": null,
    "roi": null,
@@ -476,7 +476,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796836833,
+ "tipstats_t": 1796840722,
  "calib": [
   {
    "lo": 0.0,
@@ -514,23 +514,23 @@
  "tiprep": {
   "daily": {
    "2026-12-09": {
-    "n": 174,
+    "n": 178,
     "w": 21,
     "l": 74,
     "hit": 0.221,
     "u": -14.78,
-    "clv": 0.0802,
+    "clv": 0.0793,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 35,
+    "n": 39,
     "w": 0,
     "l": 0,
     "hit": null,
     "u": 0.0,
-    "clv": -0.0565
+    "clv": -0.0464
    },
    "Jääkiekko": {
     "n": 137,
