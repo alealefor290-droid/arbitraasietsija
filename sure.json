@@ -386,14 +386,14 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796870430,
+ "updated": 1796871669,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
    "n": 20,
    "sent": 0,
-   "nclv": 12,
-   "clv": -0.0345,
+   "nclv": 13,
+   "clv": -0.0409,
    "settled": 5,
    "hit": 0.4,
    "roi": 0.37,
@@ -416,9 +416,9 @@
    "sent": 0,
    "nclv": 38,
    "clv": 0.006,
-   "settled": 17,
-   "hit": 0.294,
-   "roi": 0.0441,
+   "settled": 18,
+   "hit": 0.278,
+   "roi": -0.0139,
    "muted": false
   },
   "prop:pörssi": {
@@ -488,7 +488,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796870430,
+ "tipstats_t": 1796871669,
  "calib": [
   {
    "lo": 0.0,
@@ -501,10 +501,10 @@
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 48,
-   "p": 0.3584,
-   "hit": 0.4583,
-   "k": 1.0904
+   "n": 49,
+   "p": 0.3583,
+   "hit": 0.449,
+   "k": 1.0832
   },
   {
    "lo": 0.45,
@@ -543,12 +543,12 @@
     "sent": 0
    },
    "2026-12-10": {
-    "n": 80,
+    "n": 81,
     "w": 7,
-    "l": 23,
-    "hit": 0.233,
-    "u": -6.48,
-    "clv": 0.0644,
+    "l": 24,
+    "hit": 0.226,
+    "u": -7.48,
+    "clv": 0.062,
     "sent": 0
    }
   },
@@ -570,12 +570,12 @@
     "clv": 0.1095
    },
    "Koripallo": {
-    "n": 17,
+    "n": 18,
     "w": 3,
-    "l": 10,
-    "hit": 0.231,
-    "u": -4.35,
-    "clv": -0.0274
+    "l": 11,
+    "hit": 0.214,
+    "u": -5.35,
+    "clv": -0.0324
    }
   },
   "recent": [
@@ -625,6 +625,18 @@
     "k": "move",
     "s": "2026-12-10T00:30:00Z",
     "f": "90–79",
+    "sent": 0
+   },
+   {
+    "e": "North Alabama Lions – Tennessee-Martin Skyhawks",
+    "pick": "North Alabama Lions",
+    "odds": 3.05,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0661,
+    "k": "value",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "67–83",
     "sent": 0
    },
    {
@@ -1046,18 +1058,6 @@
     "s": "2026-12-09T20:00:00Z",
     "f": "0–2",
     "sent": 0
-   },
-   {
-    "e": "Yeovil Town – Wealdstone",
-    "pick": "Wealdstone",
-    "odds": 4.2,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0507,
-    "k": "value",
-    "s": "2026-12-09T19:45:00Z",
-    "f": "1–1",
-    "sent": 0
    }
   ]
  },
@@ -1253,7 +1253,9 @@
      "mine": 1.17,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null
+     "result": "won",
+     "final": "77–55",
+     "src": "ESPN"
     },
     {
      "event": "Brighton – AS Monaco",
@@ -1510,12 +1512,12 @@
  },
  "likely_sum": {
   "n": 23,
-  "open": 19,
-  "dec": 4,
-  "won": 3,
-  "pred": 0.7897,
-  "u_best": -0.42,
-  "n_own": 4,
-  "u_own": -0.42
+  "open": 18,
+  "dec": 5,
+  "won": 4,
+  "pred": 0.801,
+  "u_best": -0.25,
+  "n_own": 5,
+  "u_own": -0.25
  }
 }
