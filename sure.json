@@ -434,11 +434,11 @@
    "players": []
   }
  },
- "updated": 1796919632,
+ "updated": 1796923523,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 25,
+   "n": 26,
    "sent": 0,
    "nclv": 13,
    "clv": -0.0409,
@@ -460,7 +460,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 179,
+   "n": 185,
    "sent": 0,
    "nclv": 42,
    "clv": 0.012,
@@ -482,7 +482,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 157,
+   "n": 181,
    "sent": 0,
    "nclv": 101,
    "clv": 0.1521,
@@ -504,7 +504,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 83,
+   "n": 93,
    "sent": 0,
    "nclv": 48,
    "clv": 0.0664,
@@ -536,7 +536,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796919632,
+ "tipstats_t": 1796923523,
  "calib": [
   {
    "lo": 0.0,
