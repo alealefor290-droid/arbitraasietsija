@@ -386,7 +386,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796871669,
+ "updated": 1796874035,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -412,13 +412,13 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 105,
+   "n": 106,
    "sent": 0,
    "nclv": 38,
    "clv": 0.006,
-   "settled": 18,
-   "hit": 0.278,
-   "roi": -0.0139,
+   "settled": 20,
+   "hit": 0.25,
+   "roi": -0.1125,
    "muted": false
   },
   "prop:pörssi": {
@@ -438,9 +438,9 @@
    "sent": 0,
    "nclv": 101,
    "clv": 0.1521,
-   "settled": 68,
-   "hit": 0.221,
-   "roi": 0.2346,
+   "settled": 76,
+   "hit": 0.197,
+   "roi": 0.1046,
    "muted": false
   },
   "prop:muut kertoimet": {
@@ -449,9 +449,9 @@
    "sent": 0,
    "nclv": 25,
    "clv": 0.058,
-   "settled": 21,
-   "hit": 0.286,
-   "roi": -0.1381,
+   "settled": 24,
+   "hit": 0.292,
+   "roi": -0.0979,
    "muted": false
   },
   "player:muut kertoimet": {
@@ -460,9 +460,9 @@
    "sent": 0,
    "nclv": 48,
    "clv": 0.0664,
-   "settled": 32,
-   "hit": 0.281,
-   "roi": -0.2016,
+   "settled": 39,
+   "hit": 0.282,
+   "roi": -0.2295,
    "muted": false
   },
   "move:pörssi": {
@@ -488,38 +488,38 @@
    "muted": false
   }
  },
- "tipstats_t": 1796871669,
+ "tipstats_t": 1796874035,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 104,
-   "p": 0.1989,
-   "hit": 0.1538,
-   "k": 0.8845
+   "n": 117,
+   "p": 0.1992,
+   "hit": 0.1453,
+   "k": 0.8541
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 49,
-   "p": 0.3583,
-   "hit": 0.449,
-   "k": 1.0832
+   "n": 52,
+   "p": 0.3609,
+   "hit": 0.4423,
+   "k": 1.0772
   },
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 18,
-   "p": 0.5019,
+   "n": 21,
+   "p": 0.4982,
    "hit": 0.3333,
    "k": 1.0
   },
   {
    "lo": 0.55,
    "hi": 0.7,
-   "n": 5,
-   "p": 0.5923,
-   "hit": 0.8,
+   "n": 6,
+   "p": 0.5879,
+   "hit": 0.6667,
    "k": 1.0
   },
   {
@@ -544,10 +544,10 @@
    },
    "2026-12-10": {
     "n": 81,
-    "w": 7,
-    "l": 24,
-    "hit": 0.226,
-    "u": -7.48,
+    "w": 10,
+    "l": 41,
+    "hit": 0.196,
+    "u": -19.43,
     "clv": 0.062,
     "sent": 0
    }
@@ -563,10 +563,10 @@
    },
    "Jääkiekko": {
     "n": 197,
-    "w": 32,
-    "l": 105,
-    "hit": 0.234,
-    "u": -4.36,
+    "w": 35,
+    "l": 122,
+    "hit": 0.223,
+    "u": -16.31,
     "clv": 0.1095
    },
    "Koripallo": {
@@ -579,6 +579,126 @@
    }
   },
   "recent": [
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Colton Sissons (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 9.5,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.4344,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Oskar Bäck (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 10,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0909,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Joel Kiviranta (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 9,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.2485,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Dakota Joshua (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 8.5,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.1645,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Dallas Stars -2.5 (Tasoitus (sis. jatkoajan))",
+    "odds": 3.55,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0427,
+    "k": "prop",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "3–0",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Tasapeli",
+    "odds": 4.6,
+    "book": "LeoVegas",
+    "r": "lost",
+    "clv": -0.0143,
+    "k": "value",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "3–0",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "John Tavares 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 5.35,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": -0.0449,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Tasapeli",
+    "odds": 4.6,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": null,
+    "k": "value",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "3–0",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Yli 6.5 (Maalit yli/alle 6.5 (sis. jatkoajan))",
+    "odds": 2.23,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0411,
+    "k": "prop",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "3–0",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Jack Roslovic (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 4.8,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1753,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
    {
     "e": "Stephen F. Austin Lumberjacks – Texas Arlington Mavericks",
     "pick": "Texas Arlington Mavericks",
@@ -625,6 +745,126 @@
     "k": "move",
     "s": "2026-12-10T00:30:00Z",
     "f": "90–79",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Arttu Hyry (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 6.25,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1646,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Auston Matthews 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 3.8,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0505,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "William Nylander 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 4.75,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0487,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Thomas Harley alle 1.5 (Laukaukset maalia kohti yli/alle 1.5 (sis. jatkoajan))",
+    "odds": 2.35,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0876,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "2 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Mikko Rantanen (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 2.7,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0821,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Wyatt Johnston alle 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
+    "odds": 2.1,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": 0.0472,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "2 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Wyatt Johnston yli 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
+    "odds": 1.85,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0472,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "2 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Miro Heiskanen (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 5.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0998,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Morgan Rielly yli 1.5 (Laukaukset maalia kohti yli/alle 1.5 (sis. jatkoajan))",
+    "odds": 2.4,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0704,
+    "k": "player",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "3 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "Dallas Stars – Toronto Maple Leafs",
+    "pick": "Dallas Stars alle 2.5 (Dallas Stars: maalit yli/alle 2.5 (sis. jatkoajan))",
+    "odds": 2.88,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0342,
+    "k": "prop",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "3–0",
     "sent": 0
    },
    {
@@ -817,246 +1057,6 @@
     "k": "player",
     "s": "2026-12-10T00:00:00Z",
     "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Connor Brown (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 3.35,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1251,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Tasapeli",
-    "odds": 4.9,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "7–1",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Lenni Hämeenaho (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 7,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0743,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Luke Hughes yli 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 2.43,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.0405,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "4 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Luke Evangelista 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 4.6,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0415,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "1 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Luke Hughes 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 5.15,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0555,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "3 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "New Jersey Devils alle 2.5 (New Jersey Devils: maalit yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 3.05,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1188,
-    "k": "prop",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "7–1",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "New Jersey Devils yli 4.5 (New Jersey Devils: maalit yli/alle 4.5 (sis. jatkoajan))",
-    "odds": 3.33,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0455,
-    "k": "prop",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "7–1",
-    "sent": 0
-   },
-   {
-    "e": "SIU Edwardsville Cougars – North Dakota Fighting Hawks",
-    "pick": "North Dakota Fighting Hawks",
-    "odds": 2.55,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0583,
-    "k": "value",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "72–62",
-    "sent": 0
-   },
-   {
-    "e": "Rutgers Scarlet Knights – Michigan Wolverines",
-    "pick": "Rutgers Scarlet Knights",
-    "odds": 2.9,
-    "book": "Unibet",
-    "r": "won",
-    "clv": -0.164,
-    "k": "value",
-    "s": "2026-12-09T23:30:00Z",
-    "f": "83–73",
-    "sent": 0
-   },
-   {
-    "e": "(23) Pittsburgh Panthers – West Virginia Mountaineers",
-    "pick": "(23) Pittsburgh Panthers",
-    "odds": 2.18,
-    "book": "Paf",
-    "r": "lost",
-    "clv": -0.114,
-    "k": "value",
-    "s": "2026-12-09T23:00:00Z",
-    "f": "59–93",
-    "sent": 0
-   },
-   {
-    "e": "Liverpool – FC Porto",
-    "pick": "Yli 1.5 (Maalit yli/alle 1.5)",
-    "odds": 1.38,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.1625,
-    "k": "prop",
-    "s": "2026-12-09T20:00:00Z",
-    "f": "1–2",
-    "sent": 0
-   },
-   {
-    "e": "Arsenal – Real Madrid",
-    "pick": "Real Madrid",
-    "odds": 3.15,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.0343,
-    "k": "value",
-    "s": "2026-12-09T20:00:00Z",
-    "f": "2–4",
-    "sent": 0
-   },
-   {
-    "e": "VfB Stuttgart – LOSC Lille",
-    "pick": "LOSC Lille",
-    "odds": 3.95,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.0415,
-    "k": "value",
-    "s": "2026-12-09T20:00:00Z",
-    "f": "0–1",
-    "sent": 0
-   },
-   {
-    "e": "VfB Stuttgart – Lille",
-    "pick": "Yli 4.5 (Maalit yli/alle 4.5)",
-    "odds": 4.1,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.027,
-    "k": "prop",
-    "s": "2026-12-09T20:00:00Z",
-    "f": "0–1",
-    "sent": 0
-   },
-   {
-    "e": "VfB Stuttgart – LOSC Lille",
-    "pick": "Tasapeli",
-    "odds": 4.1,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": -0.0005,
-    "k": "value",
-    "s": "2026-12-09T20:00:00Z",
-    "f": "0–1",
-    "sent": 0
-   },
-   {
-    "e": "Liverpool – Porto",
-    "pick": "Porto",
-    "odds": 6.25,
-    "book": "Unibet (SE)",
-    "r": "won",
-    "clv": 0.1847,
-    "k": "value",
-    "s": "2026-12-09T20:00:00Z",
-    "f": "1–2",
-    "sent": 0
-   },
-   {
-    "e": "Liverpool – Porto",
-    "pick": "Tasapeli",
-    "odds": 4.55,
-    "book": "Coolbet",
-    "r": "lost",
-    "clv": 0.0372,
-    "k": "value",
-    "s": "2026-12-09T20:00:00Z",
-    "f": "1–2",
-    "sent": 0
-   },
-   {
-    "e": "FC Andorra – Mallorca",
-    "pick": "FC Andorra",
-    "odds": 2.6,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.1088,
-    "k": "value",
-    "s": "2026-12-09T20:00:00Z",
-    "f": "1–0",
-    "sent": 0
-   },
-   {
-    "e": "Granada – CD Tenerife",
-    "pick": "Tasapeli",
-    "odds": 3.35,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0311,
-    "k": "value",
-    "s": "2026-12-09T20:00:00Z",
-    "f": "0–2",
     "sent": 0
    }
   ]
@@ -1331,7 +1331,9 @@
      "mine": 1.17,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null
+     "result": "won",
+     "final": "66–43",
+     "src": "ESPN"
     },
     {
      "event": "Abu Qair Semad – Smouha SC",
@@ -1512,12 +1514,12 @@
  },
  "likely_sum": {
   "n": 23,
-  "open": 18,
-  "dec": 5,
-  "won": 4,
-  "pred": 0.801,
-  "u_best": -0.25,
-  "n_own": 5,
-  "u_own": -0.25
+  "open": 17,
+  "dec": 6,
+  "won": 5,
+  "pred": 0.805,
+  "u_best": -0.08,
+  "n_own": 6,
+  "u_own": -0.08
  }
 }
