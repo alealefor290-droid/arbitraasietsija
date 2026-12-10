@@ -434,14 +434,14 @@
    "players": []
   }
  },
- "updated": 1796931324,
+ "updated": 1796931632,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
    "n": 26,
    "sent": 0,
-   "nclv": 15,
-   "clv": -0.0146,
+   "nclv": 16,
+   "clv": -0.0157,
    "settled": 7,
    "hit": 0.429,
    "roi": 0.2586,
@@ -464,9 +464,9 @@
    "sent": 0,
    "nclv": 62,
    "clv": 0.0244,
-   "settled": 27,
-   "hit": 0.185,
-   "roi": -0.3426,
+   "settled": 38,
+   "hit": 0.132,
+   "roi": -0.5329,
    "muted": false
   },
   "prop:pörssi": {
@@ -482,7 +482,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 189,
+   "n": 190,
    "sent": 0,
    "nclv": 101,
    "clv": 0.1521,
@@ -536,23 +536,23 @@
    "muted": false
   }
  },
- "tipstats_t": 1796931324,
+ "tipstats_t": 1796931632,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 138,
-   "p": 0.1979,
-   "hit": 0.1232,
+   "n": 145,
+   "p": 0.1964,
+   "hit": 0.1172,
    "k": 0.85
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 56,
-   "p": 0.3605,
-   "hit": 0.4464,
-   "k": 1.0855
+   "n": 60,
+   "p": 0.359,
+   "hit": 0.4167,
+   "k": 1.0602
   },
   {
    "lo": 0.45,
@@ -591,23 +591,23 @@
     "sent": 0
    },
    "2026-12-10": {
-    "n": 107,
+    "n": 108,
     "w": 13,
-    "l": 63,
-    "hit": 0.171,
-    "u": -36.87,
-    "clv": 0.0619,
+    "l": 74,
+    "hit": 0.149,
+    "u": -47.87,
+    "clv": 0.0609,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 87,
+    "n": 88,
     "w": 5,
-    "l": 8,
-    "hit": 0.385,
-    "u": 4.33,
-    "clv": 0.0277
+    "l": 19,
+    "hit": 0.208,
+    "u": -6.67,
+    "clv": 0.027
    },
    "Jääkiekko": {
     "n": 197,
@@ -627,6 +627,138 @@
    }
   },
   "recent": [
+   {
+    "e": "Olympique Marseille – RC Celta De Vigo",
+    "pick": "RC Celta De Vigo",
+    "odds": 3.1,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0691,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "1–1",
+    "sent": 0
+   },
+   {
+    "e": "Marseille – Celta Vigo",
+    "pick": "Celta Vigo",
+    "odds": 3.2,
+    "book": "Coolbet",
+    "r": "lost",
+    "clv": 0.1323,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "1–1",
+    "sent": 0
+   },
+   {
+    "e": "Marseille – Celta Vigo",
+    "pick": "Celta Vigo",
+    "odds": 3.1,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0969,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "1–1",
+    "sent": 0
+   },
+   {
+    "e": "Marseille – Celta Vigo",
+    "pick": "Celta Vigo",
+    "odds": 3.1,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": 0.0969,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "1–1",
+    "sent": 0
+   },
+   {
+    "e": "Riga FC – Atalanta",
+    "pick": "Riga FC",
+    "odds": 6.0,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": -0.1632,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "1–6",
+    "sent": 0
+   },
+   {
+    "e": "FC Ararat-Armenia – NEC Nijmegen",
+    "pick": "FC Ararat-Armenia",
+    "odds": 7.0,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": 0.167,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
+    "e": "Ararat-Armenia – NEC Nijmegen",
+    "pick": "Ararat-Armenia",
+    "odds": 7.0,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1128,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
+    "e": "Ararat-Armenia – NEC Nijmegen",
+    "pick": "Tasapeli",
+    "odds": 5.8,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1273,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
+    "e": "FC Ararat-Armenia – NEC Nijmegen",
+    "pick": "Tasapeli",
+    "odds": 5.75,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": 0.1176,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
+    "e": "Ararat-Armenia FC – NEC Nijmegen",
+    "pick": "Tasapeli",
+    "odds": 5.75,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1176,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
+    "e": "Ararat-Armenia FC – NEC Nijmegen",
+    "pick": "Ararat-Armenia FC",
+    "odds": 7.0,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0848,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
    {
     "e": "AZ Alkmaar – SK Sturm Graz",
     "pick": "SK Sturm Graz",
@@ -974,138 +1106,6 @@
     "s": "2026-12-10T00:30:00Z",
     "f": "0 maalia",
     "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Dallas Stars -2.5 (Tasoitus (sis. jatkoajan))",
-    "odds": 3.55,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.0427,
-    "k": "prop",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "3–0",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Tasapeli",
-    "odds": 4.6,
-    "book": "LeoVegas",
-    "r": "lost",
-    "clv": -0.0143,
-    "k": "value",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "3–0",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "John Tavares 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 5.35,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": -0.0449,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "0 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Tasapeli",
-    "odds": 4.6,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "3–0",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Yli 6.5 (Maalit yli/alle 6.5 (sis. jatkoajan))",
-    "odds": 2.23,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0411,
-    "k": "prop",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "3–0",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Jack Roslovic (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 4.8,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1753,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Stephen F. Austin Lumberjacks – Texas Arlington Mavericks",
-    "pick": "Texas Arlington Mavericks",
-    "odds": 4.1,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.066,
-    "k": "value",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "90–79",
-    "sent": 0
-   },
-   {
-    "e": "Stephen F. Austin Lumberjacks – Texas Arlington Mavericks",
-    "pick": "Texas Arlington Mavericks",
-    "odds": 4.1,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.066,
-    "k": "move",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "90–79",
-    "sent": 0
-   },
-   {
-    "e": "Stephen F. Austin Lumberjacks – Texas Arlington Mavericks",
-    "pick": "Texas Arlington Mavericks",
-    "odds": 4.1,
-    "book": "Paf",
-    "r": "lost",
-    "clv": 0.066,
-    "k": "move",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "90–79",
-    "sent": 0
-   },
-   {
-    "e": "Stephen F. Austin Lumberjacks – Texas Arlington Mavericks",
-    "pick": "Texas Arlington Mavericks",
-    "odds": 4.1,
-    "book": "LeoVegas",
-    "r": "lost",
-    "clv": 0.066,
-    "k": "move",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "90–79",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Arttu Hyry (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 6.25,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1646,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "0 maalia",
-    "sent": 0
    }
   ]
  },
@@ -1209,9 +1209,11 @@
      "mine": 2.0,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "lost",
      "key": "total|ft|2.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "2–1",
+     "src": "ESPN"
     },
     {
      "event": "Benfica – OFI Crete",
@@ -1285,9 +1287,11 @@
      "mine": 2.17,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "lost",
      "key": "total|ft|2.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "4–1",
+     "src": "ESPN"
     },
     {
      "event": "Southern Illinois Salukis – Southeast Missouri State Redhawks",
@@ -1365,7 +1369,9 @@
      "mine": 1.19,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null
+     "result": "won",
+     "final": "4–1",
+     "src": "ESPN"
     },
     {
      "event": "Duquesne Dukes – Robert Morris Colonials",
@@ -1519,7 +1525,9 @@
      "mine": 1.32,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null
+     "result": "won",
+     "final": "0–4",
+     "src": "ESPN"
     },
     {
      "event": "Bournemouth – Viktoria Plzen",
@@ -1930,7 +1938,9 @@
      "mine": 1.45,
      "mine_book": "Veikkaus",
      "cls": "C",
-     "result": null
+     "result": "won",
+     "final": "2–3",
+     "src": "ESPN"
     },
     {
      "event": "Hearts – Borac Banja Luka",
@@ -2031,12 +2041,12 @@
  },
  "likely_sum": {
   "n": 47,
-  "open": 36,
-  "dec": 11,
-  "won": 9,
-  "pred": 0.7948,
-  "u_best": 0.62,
-  "n_own": 11,
-  "u_own": 0.62
+  "open": 31,
+  "dec": 16,
+  "won": 12,
+  "pred": 0.7953,
+  "u_best": -0.42,
+  "n_own": 16,
+  "u_own": -0.42
  }
 }
