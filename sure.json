@@ -434,7 +434,7 @@
    "players": []
   }
  },
- "updated": 1796940053,
+ "updated": 1796940629,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -464,9 +464,9 @@
    "sent": 0,
    "nclv": 91,
    "clv": 0.051,
-   "settled": 51,
-   "hit": 0.137,
-   "roi": -0.5049,
+   "settled": 60,
+   "hit": 0.15,
+   "roi": -0.2625,
    "muted": false
   },
   "prop:pörssi": {
@@ -482,7 +482,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 196,
+   "n": 197,
    "sent": 0,
    "nclv": 101,
    "clv": 0.1521,
@@ -504,7 +504,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 103,
+   "n": 104,
    "sent": 0,
    "nclv": 48,
    "clv": 0.0664,
@@ -536,14 +536,14 @@
    "muted": false
   }
  },
- "tipstats_t": 1796940053,
+ "tipstats_t": 1796940629,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 155,
-   "p": 0.2008,
-   "hit": 0.1226,
+   "n": 164,
+   "p": 0.1972,
+   "hit": 0.128,
    "k": 0.85
   },
   {
@@ -592,10 +592,10 @@
    },
    "2026-12-10": {
     "n": 146,
-    "w": 15,
-    "l": 85,
-    "hit": 0.15,
-    "u": -53.37,
+    "w": 17,
+    "l": 92,
+    "hit": 0.156,
+    "u": -43.37,
     "clv": 0.0817,
     "sent": 0
    }
@@ -603,10 +603,10 @@
   "sports": {
    "Jalkapallo": {
     "n": 121,
-    "w": 7,
-    "l": 30,
-    "hit": 0.189,
-    "u": -12.17,
+    "w": 9,
+    "l": 37,
+    "hit": 0.196,
+    "u": -2.17,
     "clv": 0.0602
    },
    "Jääkiekko": {
@@ -637,6 +637,30 @@
     "k": "value",
     "s": "2026-12-10T20:00:00Z",
     "f": "2–2",
+    "sent": 0
+   },
+   {
+    "e": "Bournemouth – Viktoria Plzeň",
+    "pick": "Tasapeli",
+    "odds": 7.5,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": 0.402,
+    "k": "value",
+    "s": "2026-12-10T20:00:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
+    "e": "Bournemouth – Viktoria Plzen",
+    "pick": "Tasapeli",
+    "odds": 7.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.402,
+    "k": "value",
+    "s": "2026-12-10T20:00:00Z",
+    "f": "2–3",
     "sent": 0
    },
    {
@@ -673,6 +697,18 @@
     "k": "value",
     "s": "2026-12-10T20:00:00Z",
     "f": "2–2",
+    "sent": 0
+   },
+   {
+    "e": "Bournemouth – Viktoria Plzeň",
+    "pick": "Tasapeli",
+    "odds": 7.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.402,
+    "k": "value",
+    "s": "2026-12-10T20:00:00Z",
+    "f": "2–3",
     "sent": 0
    },
    {
@@ -757,6 +793,78 @@
     "k": "value",
     "s": "2026-12-10T20:00:00Z",
     "f": "3–0",
+    "sent": 0
+   },
+   {
+    "e": "Bayer Leverkusen – Besiktas JK",
+    "pick": "Besiktas JK",
+    "odds": 7.6,
+    "book": "Nordic Bet",
+    "r": "lost",
+    "clv": -0.0075,
+    "k": "value",
+    "s": "2026-12-10T20:00:00Z",
+    "f": "4–0",
+    "sent": 0
+   },
+   {
+    "e": "Bayer 04 Leverkusen – Besiktas",
+    "pick": "Besiktas",
+    "odds": 7.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": -0.0046,
+    "k": "value",
+    "s": "2026-12-10T20:00:00Z",
+    "f": "4–0",
+    "sent": 0
+   },
+   {
+    "e": "Bayer Leverkusen – Besiktas JK",
+    "pick": "Besiktas JK",
+    "odds": 7.5,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": -0.0206,
+    "k": "value",
+    "s": "2026-12-10T20:00:00Z",
+    "f": "4–0",
+    "sent": 0
+   },
+   {
+    "e": "Bayer Leverkusen – Besiktas JK",
+    "pick": "Besiktas JK",
+    "odds": 7.37,
+    "book": "1xBet",
+    "r": "lost",
+    "clv": -0.0376,
+    "k": "value",
+    "s": "2026-12-10T20:00:00Z",
+    "f": "4–0",
+    "sent": 0
+   },
+   {
+    "e": "Bournemouth – Viktoria Plzen",
+    "pick": "Viktoria Plzen",
+    "odds": 9.5,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.2064,
+    "k": "value",
+    "s": "2026-12-10T20:00:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
+    "e": "Bournemouth – Viktoria Plzeň",
+    "pick": "Viktoria Plzeň",
+    "odds": 9.5,
+    "book": "Unibet (SE)",
+    "r": "won",
+    "clv": 0.1588,
+    "k": "value",
+    "s": "2026-12-10T20:00:00Z",
+    "f": "2–3",
     "sent": 0
    },
    {
@@ -997,114 +1105,6 @@
     "k": "player",
     "s": "2026-12-10T02:30:00Z",
     "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Brandt Clarke 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 5.15,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0818,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "0 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Mats Zuccarello 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 5.65,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.049,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "1 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Mats Zuccarello 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
-    "odds": 2.55,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.1143,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "1 syöttöä",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San Jose Sharks",
-    "pick": "Tasapeli",
-    "odds": 4.8,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "6–3",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Kevin Fiala 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 4.75,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0685,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "0 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Artemi Panarin 2+ syöttöpistettä (Pelaajan syöttöpisteet 2+ (sis. jatkoajan))",
-    "odds": 4.4,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0455,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "1 syöttöä",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San Jose Sharks",
-    "pick": "Tasapeli",
-    "odds": 4.8,
-    "book": "LeoVegas",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "6–3",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Alexander Wennberg (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1735,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Will Smith 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 5.5,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.1076,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "1 pistettä",
     "sent": 0
    }
   ]
@@ -1435,9 +1435,11 @@
      "mine": 1.82,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "lost",
      "key": "total|ft|3.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "4–0",
+     "src": "ESPN"
     },
     {
      "event": "Bournemouth – Viktoria Plzen",
@@ -1770,9 +1772,11 @@
      "mine": 1.85,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "lost",
      "key": "total|ft|3.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "4–0",
+     "src": "ESPN"
     },
     {
      "event": "FK Egnatia – FK Kauno Zalgiris",
@@ -1904,7 +1908,9 @@
      "mine": 1.48,
      "mine_book": "Unibet",
      "cls": "B",
-     "result": null
+     "result": "won",
+     "final": "4–0",
+     "src": "ESPN"
     },
     {
      "event": "Vancouver Canucks – Nashville Predators",
@@ -2063,12 +2069,12 @@
  },
  "likely_sum": {
   "n": 47,
-  "open": 20,
-  "dec": 27,
-  "won": 15,
-  "pred": 0.7884,
-  "u_best": -6.88,
-  "n_own": 27,
-  "u_own": -6.93
+  "open": 17,
+  "dec": 30,
+  "won": 16,
+  "pred": 0.784,
+  "u_best": -8.4,
+  "n_own": 30,
+  "u_own": -8.45
  }
 }
