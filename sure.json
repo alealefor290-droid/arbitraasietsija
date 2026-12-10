@@ -434,7 +434,7 @@
    "players": []
   }
  },
- "updated": 1796935244,
+ "updated": 1796939130,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -460,10 +460,10 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 215,
+   "n": 216,
    "sent": 0,
-   "nclv": 87,
-   "clv": 0.0455,
+   "nclv": 91,
+   "clv": 0.051,
    "settled": 38,
    "hit": 0.132,
    "roi": -0.5329,
@@ -471,7 +471,7 @@
   },
   "prop:pörssi": {
    "label": "Erikoisveto · pörssi",
-   "n": 12,
+   "n": 13,
    "sent": 0,
    "nclv": 6,
    "clv": 0.0827,
@@ -482,7 +482,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 195,
+   "n": 196,
    "sent": 0,
    "nclv": 101,
    "clv": 0.1521,
@@ -493,7 +493,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 62,
+   "n": 67,
    "sent": 0,
    "nclv": 25,
    "clv": 0.058,
@@ -504,7 +504,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 102,
+   "n": 103,
    "sent": 0,
    "nclv": 48,
    "clv": 0.0664,
@@ -515,10 +515,10 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 39,
+   "n": 41,
    "sent": 0,
-   "nclv": 30,
-   "clv": 0.0115,
+   "nclv": 39,
+   "clv": 0.0626,
    "settled": 6,
    "hit": 0.0,
    "roi": -1.0,
@@ -536,7 +536,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796935244,
+ "tipstats_t": 1796939130,
  "calib": [
   {
    "lo": 0.0,
@@ -591,23 +591,23 @@
     "sent": 0
    },
    "2026-12-10": {
-    "n": 133,
+    "n": 146,
     "w": 13,
     "l": 74,
     "hit": 0.149,
     "u": -47.87,
-    "clv": 0.0682,
+    "clv": 0.0817,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 113,
+    "n": 121,
     "w": 5,
     "l": 19,
     "hit": 0.208,
     "u": -6.67,
-    "clv": 0.0427
+    "clv": 0.0602
    },
    "Jääkiekko": {
     "n": 197,
@@ -618,12 +618,12 @@
     "clv": 0.1095
    },
    "Koripallo": {
-    "n": 19,
+    "n": 24,
     "w": 4,
     "l": 13,
     "hit": 0.235,
     "u": -6.39,
-    "clv": -0.0263
+    "clv": -0.0078
    }
   },
   "recent": [
