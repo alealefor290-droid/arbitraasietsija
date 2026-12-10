@@ -380,13 +380,15 @@
      "ref": "Pelaajamalli + muut kertoimet",
      "kind": "player",
      "est": false,
-     "result": null
+     "result": "lost",
+     "final": "0 maalia",
+     "src": "ESPN"
     }
    ],
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796880323,
+ "updated": 1796880927,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -416,9 +418,9 @@
    "sent": 0,
    "nclv": 38,
    "clv": 0.006,
-   "settled": 21,
-   "hit": 0.238,
-   "roi": -0.1548,
+   "settled": 24,
+   "hit": 0.208,
+   "roi": -0.2604,
    "muted": false
   },
   "prop:pörssi": {
@@ -438,9 +440,9 @@
    "sent": 0,
    "nclv": 101,
    "clv": 0.1521,
-   "settled": 76,
-   "hit": 0.197,
-   "roi": 0.1046,
+   "settled": 83,
+   "hit": 0.181,
+   "roi": 0.0114,
    "muted": false
   },
   "prop:muut kertoimet": {
@@ -449,9 +451,9 @@
    "sent": 0,
    "nclv": 25,
    "clv": 0.058,
-   "settled": 24,
-   "hit": 0.292,
-   "roi": -0.0979,
+   "settled": 26,
+   "hit": 0.308,
+   "roi": -0.05,
    "muted": false
   },
   "player:muut kertoimet": {
@@ -460,9 +462,9 @@
    "sent": 0,
    "nclv": 48,
    "clv": 0.0664,
-   "settled": 39,
-   "hit": 0.282,
-   "roi": -0.2295,
+   "settled": 46,
+   "hit": 0.261,
+   "roi": -0.2913,
    "muted": false
   },
   "move:pörssi": {
@@ -488,23 +490,23 @@
    "muted": false
   }
  },
- "tipstats_t": 1796880323,
+ "tipstats_t": 1796880927,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 119,
-   "p": 0.1979,
-   "hit": 0.1429,
+   "n": 135,
+   "p": 0.1989,
+   "hit": 0.1259,
    "k": 0.85
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 52,
-   "p": 0.3609,
-   "hit": 0.4423,
-   "k": 1.0772
+   "n": 56,
+   "p": 0.3605,
+   "hit": 0.4464,
+   "k": 1.0855
   },
   {
    "lo": 0.45,
@@ -544,10 +546,10 @@
    },
    "2026-12-10": {
     "n": 81,
-    "w": 11,
-    "l": 43,
-    "hit": 0.204,
-    "u": -20.47,
+    "w": 13,
+    "l": 60,
+    "hit": 0.178,
+    "u": -33.87,
     "clv": 0.062,
     "sent": 0
    }
@@ -563,10 +565,10 @@
    },
    "Jääkiekko": {
     "n": 197,
-    "w": 35,
-    "l": 122,
-    "hit": 0.223,
-    "u": -16.31,
+    "w": 37,
+    "l": 139,
+    "hit": 0.21,
+    "u": -29.71,
     "clv": 0.1095
    },
    "Koripallo": {
@@ -589,6 +591,234 @@
     "k": "value",
     "s": "2026-12-10T03:00:00Z",
     "f": "78–68",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Mats Zuccarello (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.2134,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Andre Lee (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 7.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1338,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Michael Misa (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 5.75,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0958,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Brandt Clarke 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 5.15,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0818,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "0 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Mats Zuccarello 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 5.65,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.049,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "1 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Mats Zuccarello 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
+    "odds": 2.55,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": 0.1143,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "1 syöttöä",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San Jose Sharks",
+    "pick": "Tasapeli",
+    "odds": 4.8,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": null,
+    "k": "value",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "6–3",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Kevin Fiala 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 4.75,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0685,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "0 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Artemi Panarin 2+ syöttöpistettä (Pelaajan syöttöpisteet 2+ (sis. jatkoajan))",
+    "odds": 4.4,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0455,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "1 syöttöä",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San Jose Sharks",
+    "pick": "Tasapeli",
+    "odds": 4.8,
+    "book": "LeoVegas",
+    "r": "lost",
+    "clv": null,
+    "k": "value",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "6–3",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Alexander Wennberg (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 5.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1735,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Will Smith 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 5.5,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.1076,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "1 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Tasapeli",
+    "odds": 4.9,
+    "book": "LeoVegas",
+    "r": "lost",
+    "clv": null,
+    "k": "value",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "6–3",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Joel Armia (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 6,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.05,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Macklin Celebrini 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 3.1,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0635,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "1 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Los Angeles Kings -2.5 (Tasoitus (sis. jatkoajan))",
+    "odds": 3.05,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0515,
+    "k": "prop",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "6–3",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Trevor Moore (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 4.75,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1552,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Scott Laughton (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 7,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0902,
+    "k": "player",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Los Angeles Kings – San José Sharks",
+    "pick": "Los Angeles Kings alle 2.5 (Los Angeles Kings: maalit yli/alle 2.5 (sis. jatkoajan))",
+    "odds": 3.2,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0463,
+    "k": "prop",
+    "s": "2026-12-10T02:30:00Z",
+    "f": "6–3",
     "sent": 0
    },
    {
@@ -829,234 +1059,6 @@
     "k": "player",
     "s": "2026-12-10T00:30:00Z",
     "f": "2 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Mikko Rantanen (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 2.7,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0821,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Wyatt Johnston alle 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 2.1,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0472,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "2 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Wyatt Johnston yli 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 1.85,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0472,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "2 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Miro Heiskanen (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0998,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Morgan Rielly yli 1.5 (Laukaukset maalia kohti yli/alle 1.5 (sis. jatkoajan))",
-    "odds": 2.4,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.0704,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "3 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Dallas Stars alle 2.5 (Dallas Stars: maalit yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 2.88,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0342,
-    "k": "prop",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "3–0",
-    "sent": 0
-   },
-   {
-    "e": "North Alabama Lions – Tennessee-Martin Skyhawks",
-    "pick": "North Alabama Lions",
-    "odds": 3.05,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0661,
-    "k": "value",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "67–83",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Tasapeli",
-    "odds": 5.0,
-    "book": "Unibet (SE)",
-    "r": "lost",
-    "clv": 0.0627,
-    "k": "value",
-    "s": "2026-12-10T00:10:00Z",
-    "f": "7–1",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "New Jersey Devils",
-    "odds": 1.94,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0736,
-    "k": "value",
-    "s": "2026-12-10T00:05:00Z",
-    "f": "7–1",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Tasapeli",
-    "odds": 5.0,
-    "book": "LeoVegas",
-    "r": "lost",
-    "clv": -0.0175,
-    "k": "value",
-    "s": "2026-12-10T00:05:00Z",
-    "f": "7–1",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Detroit Red Wings",
-    "odds": 3.9,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-10T00:05:00Z",
-    "f": "7–1",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Kirby Dach (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 8,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0686,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "New Jersey Devils -1.5 (Tasoitus (sis. jatkoajan))",
-    "odds": 2.37,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0526,
-    "k": "prop",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "7–1",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Marco Kasper (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 7.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0609,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Luke Hughes (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.4,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.2039,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "1 maalia",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Jesper Boqvist (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 6.25,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.203,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Andrew Copp (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.8,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1194,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "George Washington Revolutionaries – American University Eagles",
-    "pick": "American University Eagles",
-    "odds": 8.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": -0.1374,
-    "k": "value",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "88–67",
-    "sent": 0
-   },
-   {
-    "e": "George Washington Revolutionaries – American University Eagles",
-    "pick": "American University Eagles",
-    "odds": 8.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": -0.1374,
-    "k": "move",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "88–67",
     "sent": 0
    }
   ]
