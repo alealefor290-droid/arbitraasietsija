@@ -386,7 +386,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796870125,
+ "updated": 1796870430,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -416,9 +416,9 @@
    "sent": 0,
    "nclv": 38,
    "clv": 0.006,
-   "settled": 16,
-   "hit": 0.312,
-   "roi": 0.1094,
+   "settled": 17,
+   "hit": 0.294,
+   "roi": 0.0441,
    "muted": false
   },
   "prop:pörssi": {
@@ -471,7 +471,7 @@
    "sent": 0,
    "nclv": 30,
    "clv": 0.0115,
-   "settled": 3,
+   "settled": 6,
    "hit": 0.0,
    "roi": -1.0,
    "muted": false
@@ -488,15 +488,15 @@
    "muted": false
   }
  },
- "tipstats_t": 1796870125,
+ "tipstats_t": 1796870430,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 100,
-   "p": 0.1956,
-   "hit": 0.16,
-   "k": 0.9089
+   "n": 104,
+   "p": 0.1989,
+   "hit": 0.1538,
+   "k": 0.8845
   },
   {
    "lo": 0.3,
@@ -545,9 +545,9 @@
    "2026-12-10": {
     "n": 80,
     "w": 7,
-    "l": 19,
-    "hit": 0.269,
-    "u": -2.48,
+    "l": 23,
+    "hit": 0.233,
+    "u": -6.48,
     "clv": 0.0644,
     "sent": 0
    }
@@ -572,13 +572,61 @@
    "Koripallo": {
     "n": 17,
     "w": 3,
-    "l": 6,
-    "hit": 0.333,
-    "u": -0.35,
+    "l": 10,
+    "hit": 0.231,
+    "u": -4.35,
     "clv": -0.0274
    }
   },
   "recent": [
+   {
+    "e": "Stephen F. Austin Lumberjacks – Texas Arlington Mavericks",
+    "pick": "Texas Arlington Mavericks",
+    "odds": 4.1,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.066,
+    "k": "value",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "90–79",
+    "sent": 0
+   },
+   {
+    "e": "Stephen F. Austin Lumberjacks – Texas Arlington Mavericks",
+    "pick": "Texas Arlington Mavericks",
+    "odds": 4.1,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.066,
+    "k": "move",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "90–79",
+    "sent": 0
+   },
+   {
+    "e": "Stephen F. Austin Lumberjacks – Texas Arlington Mavericks",
+    "pick": "Texas Arlington Mavericks",
+    "odds": 4.1,
+    "book": "Paf",
+    "r": "lost",
+    "clv": 0.066,
+    "k": "move",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "90–79",
+    "sent": 0
+   },
+   {
+    "e": "Stephen F. Austin Lumberjacks – Texas Arlington Mavericks",
+    "pick": "Texas Arlington Mavericks",
+    "odds": 4.1,
+    "book": "LeoVegas",
+    "r": "lost",
+    "clv": 0.066,
+    "k": "move",
+    "s": "2026-12-10T00:30:00Z",
+    "f": "90–79",
+    "sent": 0
+   },
    {
     "e": "New Jersey Devils – Detroit Red Wings",
     "pick": "Tasapeli",
@@ -1010,54 +1058,6 @@
     "s": "2026-12-09T19:45:00Z",
     "f": "1–1",
     "sent": 0
-   },
-   {
-    "e": "Jukurit – HIFK",
-    "pick": "HIFK -1.5 (Tasoitus (varsinainen peliaika))",
-    "odds": 4,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1303,
-    "k": "prop",
-    "s": "2026-12-09T16:30:00Z",
-    "f": "4–3 (vp)",
-    "sent": 0
-   },
-   {
-    "e": "Ässät – KooKoo",
-    "pick": "Patrik Juhola (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.25,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.2692,
-    "k": "player",
-    "s": "2026-12-09T16:30:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Ässät – KooKoo",
-    "pick": "Ässät -2.5 (Tasoitus (varsinainen peliaika))",
-    "odds": 3.25,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0781,
-    "k": "prop",
-    "s": "2026-12-09T16:30:00Z",
-    "f": "3–2 (vp)",
-    "sent": 0
-   },
-   {
-    "e": "Jokerit – Kärpät",
-    "pick": "Jokerit -1.5 (Tasoitus (varsinainen peliaika))",
-    "odds": 3.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.075,
-    "k": "prop",
-    "s": "2026-12-09T16:30:00Z",
-    "f": "3–3 (vp)",
-    "sent": 0
    }
   ]
  },
@@ -1443,7 +1443,9 @@
      "mine": 1.3,
      "mine_book": "Paf",
      "cls": "C",
-     "result": null
+     "result": "won",
+     "final": "90–79",
+     "src": "ESPN"
     },
     {
      "event": "Lincoln Red IMPS FC – FC Midtjylland",
@@ -1508,12 +1510,12 @@
  },
  "likely_sum": {
   "n": 23,
-  "open": 20,
-  "dec": 3,
-  "won": 2,
-  "pred": 0.8034,
-  "u_best": -0.72,
-  "n_own": 3,
-  "u_own": -0.72
+  "open": 19,
+  "dec": 4,
+  "won": 3,
+  "pred": 0.7897,
+  "u_best": -0.42,
+  "n_own": 4,
+  "u_own": -0.42
  }
 }
