@@ -434,7 +434,7 @@
    "players": []
   }
  },
- "updated": 1796915745,
+ "updated": 1796919632,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -449,7 +449,7 @@
   },
   "value:konsensus": {
    "label": "Arvoveto · konsensus",
-   "n": 19,
+   "n": 24,
    "sent": 0,
    "nclv": 5,
    "clv": 0.1112,
@@ -460,7 +460,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 168,
+   "n": 179,
    "sent": 0,
    "nclv": 42,
    "clv": 0.012,
@@ -471,7 +471,7 @@
   },
   "prop:pörssi": {
    "label": "Erikoisveto · pörssi",
-   "n": 10,
+   "n": 11,
    "sent": 0,
    "nclv": 6,
    "clv": 0.0827,
@@ -482,7 +482,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 155,
+   "n": 157,
    "sent": 0,
    "nclv": 101,
    "clv": 0.1521,
@@ -504,7 +504,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 81,
+   "n": 83,
    "sent": 0,
    "nclv": 48,
    "clv": 0.0664,
@@ -515,7 +515,7 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 30,
+   "n": 33,
    "sent": 0,
    "nclv": 30,
    "clv": 0.0115,
@@ -536,7 +536,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796915745,
+ "tipstats_t": 1796919632,
  "calib": [
   {
    "lo": 0.0,
