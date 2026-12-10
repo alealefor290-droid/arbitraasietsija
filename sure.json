@@ -384,7 +384,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796864735,
+ "updated": 1796866528,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -392,9 +392,9 @@
    "sent": 0,
    "nclv": 11,
    "clv": -0.0456,
-   "settled": 2,
-   "hit": 0.5,
-   "roi": 0.975,
+   "settled": 3,
+   "hit": 0.333,
+   "roi": 0.3167,
    "muted": false
   },
   "value:konsensus": {
@@ -410,7 +410,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 104,
+   "n": 105,
    "sent": 0,
    "nclv": 36,
    "clv": 0.0104,
@@ -432,7 +432,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 125,
+   "n": 131,
    "sent": 0,
    "nclv": 93,
    "clv": 0.154,
@@ -465,7 +465,7 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 27,
+   "n": 30,
    "sent": 0,
    "nclv": 27,
    "clv": 0.0099,
@@ -486,7 +486,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796864735,
+ "tipstats_t": 1796866528,
  "calib": [
   {
    "lo": 0.0,
@@ -507,9 +507,9 @@
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 17,
-   "p": 0.5033,
-   "hit": 0.3529,
+   "n": 18,
+   "p": 0.5019,
+   "hit": 0.3333,
    "k": 1.0
   },
   {
@@ -543,9 +543,9 @@
    "2026-12-10": {
     "n": 54,
     "w": 0,
-    "l": 0,
-    "hit": null,
-    "u": 0.0,
+    "l": 1,
+    "hit": 0.0,
+    "u": -1.0,
     "clv": 0.0604,
     "sent": 0
    }
@@ -570,13 +570,25 @@
    "Koripallo": {
     "n": 15,
     "w": 2,
-    "l": 0,
-    "hit": 1.0,
-    "u": 3.75,
+    "l": 1,
+    "hit": 0.667,
+    "u": 2.75,
     "clv": -0.0235
    }
   },
   "recent": [
+   {
+    "e": "(23) Pittsburgh Panthers – West Virginia Mountaineers",
+    "pick": "(23) Pittsburgh Panthers",
+    "odds": 2.18,
+    "book": "Paf",
+    "r": "lost",
+    "clv": -0.114,
+    "k": "value",
+    "s": "2026-12-09T23:00:00Z",
+    "f": "59–93",
+    "sent": 0
+   },
    {
     "e": "Liverpool – FC Porto",
     "pick": "Yli 1.5 (Maalit yli/alle 1.5)",
@@ -1044,18 +1056,6 @@
     "s": "2026-12-09T03:00:00Z",
     "f": "0 syöttöä",
     "sent": 0
-   },
-   {
-    "e": "San José Sharks – Seattle Kraken",
-    "pick": "Ryker Evans (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 9,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": null,
-    "k": "player",
-    "s": "2026-12-09T03:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
    }
   ]
  },
@@ -1287,7 +1287,9 @@
      "mine": 1.15,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null
+     "result": "won",
+     "final": "82–69",
+     "src": "ESPN"
     },
     {
      "event": "Getafe – Inter Club d'Escaldes",
@@ -1500,12 +1502,12 @@
  },
  "likely_sum": {
   "n": 23,
-  "open": 23,
-  "dec": 0,
-  "won": 0,
-  "pred": null,
-  "u_best": 0,
-  "n_own": 0,
-  "u_own": 0
+  "open": 22,
+  "dec": 1,
+  "won": 1,
+  "pred": 0.8444,
+  "u_best": 0.15,
+  "n_own": 1,
+  "u_own": 0.15
  }
 }
