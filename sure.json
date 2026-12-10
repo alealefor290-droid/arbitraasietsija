@@ -386,7 +386,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796874035,
+ "updated": 1796875252,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -416,9 +416,9 @@
    "sent": 0,
    "nclv": 38,
    "clv": 0.006,
-   "settled": 20,
-   "hit": 0.25,
-   "roi": -0.1125,
+   "settled": 21,
+   "hit": 0.238,
+   "roi": -0.1548,
    "muted": false
   },
   "prop:pörssi": {
@@ -488,15 +488,15 @@
    "muted": false
   }
  },
- "tipstats_t": 1796874035,
+ "tipstats_t": 1796875252,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 117,
-   "p": 0.1992,
-   "hit": 0.1453,
-   "k": 0.8541
+   "n": 118,
+   "p": 0.1984,
+   "hit": 0.1441,
+   "k": 0.8517
   },
   {
    "lo": 0.3,
@@ -545,9 +545,9 @@
    "2026-12-10": {
     "n": 81,
     "w": 10,
-    "l": 41,
-    "hit": 0.196,
-    "u": -19.43,
+    "l": 42,
+    "hit": 0.192,
+    "u": -20.43,
     "clv": 0.062,
     "sent": 0
    }
@@ -572,13 +572,25 @@
    "Koripallo": {
     "n": 18,
     "w": 3,
-    "l": 11,
-    "hit": 0.214,
-    "u": -5.35,
+    "l": 12,
+    "hit": 0.2,
+    "u": -6.35,
     "clv": -0.0324
    }
   },
   "recent": [
+   {
+    "e": "Boston College Eagles – Northeastern Huskies",
+    "pick": "Northeastern Huskies",
+    "odds": 9.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": -0.2005,
+    "k": "value",
+    "s": "2026-12-10T02:00:00Z",
+    "f": "80–58",
+    "sent": 0
+   },
    {
     "e": "Dallas Stars – Toronto Maple Leafs",
     "pick": "Colton Sissons (Pelaaja tekee maalin (sis. jatkoajan))",
@@ -1046,18 +1058,6 @@
     "s": "2026-12-10T00:00:00Z",
     "f": "88–67",
     "sent": 0
-   },
-   {
-    "e": "New Jersey Devils – Detroit Red Wings",
-    "pick": "Michael Brandsegg-Nygård (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 7,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0644,
-    "k": "player",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
    }
   ]
  },
@@ -1119,7 +1119,9 @@
      "mine": 1.12,
      "mine_book": "Paf",
      "cls": "C",
-     "result": null
+     "result": "lost",
+     "final": "77–80",
+     "src": "ESPN"
     },
     {
      "event": "Petrojet – Pyramids FC",
@@ -1514,12 +1516,12 @@
  },
  "likely_sum": {
   "n": 23,
-  "open": 17,
-  "dec": 6,
+  "open": 16,
+  "dec": 7,
   "won": 5,
-  "pred": 0.805,
-  "u_best": -0.08,
-  "n_own": 6,
-  "u_own": -0.08
+  "pred": 0.8167,
+  "u_best": -1.08,
+  "n_own": 7,
+  "u_own": -1.08
  }
 }
