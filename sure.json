@@ -434,7 +434,7 @@
    "players": []
   }
  },
- "updated": 1796939726,
+ "updated": 1796940053,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -460,7 +460,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 216,
+   "n": 219,
    "sent": 0,
    "nclv": 91,
    "clv": 0.051,
@@ -536,7 +536,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796939726,
+ "tipstats_t": 1796940053,
  "calib": [
   {
    "lo": 0.0,
@@ -1455,7 +1455,9 @@
      "mine": 1.25,
      "mine_book": "Veikkaus",
      "cls": "C",
-     "result": null
+     "result": "lost",
+     "final": "2–3",
+     "src": "ESPN"
     },
     {
      "event": "Hapoel Beer Sheva FC – Juventus",
@@ -1553,9 +1555,11 @@
      "mine": 1.88,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "lost",
      "key": "total|ft|3.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "2–3",
+     "src": "ESPN"
     },
     {
      "event": "Rutgers Scarlet Knights – Michigan Wolverines",
@@ -2059,12 +2063,12 @@
  },
  "likely_sum": {
   "n": 47,
-  "open": 22,
-  "dec": 25,
+  "open": 20,
+  "dec": 27,
   "won": 15,
-  "pred": 0.7922,
-  "u_best": -4.88,
-  "n_own": 25,
-  "u_own": -4.93
+  "pred": 0.7884,
+  "u_best": -6.88,
+  "n_own": 27,
+  "u_own": -6.93
  }
 }
