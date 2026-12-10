@@ -434,7 +434,7 @@
    "players": []
   }
  },
- "updated": 1796931047,
+ "updated": 1796931324,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -464,9 +464,9 @@
    "sent": 0,
    "nclv": 62,
    "clv": 0.0244,
-   "settled": 24,
-   "hit": 0.208,
-   "roi": -0.2604,
+   "settled": 27,
+   "hit": 0.185,
+   "roi": -0.3426,
    "muted": false
   },
   "prop:pörssi": {
@@ -536,14 +536,14 @@
    "muted": false
   }
  },
- "tipstats_t": 1796931047,
+ "tipstats_t": 1796931324,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 135,
-   "p": 0.1989,
-   "hit": 0.1259,
+   "n": 138,
+   "p": 0.1979,
+   "hit": 0.1232,
    "k": 0.85
   },
   {
@@ -593,9 +593,9 @@
    "2026-12-10": {
     "n": 107,
     "w": 13,
-    "l": 60,
-    "hit": 0.178,
-    "u": -33.87,
+    "l": 63,
+    "hit": 0.171,
+    "u": -36.87,
     "clv": 0.0619,
     "sent": 0
    }
@@ -604,9 +604,9 @@
    "Jalkapallo": {
     "n": 87,
     "w": 5,
-    "l": 5,
-    "hit": 0.5,
-    "u": 7.33,
+    "l": 8,
+    "hit": 0.385,
+    "u": 4.33,
     "clv": 0.0277
    },
    "Jääkiekko": {
@@ -627,6 +627,42 @@
    }
   },
   "recent": [
+   {
+    "e": "AZ Alkmaar – SK Sturm Graz",
+    "pick": "SK Sturm Graz",
+    "odds": 7.0,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1007,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "1–0",
+    "sent": 0
+   },
+   {
+    "e": "AZ Alkmaar – SK Sturm Graz",
+    "pick": "SK Sturm Graz",
+    "odds": 7.02,
+    "book": "1xBet",
+    "r": "lost",
+    "clv": 0.1038,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "1–0",
+    "sent": 0
+   },
+   {
+    "e": "AZ Alkmaar – SK Sturm Graz",
+    "pick": "SK Sturm Graz",
+    "odds": 7.0,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": 0.1007,
+    "k": "value",
+    "s": "2026-12-10T17:45:00Z",
+    "f": "1–0",
+    "sent": 0
+   },
    {
     "e": "Nevada Wolf Pack – Loyola Marymount Lions",
     "pick": "Loyola Marymount Lions",
@@ -1069,42 +1105,6 @@
     "k": "player",
     "s": "2026-12-10T00:30:00Z",
     "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Auston Matthews 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 3.8,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0505,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "0 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "William Nylander 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 4.75,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0487,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "0 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Dallas Stars – Toronto Maple Leafs",
-    "pick": "Thomas Harley alle 1.5 (Laukaukset maalia kohti yli/alle 1.5 (sis. jatkoajan))",
-    "odds": 2.35,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0876,
-    "k": "player",
-    "s": "2026-12-10T00:30:00Z",
-    "f": "2 laukausta",
     "sent": 0
    }
   ]
@@ -1682,9 +1682,11 @@
      "mine": 1.68,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "won",
      "key": "total|ft|3.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "1–0",
+     "src": "ESPN"
     },
     {
      "event": "AGF Aarhus – FC Twente",
@@ -1854,7 +1856,9 @@
      "mine": 1.45,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null
+     "result": "won",
+     "final": "1–0",
+     "src": "ESPN"
     },
     {
      "event": "Bayer 04 Leverkusen – Besiktas",
@@ -1980,7 +1984,9 @@
      "mine": 1.46,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null
+     "result": "won",
+     "final": "1–6",
+     "src": "ESPN"
     },
     {
      "event": "Blacks Power FC – Kataka FC",
@@ -2025,12 +2031,12 @@
  },
  "likely_sum": {
   "n": 47,
-  "open": 39,
-  "dec": 8,
-  "won": 6,
-  "pred": 0.8255,
-  "u_best": -0.97,
-  "n_own": 8,
-  "u_own": -0.97
+  "open": 36,
+  "dec": 11,
+  "won": 9,
+  "pred": 0.7948,
+  "u_best": 0.62,
+  "n_own": 11,
+  "u_own": 0.62
  }
 }
