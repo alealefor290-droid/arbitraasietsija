@@ -386,7 +386,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796875252,
+ "updated": 1796878853,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -394,9 +394,9 @@
    "sent": 0,
    "nclv": 13,
    "clv": -0.0409,
-   "settled": 5,
-   "hit": 0.4,
-   "roi": 0.37,
+   "settled": 6,
+   "hit": 0.5,
+   "roi": 0.4683,
    "muted": false
   },
   "value:konsensus": {
@@ -412,7 +412,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 106,
+   "n": 108,
    "sent": 0,
    "nclv": 38,
    "clv": 0.006,
@@ -488,7 +488,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796875252,
+ "tipstats_t": 1796878853,
  "calib": [
   {
    "lo": 0.0,
@@ -517,9 +517,9 @@
   {
    "lo": 0.55,
    "hi": 0.7,
-   "n": 6,
-   "p": 0.5879,
-   "hit": 0.6667,
+   "n": 7,
+   "p": 0.5842,
+   "hit": 0.7143,
    "k": 1.0
   },
   {
@@ -544,10 +544,10 @@
    },
    "2026-12-10": {
     "n": 81,
-    "w": 10,
+    "w": 11,
     "l": 42,
-    "hit": 0.192,
-    "u": -20.43,
+    "hit": 0.208,
+    "u": -19.47,
     "clv": 0.062,
     "sent": 0
    }
@@ -571,10 +571,10 @@
    },
    "Koripallo": {
     "n": 18,
-    "w": 3,
+    "w": 4,
     "l": 12,
-    "hit": 0.2,
-    "u": -6.35,
+    "hit": 0.25,
+    "u": -5.39,
     "clv": -0.0324
    }
   },
@@ -589,6 +589,18 @@
     "k": "value",
     "s": "2026-12-10T02:00:00Z",
     "f": "80–58",
+    "sent": 0
+   },
+   {
+    "e": "Fresno State Bulldogs – Cal State Northridge Matadors",
+    "pick": "Fresno State Bulldogs",
+    "odds": 1.96,
+    "book": "Paf",
+    "r": "won",
+    "clv": 0.0878,
+    "k": "value",
+    "s": "2026-12-10T02:00:00Z",
+    "f": "89–75",
     "sent": 0
    },
    {
@@ -1040,18 +1052,6 @@
     "pick": "American University Eagles",
     "odds": 8.5,
     "book": "Paf",
-    "r": "lost",
-    "clv": -0.1374,
-    "k": "move",
-    "s": "2026-12-10T00:00:00Z",
-    "f": "88–67",
-    "sent": 0
-   },
-   {
-    "e": "George Washington Revolutionaries – American University Eagles",
-    "pick": "American University Eagles",
-    "odds": 8.5,
-    "book": "LeoVegas",
     "r": "lost",
     "clv": -0.1374,
     "k": "move",
