@@ -434,14 +434,14 @@
    "players": []
   }
  },
- "updated": 1796923523,
+ "updated": 1796927129,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
    "n": 26,
    "sent": 0,
-   "nclv": 13,
-   "clv": -0.0409,
+   "nclv": 15,
+   "clv": -0.0146,
    "settled": 7,
    "hit": 0.429,
    "roi": 0.2586,
@@ -460,10 +460,10 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 185,
+   "n": 194,
    "sent": 0,
-   "nclv": 42,
-   "clv": 0.012,
+   "nclv": 62,
+   "clv": 0.0244,
    "settled": 24,
    "hit": 0.208,
    "roi": -0.2604,
@@ -482,7 +482,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 181,
+   "n": 187,
    "sent": 0,
    "nclv": 101,
    "clv": 0.1521,
@@ -493,7 +493,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 61,
+   "n": 62,
    "sent": 0,
    "nclv": 25,
    "clv": 0.058,
@@ -504,7 +504,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 93,
+   "n": 94,
    "sent": 0,
    "nclv": 48,
    "clv": 0.0664,
@@ -515,7 +515,7 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 33,
+   "n": 36,
    "sent": 0,
    "nclv": 30,
    "clv": 0.0115,
@@ -536,7 +536,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796923523,
+ "tipstats_t": 1796927129,
  "calib": [
   {
    "lo": 0.0,
@@ -591,23 +591,23 @@
     "sent": 0
    },
    "2026-12-10": {
-    "n": 85,
+    "n": 107,
     "w": 13,
     "l": 60,
     "hit": 0.178,
     "u": -33.87,
-    "clv": 0.0623,
+    "clv": 0.0619,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 66,
+    "n": 87,
     "w": 5,
     "l": 5,
     "hit": 0.5,
     "u": 7.33,
-    "clv": 0.0177
+    "clv": 0.0277
    },
    "Jääkiekko": {
     "n": 197,
@@ -618,12 +618,12 @@
     "clv": 0.1095
    },
    "Koripallo": {
-    "n": 18,
+    "n": 19,
     "w": 4,
     "l": 13,
     "hit": 0.235,
     "u": -6.39,
-    "clv": -0.0324
+    "clv": -0.0263
    }
   },
   "recent": [
