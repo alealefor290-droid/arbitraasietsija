@@ -434,7 +434,7 @@
    "players": []
   }
  },
- "updated": 1796967041,
+ "updated": 1796967945,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -462,8 +462,8 @@
    "label": "Arvoveto · pörssi",
    "n": 229,
    "sent": 0,
-   "nclv": 94,
-   "clv": 0.0499,
+   "nclv": 95,
+   "clv": 0.0503,
    "settled": 79,
    "hit": 0.152,
    "roi": -0.3562,
@@ -536,7 +536,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796967041,
+ "tipstats_t": 1796967945,
  "calib": [
   {
    "lo": 0.0,
@@ -600,23 +600,23 @@
     "sent": 0
    },
    "2026-12-11": {
-    "n": 203,
+    "n": 204,
     "w": 40,
     "l": 159,
     "hit": 0.201,
     "u": -65.24,
-    "clv": 0.1044,
+    "clv": 0.1043,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 122,
+    "n": 123,
     "w": 9,
     "l": 37,
     "hit": 0.196,
     "u": -2.17,
-    "clv": 0.0592
+    "clv": 0.0595
    },
    "Jääkiekko": {
     "n": 396,
@@ -1883,7 +1883,9 @@
      "mine": 1.43,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null
+     "result": "lost",
+     "final": "119–120",
+     "src": "ESPN"
     },
     {
      "event": "AZ Alkmaar – SK Sturm Graz",
@@ -2086,12 +2088,12 @@
  },
  "likely_sum": {
   "n": 47,
-  "open": 13,
-  "dec": 34,
+  "open": 12,
+  "dec": 35,
   "won": 19,
-  "pred": 0.7792,
-  "u_best": -8.1,
-  "n_own": 34,
-  "u_own": -8.15
+  "pred": 0.7765,
+  "u_best": -9.1,
+  "n_own": 35,
+  "u_own": -9.15
  }
 }
