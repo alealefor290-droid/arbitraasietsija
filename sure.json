@@ -462,11 +462,11 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797015657,
+ "updated": 1797019526,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 34,
+   "n": 36,
    "sent": 0,
    "nclv": 17,
    "clv": -0.0077,
@@ -477,7 +477,7 @@
   },
   "value:konsensus": {
    "label": "Arvoveto · konsensus",
-   "n": 37,
+   "n": 38,
    "sent": 0,
    "nclv": 20,
    "clv": 0.1329,
@@ -488,10 +488,10 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 266,
+   "n": 270,
    "sent": 0,
-   "nclv": 107,
-   "clv": 0.043,
+   "nclv": 119,
+   "clv": 0.0408,
    "settled": 79,
    "hit": 0.152,
    "roi": -0.3562,
@@ -521,7 +521,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 108,
+   "n": 111,
    "sent": 0,
    "nclv": 90,
    "clv": 0.0637,
@@ -532,7 +532,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 117,
+   "n": 119,
    "sent": 0,
    "nclv": 106,
    "clv": 0.0663,
@@ -543,7 +543,7 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 72,
+   "n": 80,
    "sent": 0,
    "nclv": 58,
    "clv": 0.0209,
@@ -564,7 +564,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1797015657,
+ "tipstats_t": 1797019526,
  "calib": [
   {
    "lo": 0.0,
@@ -628,23 +628,23 @@
     "sent": 0
    },
    "2026-12-11": {
-    "n": 313,
+    "n": 325,
     "w": 62,
     "l": 188,
     "hit": 0.248,
     "u": -17.93,
-    "clv": 0.089,
+    "clv": 0.0864,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 154,
+    "n": 165,
     "w": 9,
     "l": 37,
     "hit": 0.196,
     "u": -2.17,
-    "clv": 0.0401
+    "clv": 0.0384
    },
    "Jääkiekko": {
     "n": 473,
@@ -655,12 +655,12 @@
     "clv": 0.1065
    },
    "Koripallo": {
-    "n": 28,
+    "n": 29,
     "w": 8,
     "l": 18,
     "hit": 0.308,
     "u": -6.53,
-    "clv": 0.0029
+    "clv": 0.0062
    }
   },
   "recent": [
