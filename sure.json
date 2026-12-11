@@ -462,7 +462,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797020429,
+ "updated": 1797022522,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -488,10 +488,10 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 270,
+   "n": 272,
    "sent": 0,
-   "nclv": 119,
-   "clv": 0.0408,
+   "nclv": 121,
+   "clv": 0.0419,
    "settled": 79,
    "hit": 0.152,
    "roi": -0.3562,
@@ -532,7 +532,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 121,
+   "n": 122,
    "sent": 0,
    "nclv": 106,
    "clv": 0.0663,
@@ -564,7 +564,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1797020429,
+ "tipstats_t": 1797022522,
  "calib": [
   {
    "lo": 0.0,
@@ -628,23 +628,23 @@
     "sent": 0
    },
    "2026-12-11": {
-    "n": 325,
+    "n": 327,
     "w": 62,
     "l": 188,
     "hit": 0.248,
     "u": -17.93,
-    "clv": 0.0864,
+    "clv": 0.0865,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 165,
+    "n": 167,
     "w": 9,
     "l": 37,
     "hit": 0.196,
     "u": -2.17,
-    "clv": 0.0384
+    "clv": 0.0392
    },
    "Jääkiekko": {
     "n": 473,
@@ -2254,9 +2254,11 @@
      "mine": 1.75,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "won",
      "key": "total|ft|2.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "1–1",
+     "src": "ESPN"
     },
     {
      "event": "Almeria – Albacete Balompié",
@@ -2294,9 +2296,11 @@
      "mine": 1.85,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "lost",
      "key": "total|ft|2.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "2–2",
+     "src": "ESPN"
     },
     {
      "event": "AS Eupen – KAA Gent B",
@@ -2448,19 +2452,21 @@
      "mine": 1.56,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null
+     "result": "lost",
+     "final": "1–1",
+     "src": "ESPN"
     }
    ]
   }
  },
  "likely_sum": {
   "n": 64,
-  "open": 25,
-  "dec": 39,
-  "won": 20,
-  "pred": 0.7703,
-  "u_best": -11.7,
-  "n_own": 39,
-  "u_own": -11.75
+  "open": 22,
+  "dec": 42,
+  "won": 21,
+  "pred": 0.7659,
+  "u_best": -12.95,
+  "n_own": 42,
+  "u_own": -13.0
  }
 }
