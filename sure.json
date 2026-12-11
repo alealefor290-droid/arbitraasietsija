@@ -462,14 +462,14 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797007232,
+ "updated": 1797010836,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
    "n": 33,
    "sent": 0,
-   "nclv": 16,
-   "clv": -0.0157,
+   "nclv": 17,
+   "clv": -0.0077,
    "settled": 7,
    "hit": 0.429,
    "roi": 0.2586,
@@ -477,7 +477,7 @@
   },
   "value:konsensus": {
    "label": "Arvoveto · konsensus",
-   "n": 31,
+   "n": 33,
    "sent": 0,
    "nclv": 20,
    "clv": 0.1329,
@@ -488,7 +488,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 258,
+   "n": 260,
    "sent": 0,
    "nclv": 104,
    "clv": 0.044,
@@ -564,7 +564,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1797007232,
+ "tipstats_t": 1797010836,
  "calib": [
   {
    "lo": 0.0,
@@ -628,12 +628,12 @@
     "sent": 0
    },
    "2026-12-11": {
-    "n": 306,
+    "n": 307,
     "w": 40,
     "l": 159,
     "hit": 0.201,
     "u": -65.24,
-    "clv": 0.0898,
+    "clv": 0.0899,
     "sent": 0
    }
   },
@@ -655,12 +655,12 @@
     "clv": 0.1074
    },
    "Koripallo": {
-    "n": 27,
+    "n": 28,
     "w": 7,
     "l": 18,
     "hit": 0.28,
     "u": -7.83,
-    "clv": -0.0015
+    "clv": 0.0029
    }
   },
   "recent": [
