@@ -462,7 +462,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797019526,
+ "updated": 1797020429,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -532,7 +532,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 119,
+   "n": 121,
    "sent": 0,
    "nclv": 106,
    "clv": 0.0663,
@@ -543,7 +543,7 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 80,
+   "n": 84,
    "sent": 0,
    "nclv": 58,
    "clv": 0.0209,
@@ -564,7 +564,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1797019526,
+ "tipstats_t": 1797020429,
  "calib": [
   {
    "lo": 0.0,
@@ -2212,9 +2212,11 @@
      "mine": 2.17,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "lost",
      "key": "total|ft|2.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "0–5",
+     "src": "ESPN"
     },
     {
      "event": "AJ Auxerre – Toulouse FC",
@@ -2453,12 +2455,12 @@
  },
  "likely_sum": {
   "n": 64,
-  "open": 26,
-  "dec": 38,
+  "open": 25,
+  "dec": 39,
   "won": 20,
-  "pred": 0.7684,
-  "u_best": -10.7,
-  "n_own": 38,
-  "u_own": -10.75
+  "pred": 0.7703,
+  "u_best": -11.7,
+  "n_own": 39,
+  "u_own": -11.75
  }
 }
