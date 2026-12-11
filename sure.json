@@ -462,11 +462,11 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796992254,
+ "updated": 1796996124,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 29,
+   "n": 31,
    "sent": 0,
    "nclv": 16,
    "clv": -0.0157,
@@ -477,7 +477,7 @@
   },
   "value:konsensus": {
    "label": "Arvoveto · konsensus",
-   "n": 30,
+   "n": 31,
    "sent": 0,
    "nclv": 20,
    "clv": 0.1329,
@@ -488,10 +488,10 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 251,
+   "n": 253,
    "sent": 0,
-   "nclv": 102,
-   "clv": 0.0452,
+   "nclv": 104,
+   "clv": 0.044,
    "settled": 79,
    "hit": 0.152,
    "roi": -0.3562,
@@ -510,7 +510,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 223,
+   "n": 226,
    "sent": 0,
    "nclv": 177,
    "clv": 0.1502,
@@ -521,7 +521,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 100,
+   "n": 103,
    "sent": 0,
    "nclv": 60,
    "clv": 0.0638,
@@ -532,7 +532,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 108,
+   "n": 109,
    "sent": 0,
    "nclv": 106,
    "clv": 0.0663,
@@ -545,8 +545,8 @@
    "label": "Kerroin jäljessä · pörssi",
    "n": 63,
    "sent": 0,
-   "nclv": 49,
-   "clv": 0.0229,
+   "nclv": 55,
+   "clv": 0.0184,
    "settled": 10,
    "hit": 0.1,
    "roi": -0.815,
@@ -554,7 +554,7 @@
   },
   "move:ennustemarkkina": {
    "label": "Kerroin jäljessä · ennustemarkkina",
-   "n": 6,
+   "n": 9,
    "sent": 0,
    "nclv": 3,
    "clv": -0.0265,
@@ -564,7 +564,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796992254,
+ "tipstats_t": 1796996124,
  "calib": [
   {
    "lo": 0.0,
@@ -628,23 +628,23 @@
     "sent": 0
    },
    "2026-12-11": {
-    "n": 220,
+    "n": 228,
     "w": 40,
     "l": 159,
     "hit": 0.201,
     "u": -65.24,
-    "clv": 0.0888,
+    "clv": 0.0847,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 139,
+    "n": 147,
     "w": 9,
     "l": 37,
     "hit": 0.196,
     "u": -2.17,
-    "clv": 0.0417
+    "clv": 0.0384
    },
    "Jääkiekko": {
     "n": 396,
