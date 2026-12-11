@@ -462,7 +462,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797014731,
+ "updated": 1797015037,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -470,9 +470,9 @@
    "sent": 0,
    "nclv": 17,
    "clv": -0.0077,
-   "settled": 7,
-   "hit": 0.429,
-   "roi": 0.2586,
+   "settled": 8,
+   "hit": 0.5,
+   "roi": 0.3887,
    "muted": false
   },
   "value:konsensus": {
@@ -488,7 +488,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 265,
+   "n": 266,
    "sent": 0,
    "nclv": 107,
    "clv": 0.043,
@@ -503,9 +503,9 @@
    "sent": 0,
    "nclv": 12,
    "clv": 0.0618,
-   "settled": 6,
-   "hit": 0.333,
-   "roi": -0.2533,
+   "settled": 7,
+   "hit": 0.286,
+   "roi": -0.36,
    "muted": false
   },
   "player:malli": {
@@ -514,9 +514,9 @@
    "sent": 0,
    "nclv": 216,
    "clv": 0.1496,
-   "settled": 156,
-   "hit": 0.147,
-   "roi": -0.1814,
+   "settled": 160,
+   "hit": 0.163,
+   "roi": -0.0519,
    "muted": false
   },
   "prop:muut kertoimet": {
@@ -525,9 +525,9 @@
    "sent": 0,
    "nclv": 90,
    "clv": 0.0637,
-   "settled": 61,
-   "hit": 0.295,
-   "roi": -0.1074,
+   "settled": 67,
+   "hit": 0.269,
+   "roi": -0.1873,
    "muted": false
   },
   "player:muut kertoimet": {
@@ -543,7 +543,7 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 65,
+   "n": 69,
    "sent": 0,
    "nclv": 58,
    "clv": 0.0209,
@@ -564,31 +564,31 @@
    "muted": false
   }
  },
- "tipstats_t": 1797014731,
+ "tipstats_t": 1797015037,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 289,
-   "p": 0.2014,
-   "hit": 0.1107,
+   "n": 293,
+   "p": 0.2007,
+   "hit": 0.1195,
    "k": 0.85
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 112,
-   "p": 0.3563,
-   "hit": 0.375,
-   "k": 1.0277
+   "n": 119,
+   "p": 0.356,
+   "hit": 0.3529,
+   "k": 0.9954
   },
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 41,
-   "p": 0.4974,
-   "hit": 0.439,
-   "k": 0.9659
+   "n": 42,
+   "p": 0.4964,
+   "hit": 0.4524,
+   "k": 0.9738
   },
   {
    "lo": 0.55,
@@ -629,10 +629,10 @@
    },
    "2026-12-11": {
     "n": 310,
-    "w": 40,
-    "l": 159,
-    "hit": 0.201,
-    "u": -65.24,
+    "w": 44,
+    "l": 167,
+    "hit": 0.209,
+    "u": -50.94,
     "clv": 0.089,
     "sent": 0
    }
@@ -648,22 +648,166 @@
    },
    "Jääkiekko": {
     "n": 473,
-    "w": 75,
-    "l": 297,
-    "hit": 0.202,
-    "u": -96.13,
+    "w": 78,
+    "l": 305,
+    "hit": 0.204,
+    "u": -83.13,
     "clv": 0.1065
    },
    "Koripallo": {
     "n": 28,
-    "w": 7,
+    "w": 8,
     "l": 18,
-    "hit": 0.28,
-    "u": -7.83,
+    "hit": 0.308,
+    "u": -6.53,
     "clv": 0.0029
    }
   },
   "recent": [
+   {
+    "e": "UTSA Roadrunners – Denver Pioneers",
+    "pick": "Denver Pioneers",
+    "odds": 2.3,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.1214,
+    "k": "value",
+    "s": "2026-12-11T17:00:00Z",
+    "f": "73–81",
+    "sent": 0
+   },
+   {
+    "e": "Pelicans – HPK",
+    "pick": "Alle 3.5 (Maalit yli/alle 3.5 (varsinainen peliaika))",
+    "odds": 3.4,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0674,
+    "k": "prop",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "1–4 (vp)",
+    "sent": 0
+   },
+   {
+    "e": "Pelicans – HPK",
+    "pick": "Alle 3.5 (Maalit yli/alle 3.5 (sis. jatkoajan))",
+    "odds": 3.4,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0674,
+    "k": "prop",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "1–4",
+    "sent": 0
+   },
+   {
+    "e": "Pelicans – HPK",
+    "pick": "Yli 5.5 (Maalit yli/alle 5.5 (sis. jatkoajan))",
+    "odds": 2.75,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0656,
+    "k": "prop",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "1–4",
+    "sent": 0
+   },
+   {
+    "e": "Pelicans – HPK",
+    "pick": "Yli 5.5 (Maalit yli/alle 5.5 (varsinainen peliaika))",
+    "odds": 2.75,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0656,
+    "k": "prop",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "1–4 (vp)",
+    "sent": 0
+   },
+   {
+    "e": "Pelicans – HPK",
+    "pick": "Alle 4.5 (Maalit yli/alle 4.5 (sis. jatkoajan))",
+    "odds": 2.55,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0581,
+    "k": "prop",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "1–4",
+    "sent": 0
+   },
+   {
+    "e": "Pelicans – HPK",
+    "pick": "Pelicans -1.5 (Tasoitus (varsinainen peliaika))",
+    "odds": 3.15,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0203,
+    "k": "prop",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "1–4 (vp)",
+    "sent": 0
+   },
+   {
+    "e": "Lukko – Ässät",
+    "pick": "Arttu Alasiurua (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 7.25,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": 0.1417,
+    "k": "player",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "1 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Lukko – Ässät",
+    "pick": "Henri Ikonen (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 6.75,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1041,
+    "k": "player",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Pelicans – HPK",
+    "pick": "Joonas Oden (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 10,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.2938,
+    "k": "player",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "2 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Lukko – Ässät",
+    "pick": "Lukko -2.5 (Tasoitus (sis. jatkoajan))",
+    "odds": 3.45,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0421,
+    "k": "prop",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "1–4",
+    "sent": 0
+   },
+   {
+    "e": "Pelicans – HPK",
+    "pick": "Olli Korhonen (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 6.75,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": 0.0896,
+    "k": "player",
+    "s": "2026-12-11T16:30:00Z",
+    "f": "1 maalia",
+    "sent": 0
+   },
    {
     "e": "Seattle Kraken – Washington Capitals",
     "pick": "Tasapeli",
@@ -995,150 +1139,6 @@
     "book": "Veikkaus",
     "r": "lost",
     "clv": 0.1013,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "0 syöttöä",
-    "sent": 0
-   },
-   {
-    "e": "Utah Mammoth – St Louis Blues",
-    "pick": "Dylan Guenther alle 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 2.15,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.043,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Utah Mammoth – St Louis Blues",
-    "pick": "Dylan Guenther yli 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 1.79,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0401,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Utah Mammoth – St Louis Blues",
-    "pick": "Philip Broberg (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 6.25,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1734,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Paul Cotter (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 7.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1708,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Vancouver Canucks alle 1.5 (Vancouver Canucks: maalit yli/alle 1.5 (sis. jatkoajan))",
-    "odds": 3.45,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0886,
-    "k": "prop",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Steven Stamkos 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
-    "odds": 2.9,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0967,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "3 pistettä",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Vancouver Canucks +1.5 (Tasoitus (sis. jatkoajan))",
-    "odds": 1.98,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0609,
-    "k": "prop",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Nashville Predators -1.5 (Tasoitus (sis. jatkoajan))",
-    "odds": 2.05,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0654,
-    "k": "prop",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Nashville Predators yli 4.5 (Nashville Predators: maalit yli/alle 4.5 (sis. jatkoajan))",
-    "odds": 2.7,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0469,
-    "k": "prop",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Vancouver Canucks yli 3.5 (Vancouver Canucks: maalit yli/alle 3.5 (sis. jatkoajan))",
-    "odds": 3.45,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0296,
-    "k": "prop",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Steven Stamkos 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
-    "odds": 2.2,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.055,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "3 syöttöä",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Nils Hoglander 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
-    "odds": 3.3,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.1027,
     "k": "player",
     "s": "2026-12-11T02:00:00Z",
     "f": "0 syöttöä",
@@ -2402,7 +2402,9 @@
      "mine": 1.46,
      "mine_book": "Veikkaus",
      "cls": "C",
-     "result": null
+     "result": "lost",
+     "final": "1–4",
+     "src": "Liiga"
     },
     {
      "event": "GC Mascara – ASM Oran",
@@ -2447,12 +2449,12 @@
  },
  "likely_sum": {
   "n": 64,
-  "open": 29,
-  "dec": 35,
+  "open": 28,
+  "dec": 36,
   "won": 19,
-  "pred": 0.7765,
-  "u_best": -9.1,
-  "n_own": 35,
-  "u_own": -9.15
+  "pred": 0.7734,
+  "u_best": -10.1,
+  "n_own": 36,
+  "u_own": -10.15
  }
 }
