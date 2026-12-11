@@ -462,7 +462,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797024642,
+ "updated": 1797024922,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -492,9 +492,9 @@
    "sent": 0,
    "nclv": 121,
    "clv": 0.0419,
-   "settled": 80,
-   "hit": 0.15,
-   "roi": -0.3643,
+   "settled": 81,
+   "hit": 0.16,
+   "roi": -0.324,
    "muted": false
   },
   "prop:pörssi": {
@@ -510,7 +510,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 233,
+   "n": 237,
    "sent": 0,
    "nclv": 216,
    "clv": 0.1496,
@@ -521,7 +521,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 111,
+   "n": 113,
    "sent": 0,
    "nclv": 90,
    "clv": 0.0637,
@@ -564,14 +564,14 @@
    "muted": false
   }
  },
- "tipstats_t": 1797024642,
+ "tipstats_t": 1797024922,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 310,
-   "p": 0.2034,
-   "hit": 0.1452,
+   "n": 311,
+   "p": 0.2036,
+   "hit": 0.1479,
    "k": 0.85
   },
   {
@@ -629,10 +629,10 @@
    },
    "2026-12-11": {
     "n": 327,
-    "w": 62,
+    "w": 63,
     "l": 189,
-    "hit": 0.247,
-    "u": -18.93,
+    "hit": 0.25,
+    "u": -16.03,
     "clv": 0.0865,
     "sent": 0
    }
@@ -640,10 +640,10 @@
   "sports": {
    "Jalkapallo": {
     "n": 167,
-    "w": 9,
+    "w": 10,
     "l": 38,
-    "hit": 0.191,
-    "u": -3.17,
+    "hit": 0.208,
+    "u": -0.27,
     "clv": 0.0392
    },
    "Jääkiekko": {
@@ -664,6 +664,18 @@
    }
   },
   "recent": [
+   {
+    "e": "Auxerre – Toulouse",
+    "pick": "Tasapeli",
+    "odds": 3.9,
+    "book": "1xBet",
+    "r": "won",
+    "clv": 0.047,
+    "k": "value",
+    "s": "2026-12-11T19:45:00Z",
+    "f": "1–1",
+    "sent": 0
+   },
    {
     "e": "Almeria – Albacete Balompié",
     "pick": "Albacete Balompié",
@@ -1127,18 +1139,6 @@
     "book": "Veikkaus",
     "r": "won",
     "clv": 0.0478,
-    "k": "prop",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "4–1",
-    "sent": 0
-   },
-   {
-    "e": "SaiPa – KalPa",
-    "pick": "KalPa yli 2.5 (KalPa: maalit yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 2.28,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0468,
     "k": "prop",
     "s": "2026-12-11T16:30:00Z",
     "f": "4–1",
@@ -2234,9 +2234,11 @@
      "mine": 2.06,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "won",
      "key": "total|ft|2.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "1–1",
+     "src": "ESPN"
     },
     {
      "event": "Nancy – Clermont",
@@ -2463,12 +2465,12 @@
  },
  "likely_sum": {
   "n": 64,
-  "open": 21,
-  "dec": 43,
-  "won": 21,
-  "pred": 0.7656,
-  "u_best": -13.95,
-  "n_own": 43,
-  "u_own": -14.0
+  "open": 20,
+  "dec": 44,
+  "won": 22,
+  "pred": 0.7655,
+  "u_best": -12.89,
+  "n_own": 44,
+  "u_own": -12.94
  }
 }
