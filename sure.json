@@ -434,7 +434,7 @@
    "players": []
   }
  },
- "updated": 1796944229,
+ "updated": 1796947913,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -451,8 +451,8 @@
    "label": "Arvoveto · konsensus",
    "n": 28,
    "sent": 0,
-   "nclv": 5,
-   "clv": 0.1112,
+   "nclv": 14,
+   "clv": 0.1366,
    "settled": 5,
    "hit": 0.2,
    "roi": -0.612,
@@ -460,13 +460,13 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 222,
+   "n": 223,
    "sent": 0,
-   "nclv": 91,
-   "clv": 0.051,
-   "settled": 60,
-   "hit": 0.15,
-   "roi": -0.2625,
+   "nclv": 92,
+   "clv": 0.0508,
+   "settled": 62,
+   "hit": 0.161,
+   "roi": -0.2479,
    "muted": false
   },
   "prop:pörssi": {
@@ -484,8 +484,8 @@
    "label": "Pelaajaveto · malli",
    "n": 204,
    "sent": 0,
-   "nclv": 101,
-   "clv": 0.1521,
+   "nclv": 160,
+   "clv": 0.1492,
    "settled": 83,
    "hit": 0.181,
    "roi": 0.0114,
@@ -493,10 +493,10 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 77,
+   "n": 78,
    "sent": 0,
-   "nclv": 25,
-   "clv": 0.058,
+   "nclv": 47,
+   "clv": 0.0649,
    "settled": 26,
    "hit": 0.308,
    "roi": -0.05,
@@ -506,8 +506,8 @@
    "label": "Pelaajaveto · muut kertoimet",
    "n": 104,
    "sent": 0,
-   "nclv": 48,
-   "clv": 0.0664,
+   "nclv": 91,
+   "clv": 0.0676,
    "settled": 46,
    "hit": 0.261,
    "roi": -0.2913,
@@ -515,11 +515,11 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 41,
+   "n": 42,
    "sent": 0,
    "nclv": 39,
    "clv": 0.0626,
-   "settled": 6,
+   "settled": 9,
    "hit": 0.0,
    "roi": -1.0,
    "muted": false
@@ -536,7 +536,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796944229,
+ "tipstats_t": 1796947913,
  "calib": [
   {
    "lo": 0.0,
@@ -549,10 +549,10 @@
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 63,
-   "p": 0.3579,
-   "hit": 0.3968,
-   "k": 1.042
+   "n": 64,
+   "p": 0.3592,
+   "hit": 0.4062,
+   "k": 1.0511
   },
   {
    "lo": 0.45,
@@ -565,9 +565,9 @@
   {
    "lo": 0.55,
    "hi": 0.7,
-   "n": 7,
-   "p": 0.5842,
-   "hit": 0.7143,
+   "n": 11,
+   "p": 0.5755,
+   "hit": 0.4545,
    "k": 1.0
   },
   {
@@ -592,11 +592,20 @@
    },
    "2026-12-10": {
     "n": 146,
-    "w": 17,
-    "l": 92,
-    "hit": 0.156,
-    "u": -43.37,
+    "w": 18,
+    "l": 96,
+    "hit": 0.158,
+    "u": -45.99,
     "clv": 0.0817,
+    "sent": 0
+   },
+   "2026-12-11": {
+    "n": 142,
+    "w": 0,
+    "l": 0,
+    "hit": null,
+    "u": 0.0,
+    "clv": 0.108,
     "sent": 0
    }
   },
@@ -610,23 +619,83 @@
     "clv": 0.0602
    },
    "Jääkiekko": {
-    "n": 197,
+    "n": 338,
     "w": 37,
     "l": 139,
     "hit": 0.21,
     "u": -29.71,
-    "clv": 0.1095
+    "clv": 0.1091
    },
    "Koripallo": {
-    "n": 24,
-    "w": 4,
-    "l": 13,
-    "hit": 0.235,
-    "u": -6.39,
-    "clv": -0.0078
+    "n": 25,
+    "w": 5,
+    "l": 17,
+    "hit": 0.227,
+    "u": -9.01,
+    "clv": -0.006
    }
   },
   "recent": [
+   {
+    "e": "Portland Pilots – Lamar Cardinals",
+    "pick": "Portland Pilots",
+    "odds": 2.38,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0246,
+    "k": "value",
+    "s": "2026-12-10T21:00:00Z",
+    "f": "88–79",
+    "sent": 0
+   },
+   {
+    "e": "Portland Pilots – Lamar Cardinals",
+    "pick": "Lamar Cardinals",
+    "odds": 1.89,
+    "book": "Paf",
+    "r": "lost",
+    "clv": 0.0763,
+    "k": "value",
+    "s": "2026-12-10T21:00:00Z",
+    "f": "88–79",
+    "sent": 0
+   },
+   {
+    "e": "Portland Pilots – Lamar Cardinals",
+    "pick": "Lamar Cardinals",
+    "odds": 1.89,
+    "book": "Paf",
+    "r": "lost",
+    "clv": 0.0763,
+    "k": "move",
+    "s": "2026-12-10T21:00:00Z",
+    "f": "88–79",
+    "sent": 0
+   },
+   {
+    "e": "Portland Pilots – Lamar Cardinals",
+    "pick": "Lamar Cardinals",
+    "odds": 1.88,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0706,
+    "k": "move",
+    "s": "2026-12-10T21:00:00Z",
+    "f": "88–79",
+    "sent": 0
+   },
+   {
+    "e": "Portland Pilots – Lamar Cardinals",
+    "pick": "Lamar Cardinals",
+    "odds": 1.87,
+    "book": "LeoVegas",
+    "r": "lost",
+    "clv": 0.0649,
+    "k": "move",
+    "s": "2026-12-10T21:00:00Z",
+    "f": "88–79",
+    "sent": 0
+   },
    {
     "e": "Olympique Lyonnais – Union Saint-Gilloise",
     "pick": "Tasapeli",
@@ -1045,66 +1114,6 @@
     "k": "value",
     "s": "2026-12-10T17:45:00Z",
     "f": "1–0",
-    "sent": 0
-   },
-   {
-    "e": "AZ Alkmaar – SK Sturm Graz",
-    "pick": "SK Sturm Graz",
-    "odds": 7.0,
-    "book": "Unibet (SE)",
-    "r": "lost",
-    "clv": 0.1007,
-    "k": "value",
-    "s": "2026-12-10T17:45:00Z",
-    "f": "1–0",
-    "sent": 0
-   },
-   {
-    "e": "Nevada Wolf Pack – Loyola Marymount Lions",
-    "pick": "Loyola Marymount Lions",
-    "odds": 8.0,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": -0.1177,
-    "k": "value",
-    "s": "2026-12-10T03:00:00Z",
-    "f": "78–68",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Mats Zuccarello (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.2134,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Andre Lee (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 7.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1338,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Los Angeles Kings – San José Sharks",
-    "pick": "Michael Misa (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.75,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0958,
-    "k": "player",
-    "s": "2026-12-10T02:30:00Z",
-    "f": "0 maalia",
     "sent": 0
    }
   ]
