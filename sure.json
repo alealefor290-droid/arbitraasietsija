@@ -434,14 +434,15 @@
    "players": []
   },
   "2026-12-11": {
-   "locked": 1796976055,
+   "locked": 1796976322,
    "picks": [],
    "v": 3,
    "specials": [],
-   "players": []
+   "players": [],
+   "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796976055,
+ "updated": 1796976322,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -543,7 +544,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796976055,
+ "tipstats_t": 1796976322,
  "calib": [
   {
    "lo": 0.0,
