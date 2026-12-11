@@ -462,7 +462,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796984439,
+ "updated": 1796988334,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -488,7 +488,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 240,
+   "n": 244,
    "sent": 0,
    "nclv": 98,
    "clv": 0.0444,
@@ -499,7 +499,7 @@
   },
   "prop:pörssi": {
    "label": "Erikoisveto · pörssi",
-   "n": 13,
+   "n": 15,
    "sent": 0,
    "nclv": 6,
    "clv": 0.0827,
@@ -510,7 +510,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 216,
+   "n": 221,
    "sent": 0,
    "nclv": 177,
    "clv": 0.1502,
@@ -521,7 +521,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 83,
+   "n": 98,
    "sent": 0,
    "nclv": 60,
    "clv": 0.0638,
@@ -543,7 +543,7 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 57,
+   "n": 60,
    "sent": 0,
    "nclv": 46,
    "clv": 0.0225,
@@ -564,7 +564,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796984439,
+ "tipstats_t": 1796988334,
  "calib": [
   {
    "lo": 0.0,
