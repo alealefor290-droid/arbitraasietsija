@@ -434,7 +434,7 @@
    "players": []
   }
  },
- "updated": 1796951729,
+ "updated": 1796955643,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -451,8 +451,8 @@
    "label": "Arvoveto · konsensus",
    "n": 28,
    "sent": 0,
-   "nclv": 14,
-   "clv": 0.1366,
+   "nclv": 18,
+   "clv": 0.1349,
    "settled": 5,
    "hit": 0.2,
    "roi": -0.612,
@@ -462,11 +462,11 @@
    "label": "Arvoveto · pörssi",
    "n": 226,
    "sent": 0,
-   "nclv": 93,
-   "clv": 0.0511,
-   "settled": 62,
-   "hit": 0.161,
-   "roi": -0.2479,
+   "nclv": 94,
+   "clv": 0.0499,
+   "settled": 63,
+   "hit": 0.175,
+   "roi": -0.2229,
    "muted": false
   },
   "prop:pörssi": {
@@ -482,10 +482,10 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 207,
+   "n": 209,
    "sent": 0,
-   "nclv": 160,
-   "clv": 0.1492,
+   "nclv": 174,
+   "clv": 0.1499,
    "settled": 83,
    "hit": 0.181,
    "roi": 0.0114,
@@ -495,8 +495,8 @@
    "label": "Erikoisveto · muut kertoimet",
    "n": 81,
    "sent": 0,
-   "nclv": 47,
-   "clv": 0.0649,
+   "nclv": 59,
+   "clv": 0.064,
    "settled": 26,
    "hit": 0.308,
    "roi": -0.05,
@@ -504,10 +504,10 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 105,
+   "n": 106,
    "sent": 0,
-   "nclv": 91,
-   "clv": 0.0676,
+   "nclv": 106,
+   "clv": 0.0663,
    "settled": 46,
    "hit": 0.261,
    "roi": -0.2913,
@@ -536,7 +536,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796951729,
+ "tipstats_t": 1796955643,
  "calib": [
   {
    "lo": 0.0,
@@ -557,9 +557,9 @@
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 21,
-   "p": 0.4982,
-   "hit": 0.3333,
+   "n": 22,
+   "p": 0.4961,
+   "hit": 0.3636,
    "k": 1.0
   },
   {
@@ -600,42 +600,54 @@
     "sent": 0
    },
    "2026-12-11": {
-    "n": 144,
-    "w": 0,
+    "n": 196,
+    "w": 1,
     "l": 0,
-    "hit": null,
-    "u": 0.0,
-    "clv": 0.1072,
+    "hit": 1.0,
+    "u": 1.33,
+    "clv": 0.1036,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 121,
+    "n": 122,
     "w": 9,
     "l": 37,
     "hit": 0.196,
     "u": -2.17,
-    "clv": 0.0602
+    "clv": 0.0592
    },
    "Jääkiekko": {
-    "n": 338,
+    "n": 389,
     "w": 37,
     "l": 139,
     "hit": 0.21,
     "u": -29.71,
-    "clv": 0.1091
+    "clv": 0.1075
    },
    "Koripallo": {
     "n": 27,
-    "w": 5,
+    "w": 6,
     "l": 17,
-    "hit": 0.227,
-    "u": -9.01,
+    "hit": 0.261,
+    "u": -7.68,
     "clv": -0.0015
    }
   },
   "recent": [
+   {
+    "e": "Delaware Fighting Blue Hens – William & Mary Tribe",
+    "pick": "Delaware Fighting Blue Hens",
+    "odds": 2.33,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0366,
+    "k": "value",
+    "s": "2026-12-11T00:00:00Z",
+    "f": "84–69",
+    "sent": 0
+   },
    {
     "e": "Portland Pilots – Lamar Cardinals",
     "pick": "Portland Pilots",
@@ -1099,18 +1111,6 @@
     "book": "Unibet",
     "r": "lost",
     "clv": 0.1007,
-    "k": "value",
-    "s": "2026-12-10T17:45:00Z",
-    "f": "1–0",
-    "sent": 0
-   },
-   {
-    "e": "AZ Alkmaar – SK Sturm Graz",
-    "pick": "SK Sturm Graz",
-    "odds": 7.02,
-    "book": "1xBet",
-    "r": "lost",
-    "clv": 0.1038,
     "k": "value",
     "s": "2026-12-10T17:45:00Z",
     "f": "1–0",
