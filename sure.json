@@ -434,7 +434,7 @@
    "players": []
   }
  },
- "updated": 1796963440,
+ "updated": 1796967041,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -453,20 +453,20 @@
    "sent": 0,
    "nclv": 20,
    "clv": 0.1329,
-   "settled": 17,
-   "hit": 0.059,
-   "roi": -0.8859,
+   "settled": 20,
+   "hit": 0.05,
+   "roi": -0.903,
    "muted": false
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 227,
+   "n": 229,
    "sent": 0,
    "nclv": 94,
    "clv": 0.0499,
-   "settled": 76,
-   "hit": 0.158,
-   "roi": -0.3308,
+   "settled": 79,
+   "hit": 0.152,
+   "roi": -0.3562,
    "muted": false
   },
   "prop:pörssi": {
@@ -482,13 +482,13 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 211,
+   "n": 212,
    "sent": 0,
    "nclv": 177,
    "clv": 0.1502,
-   "settled": 146,
-   "hit": 0.151,
-   "roi": -0.1527,
+   "settled": 156,
+   "hit": 0.147,
+   "roi": -0.1814,
    "muted": false
   },
   "prop:muut kertoimet": {
@@ -497,9 +497,9 @@
    "sent": 0,
    "nclv": 60,
    "clv": 0.0638,
-   "settled": 56,
-   "hit": 0.321,
-   "roi": -0.0277,
+   "settled": 61,
+   "hit": 0.295,
+   "roi": -0.1074,
    "muted": false
   },
   "player:muut kertoimet": {
@@ -508,14 +508,14 @@
    "sent": 0,
    "nclv": 106,
    "clv": 0.0663,
-   "settled": 95,
-   "hit": 0.316,
-   "roi": -0.1092,
+   "settled": 104,
+   "hit": 0.298,
+   "roi": -0.1656,
    "muted": false
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 42,
+   "n": 48,
    "sent": 0,
    "nclv": 40,
    "clv": 0.0619,
@@ -536,38 +536,38 @@
    "muted": false
   }
  },
- "tipstats_t": 1796963440,
+ "tipstats_t": 1796967041,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 267,
-   "p": 0.2,
-   "hit": 0.1199,
+   "n": 289,
+   "p": 0.2014,
+   "hit": 0.1107,
    "k": 0.85
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 106,
-   "p": 0.3566,
-   "hit": 0.3868,
-   "k": 1.0435
+   "n": 112,
+   "p": 0.3563,
+   "hit": 0.375,
+   "k": 1.0277
   },
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 40,
-   "p": 0.4977,
-   "hit": 0.425,
-   "k": 0.9583
+   "n": 41,
+   "p": 0.4974,
+   "hit": 0.439,
+   "k": 0.9659
   },
   {
    "lo": 0.55,
    "hi": 0.7,
-   "n": 16,
-   "p": 0.5746,
-   "hit": 0.4375,
+   "n": 17,
+   "p": 0.575,
+   "hit": 0.4118,
    "k": 1.0
   },
   {
@@ -601,10 +601,10 @@
    },
    "2026-12-11": {
     "n": 203,
-    "w": 38,
-    "l": 131,
-    "hit": 0.225,
-    "u": -41.39,
+    "w": 40,
+    "l": 159,
+    "hit": 0.201,
+    "u": -65.24,
     "clv": 0.1044,
     "sent": 0
    }
@@ -620,10 +620,10 @@
    },
    "Jääkiekko": {
     "n": 396,
-    "w": 73,
-    "l": 269,
-    "hit": 0.213,
-    "u": -72.28,
+    "w": 75,
+    "l": 297,
+    "hit": 0.202,
+    "u": -96.13,
     "clv": 0.1079
    },
    "Koripallo": {
@@ -636,6 +636,102 @@
    }
   },
   "recent": [
+   {
+    "e": "Seattle Kraken – Washington Capitals",
+    "pick": "Tasapeli",
+    "odds": 4.71,
+    "book": "1xBet",
+    "r": "lost",
+    "clv": 0.0034,
+    "k": "value",
+    "s": "2026-12-11T02:40:00Z",
+    "f": "3–6",
+    "sent": 0
+   },
+   {
+    "e": "Seattle Kraken – Washington Capitals",
+    "pick": "Seattle Kraken",
+    "odds": 3.5,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": 0.2252,
+    "k": "value",
+    "s": "2026-12-11T02:40:00Z",
+    "f": "3–6",
+    "sent": 0
+   },
+   {
+    "e": "Seattle Kraken – Washington Capitals",
+    "pick": "Tasapeli",
+    "odds": 4.7,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": null,
+    "k": "value",
+    "s": "2026-12-11T02:30:00Z",
+    "f": "3–6",
+    "sent": 0
+   },
+   {
+    "e": "Seattle Kraken – Washington Capitals",
+    "pick": "Boone Jenner (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 4,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.2595,
+    "k": "player",
+    "s": "2026-12-11T02:30:00Z",
+    "f": "2 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Seattle Kraken – Washington Capitals",
+    "pick": "Frederick Gaudreau (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 4.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1217,
+    "k": "player",
+    "s": "2026-12-11T02:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Seattle Kraken – Washington Capitals",
+    "pick": "Jacob Melanson (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 9.5,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.1139,
+    "k": "player",
+    "s": "2026-12-11T02:30:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Seattle Kraken – Washington Capitals",
+    "pick": "Washington Capitals alle 2.5 (Washington Capitals: maalit yli/alle 2.5 (sis. jatkoajan))",
+    "odds": 3.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0524,
+    "k": "prop",
+    "s": "2026-12-11T02:30:00Z",
+    "f": "3–6",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Tasapeli",
+    "odds": 4.52,
+    "book": "1xBet",
+    "r": "lost",
+    "clv": -0.0108,
+    "k": "value",
+    "s": "2026-12-11T02:10:00Z",
+    "f": "3–1",
+    "sent": 0
+   },
    {
     "e": "Vancouver Canucks – Nashville Predators",
     "pick": "Tasapeli",
@@ -670,6 +766,18 @@
     "k": "value",
     "s": "2026-12-11T02:10:00Z",
     "f": "1–5",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St. Louis Blues",
+    "pick": "Tasapeli",
+    "odds": 4.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": null,
+    "k": "value",
+    "s": "2026-12-11T02:05:00Z",
+    "f": "3–1",
     "sent": 0
    },
    {
@@ -709,6 +817,90 @@
     "sent": 0
    },
    {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Yegor Borikov (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 8.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.3686,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Kevin Stenlund (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 9.5,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0608,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Utah Mammoth alle 2.5 (Utah Mammoth: maalit yli/alle 2.5 (sis. jatkoajan))",
+    "odds": 2.6,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0522,
+    "k": "prop",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "3–1",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Jack McBain (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 7.85,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0726,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "St Louis Blues -1.5 (Tasoitus (sis. jatkoajan))",
+    "odds": 3.7,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": -0.016,
+    "k": "prop",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "3–1",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Pius Suter (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 6,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.2022,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Pavel Buchnevich (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 4.35,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0475,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
     "e": "Vancouver Canucks – Nashville Predators",
     "pick": "Adam Edstrom (Pelaaja tekee maalin (sis. jatkoajan))",
     "odds": 5.65,
@@ -718,6 +910,18 @@
     "k": "player",
     "s": "2026-12-11T02:00:00Z",
     "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Clayton Keller 2+ syöttöpistettä (Pelaajan syöttöpisteet 2+ (sis. jatkoajan))",
+    "odds": 4.2,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0415,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "1 syöttöä",
     "sent": 0
    },
    {
@@ -739,6 +943,66 @@
     "book": "Veikkaus",
     "r": "lost",
     "clv": 0.2474,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St. Louis Blues",
+    "pick": "Tasapeli",
+    "odds": 4.5,
+    "book": "LeoVegas",
+    "r": "lost",
+    "clv": null,
+    "k": "value",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "3–1",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Dimitri Simashev 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
+    "odds": 3,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.1013,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "0 syöttöä",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Dylan Guenther alle 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
+    "odds": 2.15,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": 0.043,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "1 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Dylan Guenther yli 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
+    "odds": 1.79,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0401,
+    "k": "player",
+    "s": "2026-12-11T02:00:00Z",
+    "f": "1 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "Utah Mammoth – St Louis Blues",
+    "pick": "Philip Broberg (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 6.25,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1734,
     "k": "player",
     "s": "2026-12-11T02:00:00Z",
     "f": "0 maalia",
@@ -850,270 +1114,6 @@
     "k": "player",
     "s": "2026-12-11T02:00:00Z",
     "f": "0 syöttöä",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Nashville Predators alle 2.5 (Nashville Predators: maalit yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 4,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1228,
-    "k": "prop",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Vancouver Canucks alle 2.5 (Vancouver Canucks: maalit yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 1.9,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.041,
-    "k": "prop",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Nils Hoglander (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1086,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Tasapeli",
-    "odds": 5.5,
-    "book": "LeoVegas",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Vancouver Canucks",
-    "odds": 4.9,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Vancouver Canucks",
-    "odds": 5.0,
-    "book": "LeoVegas",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Steven Stamkos yli 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 2.1,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.05,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "5 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Steven Stamkos alle 2.5 (Laukaukset maalia kohti yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 1.87,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0472,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "5 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Liam Öhgren 1+ syöttöpistettä (Pelaajan syöttöpisteet 1+ (sis. jatkoajan))",
-    "odds": 3.3,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0429,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "0 syöttöä",
-    "sent": 0
-   },
-   {
-    "e": "Vancouver Canucks – Nashville Predators",
-    "pick": "Reid Schaefer (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 6.75,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.07,
-    "k": "player",
-    "s": "2026-12-11T02:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Austin Peay Governors – Air Force Falcons",
-    "pick": "Air Force Falcons",
-    "odds": 4.25,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0746,
-    "k": "value",
-    "s": "2026-12-11T01:00:00Z",
-    "f": "76–68",
-    "sent": 0
-   },
-   {
-    "e": "Miami Heat – Cleveland Cavaliers",
-    "pick": "Miami Heat",
-    "odds": 1.85,
-    "book": "1xBet",
-    "r": "won",
-    "clv": 0.0367,
-    "k": "move",
-    "s": "2026-12-11T00:40:00Z",
-    "f": "139–89",
-    "sent": 0
-   },
-   {
-    "e": "Montréal Canadiens – Anaheim Ducks",
-    "pick": "Tasapeli",
-    "odds": 4.67,
-    "book": "1xBet",
-    "r": "lost",
-    "clv": 0.0064,
-    "k": "value",
-    "s": "2026-12-11T00:10:00Z",
-    "f": "3–4 (ja/vl)",
-    "sent": 0
-   },
-   {
-    "e": "Tampa Bay Lightning – Boston Bruins",
-    "pick": "Tasapeli",
-    "odds": 4.51,
-    "book": "1xBet",
-    "r": "lost",
-    "clv": 0.0282,
-    "k": "value",
-    "s": "2026-12-11T00:10:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Ottawa Senators – Vegas Golden Knights",
-    "pick": "Tasapeli",
-    "odds": 4.46,
-    "book": "1xBet",
-    "r": "lost",
-    "clv": 0.0335,
-    "k": "value",
-    "s": "2026-12-11T00:10:00Z",
-    "f": "5–2",
-    "sent": 0
-   },
-   {
-    "e": "Buffalo Sabres – Edmonton Oilers",
-    "pick": "Tasapeli",
-    "odds": 4.57,
-    "book": "1xBet",
-    "r": "lost",
-    "clv": 0.056,
-    "k": "value",
-    "s": "2026-12-11T00:10:00Z",
-    "f": "1–3",
-    "sent": 0
-   },
-   {
-    "e": "Winnipeg Jets – Chicago Blackhawks",
-    "pick": "Tasapeli",
-    "odds": 4.82,
-    "book": "1xBet",
-    "r": "lost",
-    "clv": 0.025,
-    "k": "value",
-    "s": "2026-12-11T00:10:00Z",
-    "f": "5–2",
-    "sent": 0
-   },
-   {
-    "e": "Winnipeg Jets – Chicago Blackhawks",
-    "pick": "Chicago Blackhawks",
-    "odds": 4.2,
-    "book": "Unibet (SE)",
-    "r": "lost",
-    "clv": 0.4067,
-    "k": "value",
-    "s": "2026-12-11T00:10:00Z",
-    "f": "5–2",
-    "sent": 0
-   },
-   {
-    "e": "Florida Panthers – Pittsburgh Penguins",
-    "pick": "Tasapeli",
-    "odds": 4.77,
-    "book": "1xBet",
-    "r": "lost",
-    "clv": 0.0052,
-    "k": "value",
-    "s": "2026-12-11T00:10:00Z",
-    "f": "2–0",
-    "sent": 0
-   },
-   {
-    "e": "Florida Panthers – Pittsburgh Penguins",
-    "pick": "Pittsburgh Penguins",
-    "odds": 3.65,
-    "book": "Unibet (SE)",
-    "r": "lost",
-    "clv": 0.3396,
-    "k": "value",
-    "s": "2026-12-11T00:10:00Z",
-    "f": "2–0",
-    "sent": 0
-   },
-   {
-    "e": "Tampa Bay Lightning – Boston Bruins",
-    "pick": "Tampa Bay Lightning",
-    "odds": 2.33,
-    "book": "Unibet (SE)",
-    "r": "lost",
-    "clv": 0.4563,
-    "k": "value",
-    "s": "2026-12-11T00:10:00Z",
-    "f": "1–5",
-    "sent": 0
-   },
-   {
-    "e": "Columbus Blue Jackets – Minnesota Wild",
-    "pick": "Tasapeli",
-    "odds": 4.4,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-11T00:05:00Z",
-    "f": "7–4",
     "sent": 0
    }
   ]
