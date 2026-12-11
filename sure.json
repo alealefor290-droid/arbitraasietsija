@@ -434,15 +434,73 @@
    "players": []
   },
   "2026-12-11": {
-   "locked": 1796976435,
+   "locked": 1796976631,
    "picks": [],
    "v": 3,
    "specials": [],
-   "players": [],
+   "players": [
+    {
+     "event": "Lukko – Ässät",
+     "home": "Lukko",
+     "away": "Ässät",
+     "start": "2026-12-11T16:30:00Z",
+     "league": "Liiga",
+     "key": "score|1|ot|saarela a",
+     "sel": "yes",
+     "market": "Pelaaja tekee maalin (sis. jatkoajan)",
+     "pick": "Antti Saarela",
+     "odds": 4.2,
+     "book": "Unibet",
+     "p": 0.3001,
+     "ev": 0.2604,
+     "ref": "Pelaajamalli + muut kertoimet",
+     "kind": "player",
+     "est": false,
+     "result": null
+    },
+    {
+     "event": "Pelicans – HPK",
+     "home": "Pelicans",
+     "away": "HPK",
+     "start": "2026-12-11T16:30:00Z",
+     "league": "Liiga",
+     "key": "score|1|ot|batna o",
+     "sel": "yes",
+     "market": "Pelaaja tekee maalin (sis. jatkoajan)",
+     "pick": "Oskars Batna",
+     "odds": 6,
+     "book": "Unibet",
+     "p": 0.1928,
+     "ev": 0.1569,
+     "ref": "Pelaajamalli + muut kertoimet",
+     "kind": "player",
+     "est": false,
+     "result": null
+    },
+    {
+     "event": "Vaasan Sport – Jukurit",
+     "home": "Vaasan Sport",
+     "away": "Jukurit",
+     "start": "2026-12-11T16:30:00Z",
+     "league": "Liiga",
+     "key": "score|1|ot|boudon l",
+     "sel": "yes",
+     "market": "Pelaaja tekee maalin (sis. jatkoajan)",
+     "pick": "Louis Boudon",
+     "odds": 4.8,
+     "book": "Unibet",
+     "p": 0.2404,
+     "ev": 0.1538,
+     "ref": "Pelaajamalli + muut kertoimet",
+     "kind": "player",
+     "est": false,
+     "result": null
+    }
+   ],
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1796976435,
+ "updated": 1796976631,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -544,7 +602,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1796976435,
+ "tipstats_t": 1796976631,
  "calib": [
   {
    "lo": 0.0,
