@@ -407,7 +407,9 @@
      "score": 0.534,
      "weak": false,
      "cls": "B",
-     "result": null
+     "result": "lost",
+     "final": "0–0",
+     "src": "ESPN"
     },
     {
      "event": "Udinese – Frosinone",
@@ -464,7 +466,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797025530,
+ "updated": 1797026463,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -494,14 +496,14 @@
    "sent": 0,
    "nclv": 121,
    "clv": 0.0419,
-   "settled": 85,
-   "hit": 0.165,
-   "roi": -0.3289,
+   "settled": 89,
+   "hit": 0.157,
+   "roi": -0.3591,
    "muted": false
   },
   "prop:pörssi": {
    "label": "Erikoisveto · pörssi",
-   "n": 16,
+   "n": 18,
    "sent": 0,
    "nclv": 12,
    "clv": 0.0618,
@@ -512,7 +514,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 237,
+   "n": 244,
    "sent": 0,
    "nclv": 216,
    "clv": 0.1496,
@@ -523,7 +525,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 113,
+   "n": 115,
    "sent": 0,
    "nclv": 90,
    "clv": 0.0637,
@@ -534,7 +536,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 122,
+   "n": 124,
    "sent": 0,
    "nclv": 106,
    "clv": 0.0663,
@@ -566,14 +568,14 @@
    "muted": false
   }
  },
- "tipstats_t": 1797025530,
+ "tipstats_t": 1797026463,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 312,
-   "p": 0.2038,
-   "hit": 0.1474,
+   "n": 314,
+   "p": 0.204,
+   "hit": 0.1465,
    "k": 0.85
   },
   {
@@ -587,10 +589,10 @@
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 48,
-   "p": 0.4922,
-   "hit": 0.4375,
-   "k": 0.9639
+   "n": 51,
+   "p": 0.492,
+   "hit": 0.4118,
+   "k": 0.9449
   },
   {
    "lo": 0.55,
@@ -632,9 +634,9 @@
    "2026-12-11": {
     "n": 327,
     "w": 64,
-    "l": 192,
-    "hit": 0.25,
-    "u": -17.75,
+    "l": 196,
+    "hit": 0.246,
+    "u": -21.75,
     "clv": 0.0865,
     "sent": 0
    }
@@ -643,9 +645,9 @@
    "Jalkapallo": {
     "n": 167,
     "w": 11,
-    "l": 41,
-    "hit": 0.212,
-    "u": -1.99,
+    "l": 45,
+    "hit": 0.196,
+    "u": -5.99,
     "clv": 0.0392
    },
    "Jääkiekko": {
@@ -666,6 +668,54 @@
    }
   },
   "recent": [
+   {
+    "e": "CF Elche – Sevilla FC",
+    "pick": "Sevilla FC",
+    "odds": 2.2,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0964,
+    "k": "value",
+    "s": "2026-12-11T20:00:00Z",
+    "f": "0–0",
+    "sent": 0
+   },
+   {
+    "e": "Elche CF – Sevilla",
+    "pick": "Sevilla",
+    "odds": 2.12,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": 0.0535,
+    "k": "value",
+    "s": "2026-12-11T20:00:00Z",
+    "f": "0–0",
+    "sent": 0
+   },
+   {
+    "e": "Elche CF – Sevilla",
+    "pick": "Elche CF",
+    "odds": 4.35,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": 0.0028,
+    "k": "value",
+    "s": "2026-12-11T20:00:00Z",
+    "f": "0–0",
+    "sent": 0
+   },
+   {
+    "e": "Elche CF – Sevilla",
+    "pick": "Elche CF",
+    "odds": 4.6,
+    "book": "Unibet (NL)",
+    "r": "lost",
+    "clv": 0.0604,
+    "k": "value",
+    "s": "2026-12-11T20:00:00Z",
+    "f": "0–0",
+    "sent": 0
+   },
    {
     "e": "Udinese – Frosinone",
     "pick": "Frosinone",
@@ -1096,54 +1146,6 @@
     "k": "player",
     "s": "2026-12-11T16:30:00Z",
     "f": "2 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Vaasan Sport – Jukurit",
-    "pick": "Alex Lintuniemi (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.75,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0387,
-    "k": "player",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "1 maalia",
-    "sent": 0
-   },
-   {
-    "e": "JYP – Jokerit",
-    "pick": "Juuso Puustinen (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 6.75,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.3373,
-    "k": "player",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "1 maalia",
-    "sent": 0
-   },
-   {
-    "e": "JYP – Jokerit",
-    "pick": "JYP -2.5 (Tasoitus (varsinainen peliaika))",
-    "odds": 3.2,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0822,
-    "k": "prop",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "1–1 (vp)",
-    "sent": 0
-   },
-   {
-    "e": "JYP – Jokerit",
-    "pick": "Markus Hännikäinen (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 4.4,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.1182,
-    "k": "player",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "0 maalia",
     "sent": 0
    }
   ]
