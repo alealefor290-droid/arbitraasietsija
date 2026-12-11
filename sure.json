@@ -426,7 +426,9 @@
      "score": 0.485,
      "weak": false,
      "cls": "B",
-     "result": null
+     "result": "won",
+     "final": "2–3",
+     "src": "ESPN"
     }
    ],
    "v": 3,
@@ -462,7 +464,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797024922,
+ "updated": 1797025530,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -492,9 +494,9 @@
    "sent": 0,
    "nclv": 121,
    "clv": 0.0419,
-   "settled": 81,
-   "hit": 0.16,
-   "roi": -0.324,
+   "settled": 85,
+   "hit": 0.165,
+   "roi": -0.3289,
    "muted": false
   },
   "prop:pörssi": {
@@ -564,31 +566,31 @@
    "muted": false
   }
  },
- "tipstats_t": 1797024922,
+ "tipstats_t": 1797025530,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 311,
-   "p": 0.2036,
-   "hit": 0.1479,
+   "n": 312,
+   "p": 0.2038,
+   "hit": 0.1474,
    "k": 0.85
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 137,
-   "p": 0.3545,
-   "hit": 0.3577,
-   "k": 1.0052
+   "n": 139,
+   "p": 0.3541,
+   "hit": 0.3525,
+   "k": 0.9974
   },
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 46,
-   "p": 0.4939,
-   "hit": 0.413,
-   "k": 0.9484
+   "n": 48,
+   "p": 0.4922,
+   "hit": 0.4375,
+   "k": 0.9639
   },
   {
    "lo": 0.55,
@@ -629,10 +631,10 @@
    },
    "2026-12-11": {
     "n": 327,
-    "w": 63,
-    "l": 189,
+    "w": 64,
+    "l": 192,
     "hit": 0.25,
-    "u": -16.03,
+    "u": -17.75,
     "clv": 0.0865,
     "sent": 0
    }
@@ -640,10 +642,10 @@
   "sports": {
    "Jalkapallo": {
     "n": 167,
-    "w": 10,
-    "l": 38,
-    "hit": 0.208,
-    "u": -0.27,
+    "w": 11,
+    "l": 41,
+    "hit": 0.212,
+    "u": -1.99,
     "clv": 0.0392
    },
    "Jääkiekko": {
@@ -665,6 +667,30 @@
   },
   "recent": [
    {
+    "e": "Udinese – Frosinone",
+    "pick": "Frosinone",
+    "odds": 2.28,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": -0.0685,
+    "k": "value",
+    "s": "2026-12-11T19:45:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
+    "e": "Udinese – Frosinone",
+    "pick": "Udinese",
+    "odds": 3.2,
+    "book": "Unibet (SE)",
+    "r": "lost",
+    "clv": 0.0537,
+    "k": "value",
+    "s": "2026-12-11T19:45:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
     "e": "Auxerre – Toulouse",
     "pick": "Tasapeli",
     "odds": 3.9,
@@ -674,6 +700,30 @@
     "k": "value",
     "s": "2026-12-11T19:45:00Z",
     "f": "1–1",
+    "sent": 0
+   },
+   {
+    "e": "Udinese – Frosinone",
+    "pick": "Udinese",
+    "odds": 3.16,
+    "book": "BetAnything",
+    "r": "lost",
+    "clv": 0.0405,
+    "k": "value",
+    "s": "2026-12-11T19:45:00Z",
+    "f": "2–3",
+    "sent": 0
+   },
+   {
+    "e": "Udinese – Frosinone",
+    "pick": "Tasapeli",
+    "odds": 3.9,
+    "book": "BetAnything",
+    "r": "lost",
+    "clv": 0.0224,
+    "k": "value",
+    "s": "2026-12-11T19:45:00Z",
+    "f": "2–3",
     "sent": 0
    },
    {
@@ -1094,54 +1144,6 @@
     "k": "player",
     "s": "2026-12-11T16:30:00Z",
     "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Vaasan Sport – Jukurit",
-    "pick": "Vaasan Sport alle 1.5 (Vaasan Sport: maalit yli/alle 1.5 (sis. jatkoajan))",
-    "odds": 3.3,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0948,
-    "k": "prop",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "2–4",
-    "sent": 0
-   },
-   {
-    "e": "Vaasan Sport – Jukurit",
-    "pick": "Vaasan Sport yli 2.5 (Vaasan Sport: maalit yli/alle 2.5 (sis. jatkoajan))",
-    "odds": 2.18,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0724,
-    "k": "prop",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "2–4",
-    "sent": 0
-   },
-   {
-    "e": "Vaasan Sport – Jukurit",
-    "pick": "Vaasan Sport -1.5 (Tasoitus (sis. jatkoajan))",
-    "odds": 3.75,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.0487,
-    "k": "prop",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "2–4",
-    "sent": 0
-   },
-   {
-    "e": "SaiPa – KalPa",
-    "pick": "KalPa alle 1.5 (KalPa: maalit yli/alle 1.5 (sis. jatkoajan))",
-    "odds": 3.04,
-    "book": "Veikkaus",
-    "r": "won",
-    "clv": 0.0478,
-    "k": "prop",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "4–1",
     "sent": 0
    }
   ]
@@ -2132,9 +2134,11 @@
      "mine": 1.58,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "lost",
      "key": "total|ft|3.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "2–3",
+     "src": "ESPN"
     },
     {
      "event": "Al Wehdat SC – Al Salt",
@@ -2465,12 +2469,12 @@
  },
  "likely_sum": {
   "n": 64,
-  "open": 20,
-  "dec": 44,
+  "open": 19,
+  "dec": 45,
   "won": 22,
-  "pred": 0.7655,
-  "u_best": -12.89,
-  "n_own": 44,
-  "u_own": -12.94
+  "pred": 0.7696,
+  "u_best": -13.89,
+  "n_own": 45,
+  "u_own": -13.94
  }
 }
