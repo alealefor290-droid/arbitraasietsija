@@ -462,11 +462,11 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797003631,
+ "updated": 1797007232,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 32,
+   "n": 33,
    "sent": 0,
    "nclv": 16,
    "clv": -0.0157,
@@ -488,7 +488,7 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 257,
+   "n": 258,
    "sent": 0,
    "nclv": 104,
    "clv": 0.044,
@@ -499,10 +499,10 @@
   },
   "prop:pörssi": {
    "label": "Erikoisveto · pörssi",
-   "n": 15,
+   "n": 16,
    "sent": 0,
-   "nclv": 6,
-   "clv": 0.0827,
+   "nclv": 12,
+   "clv": 0.0618,
    "settled": 6,
    "hit": 0.333,
    "roi": -0.2533,
@@ -510,10 +510,10 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 226,
+   "n": 229,
    "sent": 0,
-   "nclv": 177,
-   "clv": 0.1502,
+   "nclv": 216,
+   "clv": 0.1496,
    "settled": 156,
    "hit": 0.147,
    "roi": -0.1814,
@@ -523,8 +523,8 @@
    "label": "Erikoisveto · muut kertoimet",
    "n": 105,
    "sent": 0,
-   "nclv": 60,
-   "clv": 0.0638,
+   "nclv": 90,
+   "clv": 0.0637,
    "settled": 61,
    "hit": 0.295,
    "roi": -0.1074,
@@ -532,7 +532,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 110,
+   "n": 114,
    "sent": 0,
    "nclv": 106,
    "clv": 0.0663,
@@ -545,8 +545,8 @@
    "label": "Kerroin jäljessä · pörssi",
    "n": 65,
    "sent": 0,
-   "nclv": 55,
-   "clv": 0.0184,
+   "nclv": 58,
+   "clv": 0.0209,
    "settled": 10,
    "hit": 0.1,
    "roi": -0.815,
@@ -564,7 +564,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1797003631,
+ "tipstats_t": 1797007232,
  "calib": [
   {
    "lo": 0.0,
@@ -628,31 +628,31 @@
     "sent": 0
    },
    "2026-12-11": {
-    "n": 228,
+    "n": 306,
     "w": 40,
     "l": 159,
     "hit": 0.201,
     "u": -65.24,
-    "clv": 0.0847,
+    "clv": 0.0898,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 147,
+    "n": 150,
     "w": 9,
     "l": 37,
     "hit": 0.196,
     "u": -2.17,
-    "clv": 0.0384
+    "clv": 0.0389
    },
    "Jääkiekko": {
-    "n": 396,
+    "n": 471,
     "w": 75,
     "l": 297,
     "hit": 0.202,
     "u": -96.13,
-    "clv": 0.1079
+    "clv": 0.1074
    },
    "Koripallo": {
     "n": 27,
