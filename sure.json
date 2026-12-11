@@ -462,11 +462,11 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797022522,
+ "updated": 1797024642,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 36,
+   "n": 37,
    "sent": 0,
    "nclv": 17,
    "clv": -0.0077,
@@ -492,9 +492,9 @@
    "sent": 0,
    "nclv": 121,
    "clv": 0.0419,
-   "settled": 79,
-   "hit": 0.152,
-   "roi": -0.3562,
+   "settled": 80,
+   "hit": 0.15,
+   "roi": -0.3643,
    "muted": false
   },
   "prop:pörssi": {
@@ -564,14 +564,14 @@
    "muted": false
   }
  },
- "tipstats_t": 1797022522,
+ "tipstats_t": 1797024642,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 309,
-   "p": 0.2033,
-   "hit": 0.1456,
+   "n": 310,
+   "p": 0.2034,
+   "hit": 0.1452,
    "k": 0.85
   },
   {
@@ -630,9 +630,9 @@
    "2026-12-11": {
     "n": 327,
     "w": 62,
-    "l": 188,
-    "hit": 0.248,
-    "u": -17.93,
+    "l": 189,
+    "hit": 0.247,
+    "u": -18.93,
     "clv": 0.0865,
     "sent": 0
    }
@@ -641,9 +641,9 @@
    "Jalkapallo": {
     "n": 167,
     "w": 9,
-    "l": 37,
-    "hit": 0.196,
-    "u": -2.17,
+    "l": 38,
+    "hit": 0.191,
+    "u": -3.17,
     "clv": 0.0392
    },
    "Jääkiekko": {
@@ -664,6 +664,18 @@
    }
   },
   "recent": [
+   {
+    "e": "Almeria – Albacete Balompié",
+    "pick": "Albacete Balompié",
+    "odds": 4.2,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": -0.0349,
+    "k": "value",
+    "s": "2026-12-11T19:30:00Z",
+    "f": "3–3",
+    "sent": 0
+   },
    {
     "e": "UTSA Roadrunners – Denver Pioneers",
     "pick": "Denver Pioneers",
@@ -1130,18 +1142,6 @@
     "k": "prop",
     "s": "2026-12-11T16:30:00Z",
     "f": "4–1",
-    "sent": 0
-   },
-   {
-    "e": "Vaasan Sport – Jukurit",
-    "pick": "Jacob Hayhurst (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 3.8,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0545,
-    "k": "player",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "0 maalia",
     "sent": 0
    }
   ]
@@ -2276,9 +2276,11 @@
      "mine": 2.07,
      "mine_book": "Unibet",
      "cls": "C",
-     "result": null,
+     "result": "lost",
      "key": "total|ft|2.5",
-     "sel": "under"
+     "sel": "under",
+     "final": "3–3",
+     "src": "ESPN"
     },
     {
      "event": "Nantes – Annecy FC",
@@ -2461,12 +2463,12 @@
  },
  "likely_sum": {
   "n": 64,
-  "open": 22,
-  "dec": 42,
+  "open": 21,
+  "dec": 43,
   "won": 21,
-  "pred": 0.7659,
-  "u_best": -12.95,
-  "n_own": 42,
-  "u_own": -13.0
+  "pred": 0.7656,
+  "u_best": -13.95,
+  "n_own": 43,
+  "u_own": -14.0
  }
 }
