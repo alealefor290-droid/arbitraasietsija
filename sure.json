@@ -466,11 +466,11 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797038722,
+ "updated": 1797042331,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 39,
+   "n": 40,
    "sent": 0,
    "nclv": 19,
    "clv": -0.0086,
@@ -481,7 +481,7 @@
   },
   "value:konsensus": {
    "label": "Arvoveto · konsensus",
-   "n": 38,
+   "n": 39,
    "sent": 0,
    "nclv": 30,
    "clv": 0.1487,
@@ -492,13 +492,13 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 276,
+   "n": 277,
    "sent": 0,
-   "nclv": 125,
-   "clv": 0.0401,
-   "settled": 89,
-   "hit": 0.157,
-   "roi": -0.3591,
+   "nclv": 126,
+   "clv": 0.0404,
+   "settled": 91,
+   "hit": 0.154,
+   "roi": -0.3732,
    "muted": false
   },
   "prop:pörssi": {
@@ -514,7 +514,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 255,
+   "n": 259,
    "sent": 0,
    "nclv": 228,
    "clv": 0.1489,
@@ -525,7 +525,7 @@
   },
   "prop:muut kertoimet": {
    "label": "Erikoisveto · muut kertoimet",
-   "n": 120,
+   "n": 121,
    "sent": 0,
    "nclv": 101,
    "clv": 0.0632,
@@ -536,7 +536,7 @@
   },
   "player:muut kertoimet": {
    "label": "Pelaajaveto · muut kertoimet",
-   "n": 132,
+   "n": 135,
    "sent": 0,
    "nclv": 119,
    "clv": 0.0648,
@@ -568,14 +568,14 @@
    "muted": false
   }
  },
- "tipstats_t": 1797038722,
+ "tipstats_t": 1797042331,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 314,
-   "p": 0.204,
-   "hit": 0.1465,
+   "n": 316,
+   "p": 0.2039,
+   "hit": 0.1456,
    "k": 0.85
   },
   {
@@ -641,12 +641,12 @@
     "sent": 0
    },
    "2026-12-12": {
-    "n": 65,
+    "n": 66,
     "w": 0,
-    "l": 0,
-    "hit": null,
-    "u": 0.0,
-    "clv": 0.0823,
+    "l": 2,
+    "hit": 0.0,
+    "u": -2.0,
+    "clv": 0.0821,
     "sent": 0
    }
   },
@@ -668,15 +668,39 @@
     "clv": 0.1062
    },
    "Koripallo": {
-    "n": 38,
+    "n": 39,
     "w": 8,
-    "l": 18,
-    "hit": 0.308,
-    "u": -6.53,
-    "clv": -0.0015
+    "l": 20,
+    "hit": 0.286,
+    "u": -8.53,
+    "clv": 0.0004
    }
   },
   "recent": [
+   {
+    "e": "Northern Kentucky Norse – South Carolina State Bulldogs",
+    "pick": "South Carolina State Bulldogs",
+    "odds": 4.8,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0494,
+    "k": "value",
+    "s": "2026-12-12T00:06:00Z",
+    "f": "82–76 (ja/vl)",
+    "sent": 0
+   },
+   {
+    "e": "Western Illinois Leathernecks – Tennessee State Tigers",
+    "pick": "Western Illinois Leathernecks",
+    "odds": 6.75,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": -0.0498,
+    "k": "value",
+    "s": "2026-12-12T00:00:00Z",
+    "f": "56–70",
+    "sent": 0
+   },
    {
     "e": "CF Elche – Sevilla FC",
     "pick": "Sevilla FC",
@@ -1131,30 +1155,6 @@
     "k": "player",
     "s": "2026-12-11T16:30:00Z",
     "f": "3 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Vaasan Sport – Jukurit",
-    "pick": "Viljami Nieminen (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 4.2,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.0491,
-    "k": "player",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "1 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Pelicans – HPK",
-    "pick": "Joonas Oden (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 10,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.2938,
-    "k": "player",
-    "s": "2026-12-11T16:30:00Z",
-    "f": "2 maalia",
     "sent": 0
    }
   ]
