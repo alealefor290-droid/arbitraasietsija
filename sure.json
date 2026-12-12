@@ -466,7 +466,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   },
   "2026-12-12": {
-   "locked": 1797062723,
+   "locked": 1797063031,
    "picks": [],
    "v": 3,
    "specials": [],
@@ -532,7 +532,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797062723,
+ "updated": 1797063031,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -634,7 +634,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1797062723,
+ "tipstats_t": 1797063031,
  "calib": [
   {
    "lo": 0.0,
