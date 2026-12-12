@@ -466,11 +466,11 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797049841,
+ "updated": 1797053444,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
-   "n": 46,
+   "n": 49,
    "sent": 0,
    "nclv": 19,
    "clv": -0.0086,
@@ -492,9 +492,9 @@
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 283,
+   "n": 288,
    "sent": 0,
-   "nclv": 126,
+   "nclv": 127,
    "clv": 0.0404,
    "settled": 101,
    "hit": 0.198,
@@ -514,7 +514,7 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 261,
+   "n": 265,
    "sent": 0,
    "nclv": 232,
    "clv": 0.1485,
@@ -547,7 +547,7 @@
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 86,
+   "n": 87,
    "sent": 0,
    "nclv": 58,
    "clv": 0.0209,
@@ -568,7 +568,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1797049841,
+ "tipstats_t": 1797053444,
  "calib": [
   {
    "lo": 0.0,
@@ -641,23 +641,23 @@
     "sent": 0
    },
    "2026-12-12": {
-    "n": 80,
+    "n": 81,
     "w": 16,
     "l": 47,
     "hit": 0.254,
     "u": -13.05,
-    "clv": 0.0817,
+    "clv": 0.0813,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 167,
+    "n": 168,
     "w": 11,
     "l": 45,
     "hit": 0.196,
     "u": -5.99,
-    "clv": 0.0392
+    "clv": 0.0393
    },
    "Jääkiekko": {
     "n": 543,
