@@ -466,8 +466,47 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   },
   "2026-12-12": {
-   "locked": 1797063031,
-   "picks": [],
+   "locked": 1797063330,
+   "picks": [
+    {
+     "event": "Arsenal – Bournemouth",
+     "home": "Arsenal",
+     "away": "Bournemouth",
+     "start": "2026-12-13T14:00:00Z",
+     "league": "EPL",
+     "sport": "soccer_epl",
+     "market": "h2h",
+     "pick": "Arsenal",
+     "odds": 1.69,
+     "book": "1xBet",
+     "p": 0.5994,
+     "ev": 0.013,
+     "ref": "Pinnacle + Betfair + Matchbook + Polymarket + Kalshi",
+     "score": 0.6199,
+     "weak": false,
+     "cls": "B",
+     "result": null
+    },
+    {
+     "event": "Coventry City – Aston Villa",
+     "home": "Coventry City",
+     "away": "Aston Villa",
+     "start": "2026-12-13T16:30:00Z",
+     "league": "EPL",
+     "sport": "soccer_epl",
+     "market": "h2h",
+     "pick": "Aston Villa",
+     "odds": 2.1,
+     "book": "1xBet",
+     "p": 0.4873,
+     "ev": 0.0234,
+     "ref": "Pinnacle + Betfair + Matchbook + Polymarket + Kalshi",
+     "score": 0.5161,
+     "weak": false,
+     "cls": "B",
+     "result": null
+    }
+   ],
    "v": 3,
    "specials": [],
    "players": [
@@ -532,7 +571,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797063031,
+ "updated": 1797063330,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -634,7 +673,7 @@
    "muted": false
   }
  },
- "tipstats_t": 1797063031,
+ "tipstats_t": 1797063330,
  "calib": [
   {
    "lo": 0.0,
