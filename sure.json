@@ -466,7 +466,7 @@
    "note": "lukittu uudelleen: vain sarjat, joiden tulos saadaan haettua"
   }
  },
- "updated": 1797053444,
+ "updated": 1797057046,
  "tipstats": {
   "value:ennustemarkkina": {
    "label": "Arvoveto · ennustemarkkina",
@@ -485,17 +485,17 @@
    "sent": 0,
    "nclv": 31,
    "clv": 0.1438,
-   "settled": 30,
-   "hit": 0.033,
-   "roi": -0.9353,
+   "settled": 31,
+   "hit": 0.032,
+   "roi": -0.9374,
    "muted": false
   },
   "value:pörssi": {
    "label": "Arvoveto · pörssi",
-   "n": 288,
+   "n": 294,
    "sent": 0,
-   "nclv": 127,
-   "clv": 0.0404,
+   "nclv": 130,
+   "clv": 0.0421,
    "settled": 101,
    "hit": 0.198,
    "roi": -0.1826,
@@ -514,13 +514,13 @@
   },
   "player:malli": {
    "label": "Pelaajaveto · malli",
-   "n": 265,
+   "n": 268,
    "sent": 0,
    "nclv": 232,
    "clv": 0.1485,
-   "settled": 179,
-   "hit": 0.184,
-   "roi": 0.057,
+   "settled": 183,
+   "hit": 0.18,
+   "roi": 0.0339,
    "muted": false
   },
   "prop:muut kertoimet": {
@@ -529,9 +529,9 @@
    "sent": 0,
    "nclv": 103,
    "clv": 0.0633,
-   "settled": 102,
-   "hit": 0.314,
-   "roi": -0.0491,
+   "settled": 104,
+   "hit": 0.327,
+   "roi": -0.003,
    "muted": false
   },
   "player:muut kertoimet": {
@@ -540,17 +540,17 @@
    "sent": 0,
    "nclv": 126,
    "clv": 0.0649,
-   "settled": 120,
-   "hit": 0.275,
-   "roi": -0.246,
+   "settled": 127,
+   "hit": 0.283,
+   "roi": -0.2217,
    "muted": false
   },
   "move:pörssi": {
    "label": "Kerroin jäljessä · pörssi",
-   "n": 87,
+   "n": 92,
    "sent": 0,
-   "nclv": 58,
-   "clv": 0.0209,
+   "nclv": 64,
+   "clv": 0.0248,
    "settled": 10,
    "hit": 0.1,
    "roi": -0.815,
@@ -568,38 +568,38 @@
    "muted": false
   }
  },
- "tipstats_t": 1797053444,
+ "tipstats_t": 1797057046,
  "calib": [
   {
    "lo": 0.0,
    "hi": 0.3,
-   "n": 351,
-   "p": 0.2033,
-   "hit": 0.1425,
+   "n": 359,
+   "p": 0.2032,
+   "hit": 0.1448,
    "k": 0.85
   },
   {
    "lo": 0.3,
    "hi": 0.45,
-   "n": 150,
-   "p": 0.3545,
-   "hit": 0.3467,
-   "k": 0.9868
+   "n": 151,
+   "p": 0.3546,
+   "hit": 0.351,
+   "k": 0.9939
   },
   {
    "lo": 0.45,
    "hi": 0.55,
-   "n": 64,
-   "p": 0.4923,
-   "hit": 0.4531,
-   "k": 0.969
+   "n": 66,
+   "p": 0.4917,
+   "hit": 0.4394,
+   "k": 0.9577
   },
   {
    "lo": 0.55,
    "hi": 0.7,
-   "n": 20,
-   "p": 0.5768,
-   "hit": 0.45,
+   "n": 23,
+   "p": 0.578,
+   "hit": 0.4783,
    "k": 1.0
   },
   {
@@ -641,30 +641,30 @@
     "sent": 0
    },
    "2026-12-12": {
-    "n": 81,
-    "w": 16,
-    "l": 47,
-    "hit": 0.254,
-    "u": -13.05,
-    "clv": 0.0813,
+    "n": 90,
+    "w": 21,
+    "l": 56,
+    "hit": 0.273,
+    "u": -11.98,
+    "clv": 0.0811,
     "sent": 0
    }
   },
   "sports": {
    "Jalkapallo": {
-    "n": 168,
+    "n": 177,
     "w": 11,
     "l": 45,
     "hit": 0.196,
     "u": -5.99,
-    "clv": 0.0393
+    "clv": 0.0413
    },
    "Jääkiekko": {
     "n": 543,
-    "w": 105,
-    "l": 370,
-    "hit": 0.221,
-    "u": -70.54,
+    "w": 110,
+    "l": 379,
+    "hit": 0.225,
+    "u": -69.47,
     "clv": 0.1055
    },
    "Koripallo": {
@@ -677,6 +677,174 @@
    }
   },
   "recent": [
+   {
+    "e": "San Jose Sharks – Los Angeles Kings",
+    "pick": "Tasapeli",
+    "odds": 4.46,
+    "book": "1xBet",
+    "r": "lost",
+    "clv": -0.0026,
+    "k": "value",
+    "s": "2026-12-12T03:10:00Z",
+    "f": "5–2",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "San José Sharks -1.5 (Tasoitus (sis. jatkoajan))",
+    "odds": 3.85,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0831,
+    "k": "prop",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "5–2",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Joel Armia (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 6,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0413,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Andre Lee (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 7.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.1246,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Kevin Fiala 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 5.25,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0392,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "0 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Trevor Moore (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 5.5,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.2584,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Zack Ostapchuk (Pelaaja tekee maalin (sis. jatkoajan))",
+    "odds": 10,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0829,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "0 maalia",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Trevor Moore alle 1.5 (Laukaukset maalia kohti yli/alle 1.5 (sis. jatkoajan))",
+    "odds": 2.35,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0832,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "2 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Trevor Moore yli 1.5 (Laukaukset maalia kohti yli/alle 1.5 (sis. jatkoajan))",
+    "odds": 1.71,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0488,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "2 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Macklin Celebrini yli 3.5 (Laukaukset maalia kohti yli/alle 3.5 (sis. jatkoajan))",
+    "odds": 2.2,
+    "book": "Veikkaus",
+    "r": "lost",
+    "clv": 0.0762,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "2 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Macklin Celebrini alle 3.5 (Laukaukset maalia kohti yli/alle 3.5 (sis. jatkoajan))",
+    "odds": 1.81,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0619,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "2 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Luca Cagnoni yli 1.5 (Laukaukset maalia kohti yli/alle 1.5 (sis. jatkoajan))",
+    "odds": 1.88,
+    "book": "Unibet",
+    "r": "lost",
+    "clv": 0.0416,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "1 laukausta",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Ivar Stenberg 2+ tehopistettä (Pelaajan tehopisteet 2+ (sis. jatkoajan))",
+    "odds": 4.85,
+    "book": "Veikkaus",
+    "r": "won",
+    "clv": 0.1192,
+    "k": "player",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "2 pistettä",
+    "sent": 0
+   },
+   {
+    "e": "San José Sharks – Los Angeles Kings",
+    "pick": "Los Angeles Kings alle 2.5 (Los Angeles Kings: maalit yli/alle 2.5 (sis. jatkoajan))",
+    "odds": 2.85,
+    "book": "Unibet",
+    "r": "won",
+    "clv": 0.0633,
+    "k": "prop",
+    "s": "2026-12-12T03:00:00Z",
+    "f": "5–2",
+    "sent": 0
+   },
    {
     "e": "Kansas State Wildcats – Wichita State Shockers",
     "pick": "Kansas State Wildcats",
@@ -987,174 +1155,6 @@
     "k": "prop",
     "s": "2026-12-12T00:00:00Z",
     "f": "3–2",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Islanders",
-    "pick": "New York Islanders +1.5 (Tasoitus (sis. jatkoajan))",
-    "odds": 2.3,
-    "book": "Unibet",
-    "r": "won",
-    "clv": 0.0359,
-    "k": "prop",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "3–2",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Islanders",
-    "pick": "Tasapeli",
-    "odds": 6.4,
-    "book": "Unibet",
-    "r": "won",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "3–2 (ja/vl)",
-    "sent": 0
-   },
-   {
-    "e": "Philadelphia Flyers – Calgary Flames",
-    "pick": "Tasapeli",
-    "odds": 4.9,
-    "book": "LeoVegas",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "4–0",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Islanders",
-    "pick": "New York Islanders",
-    "odds": 6.4,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "3–2 (ja/vl)",
-    "sent": 0
-   },
-   {
-    "e": "Detroit Red Wings – New York Rangers",
-    "pick": "Tasapeli",
-    "odds": 4.35,
-    "book": "Unibet",
-    "r": "won",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "4–5 (ja/vl)",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Islanders",
-    "pick": "Tasapeli",
-    "odds": 6.4,
-    "book": "LeoVegas",
-    "r": "won",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "3–2 (ja/vl)",
-    "sent": 0
-   },
-   {
-    "e": "Philadelphia Flyers – Calgary Flames",
-    "pick": "Tasapeli",
-    "odds": 4.9,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "4–0",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Islanders",
-    "pick": "New York Islanders",
-    "odds": 6.5,
-    "book": "LeoVegas",
-    "r": "lost",
-    "clv": null,
-    "k": "value",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "3–2 (ja/vl)",
-    "sent": 0
-   },
-   {
-    "e": "Carolina Hurricanes – New York Islanders",
-    "pick": "Victor Eklund (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 5.5,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.104,
-    "k": "player",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Detroit Red Wings – New York Rangers",
-    "pick": "Alle 5.5 (Maalit yli/alle 5.5 (varsinainen peliaika))",
-    "odds": 2.16,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.057,
-    "k": "prop",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "4–4 (vp)",
-    "sent": 0
-   },
-   {
-    "e": "Detroit Red Wings – New York Rangers",
-    "pick": "Alle 5.5 (Maalit yli/alle 5.5 (sis. jatkoajan))",
-    "odds": 2.16,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.057,
-    "k": "prop",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "4–5",
-    "sent": 0
-   },
-   {
-    "e": "Philadelphia Flyers – Calgary Flames",
-    "pick": "Yegor Sharangovich (Pelaaja tekee maalin (sis. jatkoajan))",
-    "odds": 4.8,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.0608,
-    "k": "player",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "0 maalia",
-    "sent": 0
-   },
-   {
-    "e": "Detroit Red Wings – New York Rangers",
-    "pick": "Will Cuylle alle 1.5 (Laukaukset maalia kohti yli/alle 1.5 (sis. jatkoajan))",
-    "odds": 2.35,
-    "book": "Veikkaus",
-    "r": "lost",
-    "clv": 0.043,
-    "k": "player",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "2 laukausta",
-    "sent": 0
-   },
-   {
-    "e": "Detroit Red Wings – New York Rangers",
-    "pick": "Alle 4.5 (Maalit yli/alle 4.5 (sis. jatkoajan))",
-    "odds": 4,
-    "book": "Unibet",
-    "r": "lost",
-    "clv": 0.065,
-    "k": "prop",
-    "s": "2026-12-12T00:00:00Z",
-    "f": "4–5",
     "sent": 0
    }
   ]
